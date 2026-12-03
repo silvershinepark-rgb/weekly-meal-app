@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Weekly Home Meal Planner &amp; Once-a-Week Grocery List · 일주일 집밥 식단 &amp; 마트 장보기</title>
-  <meta name="description" content="Plan 7 days of Korean or American home-cooked lunches &amp; dinners, auto-merge your once-a-week grocery list for H Mart, Costco &amp; Trader Joe's, reduce food waste, and scan receipts to compare prices for free." />
+  <meta name="description" content="Pick 1 of 3 daily home-cooked lunch &amp; dinner options (Korean or American), filter disliked foods, auto-merge your once-a-week Costco/H Mart/Trader Joe's grocery list, and track receipt prices for free." />
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
   <style>
     :root {
@@ -82,22 +82,38 @@
     .btn-white { background: #FFFDF8; color: #274832; }
     .btn-outline {
       background: #FFF; color: var(--green); border: 1.5px solid var(--green);
-      padding: 6px 10px; font-size: 12.5px; border-radius: 9px; cursor: pointer; font-weight: 700;
+      padding: 5px 9px; font-size: 12px; border-radius: 8px; cursor: pointer; font-weight: 700;
     }
     .btn-skip {
       background: #F6F1E7; color: var(--muted); border: 1px solid var(--border);
-      padding: 6px 10px; font-size: 12.5px; border-radius: 9px; cursor: pointer; font-weight: 700;
+      padding: 5px 9px; font-size: 12px; border-radius: 8px; cursor: pointer; font-weight: 700;
     }
     .btn-danger {
       background: var(--red-soft); color: var(--red); border: 1px solid #F0C4BF;
       padding: 5px 10px; font-size: 12.5px; border-radius: 8px; cursor: pointer; font-weight: 700;
     }
 
-    .page-wrap { max-width: 1400px; margin: 22px auto 48px; padding: 0 20px; }
+    .page-wrap { max-width: 1400px; margin: 20px auto 48px; padding: 0 20px; }
     .hidden { display: none !important; }
 
+    /* Dietary exclusion filter bar */
+    .filter-bar {
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 14px;
+      padding: 11px 16px; margin-bottom: 16px; display: flex; flex-wrap: wrap;
+      align-items: center; gap: 8px; box-shadow: var(--shadow);
+    }
+    .filter-label { font-size: 14px; font-weight: 800; color: var(--ink); margin-right: 4px; }
+    .filter-chip {
+      border: 1.5px solid var(--border); background: #FAF6EE; color: var(--muted);
+      border-radius: 999px; padding: 6px 13px; font-size: 13.5px; font-weight: 700;
+      cursor: pointer; font-family: inherit; transition: all 0.15s;
+    }
+    .filter-chip.active {
+      background: var(--red-soft); color: var(--red); border-color: var(--red);
+    }
+
     .planner-grid {
-      display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(350px, 1.05fr);
+      display: grid; grid-template-columns: minmax(0, 1.68fr) minmax(350px, 1.02fr);
       gap: 24px; align-items: start;
     }
     @media (max-width: 1020px) { .planner-grid { grid-template-columns: 1fr; } }
@@ -120,18 +136,41 @@
     .day-name { font-size: 18px; font-weight: 800; color: var(--green); }
     .day-tip { font-size: 12.5px; color: var(--amber); font-weight: 700; }
     .meals-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
-    @media (max-width: 680px) { .meals-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) { .meals-grid { grid-template-columns: 1fr; } }
     .meal-box {
       background: #FCF9F3; border: 1px solid #EAE1D1; border-radius: 14px; padding: 12px 13px;
     }
     .meal-box.skipped { background: #F4F1EB; opacity: 0.72; }
-    .meal-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
+    .meal-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 9px; flex-wrap: wrap; }
     .meal-label { font-size: 14px; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
     .meal-label.lunch { background: #FFF2D8; color: #8A5A00; }
     .meal-label.dinner { background: #E9F3EC; color: #2B5937; }
-    .meal-actions { display: flex; gap: 5px; }
+    .meal-actions { display: flex; gap: 4px; flex-wrap: wrap; }
 
-    .dish-row { display: flex; align-items: baseline; gap: 8px; margin: 6px 0; font-size: 14.5px; }
+    /* 3-option picker pills */
+    .choice-strip {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px;
+      margin-bottom: 10px; padding-bottom: 9px; border-bottom: 1px dashed #E5DCCB;
+    }
+    .choice-btn {
+      border: 1.5px solid #DFD4C0; background: #FFF; color: var(--ink);
+      border-radius: 10px; padding: 6px 6px; font-size: 12px; font-weight: 700;
+      cursor: pointer; font-family: inherit; text-align: left; line-height: 1.3;
+      transition: all 0.14s ease;
+    }
+    .choice-btn:hover { border-color: var(--green); }
+    .choice-btn.selected {
+      background: var(--green); color: #FFF; border-color: var(--green);
+      box-shadow: 0 3px 8px rgba(58, 107, 71, 0.22);
+    }
+    .choice-num {
+      display: block; font-size: 10.5px; opacity: 0.8; margin-bottom: 2px;
+    }
+    .choice-name {
+      display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    .dish-row { display: flex; align-items: baseline; gap: 8px; margin: 5px 0; font-size: 14.5px; }
     .dish-role { flex: 0 0 56px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
     .dish-link {
       background: none; border: none; padding: 0; font: inherit; color: var(--ink);
@@ -269,7 +308,7 @@
     }
     .toast.show { opacity: 1; }
     @media print {
-      header .toolbar, .nav-tabs, .meal-actions, .hint, .view-pills, footer { display: none !important; }
+      header .toolbar, .nav-tabs, .filter-bar, .choice-strip, .meal-actions, .hint, .view-pills, footer { display: none !important; }
       .planner-grid { display: block; }
       .grocery-panel { position: static; max-height: none; page-break-before: always; }
     }
@@ -280,51 +319,56 @@
     <div class="header-inner">
       <div class="header-top">
         <div>
-          <h1 id="hdrTitle">🍚 우리 집 일주일 집밥 · 미국 마트 장보기 · 식비 분석</h1>
-          <p id="hdrSub">H마트 · 코스트코 · 일반마트 주 1회 장보기로 신선도는 높이고 식재료 낭비는 줄입니다.</p>
+          <h1 id="hdrTitle"></h1>
+          <p id="hdrSub"></p>
         </div>
         <div class="toolbar">
           <div class="lang-switch">
-            <button id="langKo" class="lang-btn active" onclick="setLang('ko')">🇰🇷 한국어 · 한식</button>
+            <button id="langKo" class="lang-btn" onclick="setLang('ko')">🇰🇷 한국어 · 한식</button>
             <button id="langEn" class="lang-btn" onclick="setLang('en')">🇺🇸 English · US</button>
           </div>
           <div class="servings-box">
-            <span id="lblServings">인원</span>
+            <span id="lblServings"></span>
             <select id="servingsSelect" onchange="changeServings(this.value)"></select>
           </div>
-          <button id="btnAuto" class="btn btn-gold" onclick="generateWeek(true)">🎲 식단 자동 추천</button>
-          <button id="btnAddDish" class="btn btn-white" onclick="openAddDish()">➕ 내 메뉴 추가</button>
-          <button id="btnCopy" class="btn btn-white" onclick="copyGroceryList()">📋 장보기 복사</button>
-          <button id="btnPrint" class="btn btn-white" onclick="window.print()">🖨️ 인쇄</button>
+          <button id="btnAuto" class="btn btn-gold" onclick="generateWeek(true)"></button>
+          <button id="btnAddDish" class="btn btn-white" onclick="openAddDish()"></button>
+          <button id="btnCopy" class="btn btn-white" onclick="copyGroceryList()"></button>
+          <button id="btnPrint" class="btn btn-white" onclick="window.print()"></button>
         </div>
       </div>
       <div class="nav-tabs">
-        <button id="tabPlanner" class="nav-tab active" onclick="switchTab('planner')">📅 일주일 식단 &amp; 마트별 장보기</button>
-        <button id="tabReceipts" class="nav-tab" onclick="switchTab('receipts')">🧾 영수증 스캔 &amp; 재료 가격 분석</button>
+        <button id="tabPlanner" class="nav-tab active" onclick="switchTab('planner')"></button>
+        <button id="tabReceipts" class="nav-tab" onclick="switchTab('receipts')"></button>
       </div>
     </div>
   </header>
 
   <!-- TAB 1: PLANNER -->
   <div id="viewPlanner" class="page-wrap">
+    <div class="filter-bar">
+      <span id="filterLabel" class="filter-label"></span>
+      <div id="filterChips" style="display:flex; flex-wrap:wrap; gap:7px;"></div>
+    </div>
+
     <div class="planner-grid">
       <section>
         <div class="section-title">
-          <h2 id="weekHeading">📅 일주일 식단표 (월 ~ 일 · 점심 / 저녁)</h2>
-          <span id="weekHint" class="hint">요리 이름 클릭 = 레시피 보기 · 내 메뉴는 보라색 배지로 표시됩니다</span>
+          <h2 id="weekHeading"></h2>
+          <span id="weekHint" class="hint"></span>
         </div>
         <div id="weekContainer"></div>
       </section>
 
       <aside class="grocery-panel">
         <div class="section-title">
-          <h2 id="groceryHeading">🛒 주 1회 장보기 리스트</h2>
-          <button id="btnResetCheck" class="btn-skip" onclick="clearChecked()">체크 초기화</button>
+          <h2 id="groceryHeading"></h2>
+          <button id="btnResetCheck" class="btn-skip" onclick="clearChecked()"></button>
         </div>
         <div class="view-pills">
-          <button id="vpStore" class="view-pill active" onclick="setGroceryView('store')">🏪 마트별</button>
-          <button id="vpCat" class="view-pill" onclick="setGroceryView('cat')">🥬 코너별</button>
-          <button id="vpFresh" class="view-pill" onclick="setGroceryView('fresh')">🔥 신선도 순</button>
+          <button id="vpStore" class="view-pill active" onclick="setGroceryView('store')"></button>
+          <button id="vpCat" class="view-pill" onclick="setGroceryView('cat')"></button>
+          <button id="vpFresh" class="view-pill" onclick="setGroceryView('fresh')"></button>
         </div>
         <div class="grocery-summary">
           <span id="groceryCount"></span>
@@ -340,7 +384,7 @@
     <div class="analytics-grid">
       <div>
         <div class="panel-card">
-          <div class="section-title"><h2 id="recUploadTitle">📸 영수증 사진 올리기 (무료 자동 인식)</h2></div>
+          <div class="section-title"><h2 id="recUploadTitle"></h2></div>
           <p id="recUploadDesc" class="hint" style="margin-top:0; margin-bottom:14px;"></p>
           <div class="upload-zone">
             <input id="receiptFile" type="file" accept="image/*" onchange="handleReceiptUpload(this)" />
@@ -444,19 +488,10 @@
     <div class="modal">
       <h3 id="cdTitle"></h3>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-        <div class="form-group">
-          <label id="cdLblType"></label>
-          <select id="newDishType"></select>
-        </div>
-        <div class="form-group">
-          <label id="cdLblTag"></label>
-          <input id="newDishTag" />
-        </div>
+        <div class="form-group"><label id="cdLblType"></label><select id="newDishType"></select></div>
+        <div class="form-group"><label id="cdLblTag"></label><input id="newDishTag" /></div>
       </div>
-      <div class="form-group">
-        <label id="cdLblName"></label>
-        <input id="newDishName" />
-      </div>
+      <div class="form-group"><label id="cdLblName"></label><input id="newDishName" /></div>
       <div class="form-group">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
           <label id="cdLblIng" style="margin:0;"></label>
@@ -464,10 +499,7 @@
         </div>
         <div id="customIngRows"></div>
       </div>
-      <div class="form-group">
-        <label id="cdLblSteps"></label>
-        <textarea id="newDishSteps" rows="2"></textarea>
-      </div>
+      <div class="form-group"><label id="cdLblSteps"></label><textarea id="newDishSteps" rows="2"></textarea></div>
       <div id="myCustomDishesBox" style="margin-top:12px; padding-top:12px; border-top:1px dashed var(--border);"></div>
       <div class="modal-footer">
         <button id="cdBtnClose" class="btn-skip" onclick="closeModal('addDishModal')"></button>
@@ -493,20 +525,34 @@
   <script src="./data.js"></script>
   <script src="./data_en.js"></script>
   <script>
+    const EXCLUDE_RULES = {
+      pork: /돼지|pork/i,
+      beef: /소고기|beef/i,
+      seafood: /고등어|삼치|연어|오징어|새우|황태|멸치|진미채|salmon|shrimp|cod|seafood|fish/i,
+      spicy: /매콤|얼큰|고추장|고춧가루|제육|닭갈비|순두부|김치|spicy|chili|fajita|salsa/i
+    };
+
     const I18N = {
       ko: {
         hdrTitle: "🍚 우리 집 일주일 집밥 · 미국 마트 장보기 · 식비 분석",
-        hdrSub: "H마트 · 코스트코 · 일반마트 주 1회 장보기로 신선도는 높이고 식재료 낭비는 줄입니다.",
+        hdrSub: "매 끼니 3가지 후보 중 마음에 드는 1개를 고르면, H마트·코스트코 주 1회 장보기가 자동 완성됩니다.",
         servingsLbl: "인원",
         servingOpt: n => `${n}인분`,
-        btnAuto: "🎲 식단 자동 추천",
+        btnAuto: "🎲 전체 새로 추천",
         btnAddDish: "➕ 내 메뉴 추가",
         btnCopy: "📋 장보기 복사",
         btnPrint: "🖨️ 인쇄",
         tabPlanner: "📅 일주일 식단 & 마트별 장보기",
         tabReceipts: "🧾 영수증 스캔 & 재료 가격 분석",
-        weekHeading: "📅 일주일 식단표 (월 ~ 일 · 점심 / 저녁)",
-        weekHint: "요리 이름 클릭 = 레시피 보기 · 내 메뉴는 보라색 배지로 표시됩니다",
+        filterLabel: "🚫 못 먹는 음식 제외:",
+        filters: [
+          ["pork", "돼지고기 빼기"],
+          ["beef", "소고기 빼기"],
+          ["seafood", "생선·해물 빼기"],
+          ["spicy", "매운 음식 빼기"]
+        ],
+        weekHeading: "📅 일주일 식단표 (끼니마다 3개 중 1개 선택!)",
+        weekHint: "위 3가지 후보를 눌러 바로 바꾸세요 · 요리 이름 클릭 = 레시피 보기",
         groceryHeading: "🛒 주 1회 장보기 리스트",
         btnResetCheck: "체크 초기화",
         vpStore: "🏪 미국 마트별",
@@ -515,7 +561,9 @@
         days: ["월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일"],
         dayTips: ["🔥 신선 채소·생선 우선 소진 구간", "❄️ 소분 냉동 고기 활용 구간", "📦 밑반찬·보관 재료 정리 구간"],
         lunch: "점심", dinner: "저녁",
-        editMealBtn: "메뉴 바꾸기", skipBtn: "외식/쉬기", restoreBtn: "집밥 다시 켜기",
+        optLabel: i => `후보 ${i + 1}`,
+        rerollBtn: "🔄 다른 3개",
+        editMealBtn: "세부 수정", skipBtn: "외식/쉬기", restoreBtn: "집밥 다시 켜기",
         skippedMsg: "외식 또는 쉬는 날 (장보기 재료 제외됨)",
         roles: { rice: "🍚 밥", soup: "🍲 국", main: "🍖 메인", side: "🥬 반찬" },
         noneOpt: "(없음)",
@@ -560,17 +608,24 @@
       },
       en: {
         hdrTitle: "🍽️ Weekly Home Meal Planner · Once-a-Week Grocery & Price Tracker",
-        hdrSub: "Shop once a week at Costco, Trader Joe's & Local Grocery — fresher ingredients, zero waste, lower bills.",
+        hdrSub: "Pick 1 of 3 meal choices for every lunch & dinner — auto-merges your once-a-week Costco & Trader Joe's list.",
         servingsLbl: "Servings",
         servingOpt: n => `${n} ${n === 1 ? "person" : "people"}`,
-        btnAuto: "🎲 Auto-Plan Week",
+        btnAuto: "🎲 Re-Plan Week",
         btnAddDish: "➕ Add My Dish",
         btnCopy: "📋 Copy Grocery List",
         btnPrint: "🖨️ Print",
         tabPlanner: "📅 Weekly Menu & Grocery List",
         tabReceipts: "🧾 Receipt Scan & Price Tracker",
-        weekHeading: "📅 7-Day Lunch & Dinner Plan (Mon – Sun)",
-        weekHint: "Click any dish for quick recipe · Custom dishes appear with a purple badge",
+        filterLabel: "🚫 Exclude foods:",
+        filters: [
+          ["pork", "No Pork"],
+          ["beef", "No Beef"],
+          ["seafood", "No Seafood"],
+          ["spicy", "No Spicy"]
+        ],
+        weekHeading: "📅 7-Day Plan (Pick 1 of 3 Options per Meal!)",
+        weekHint: "Tap any of the 3 choices to switch instantly · Click a dish name for its recipe",
         groceryHeading: "🛒 Once-a-Week Grocery List",
         btnResetCheck: "Reset Checks",
         vpStore: "🏪 By US Store",
@@ -579,7 +634,9 @@
         days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
         dayTips: ["🔥 Cook delicate fish & greens first", "❄️ Use portioned freezer meats", "📦 Finish pantry & root veggies"],
         lunch: "Lunch", dinner: "Dinner",
-        editMealBtn: "Swap Meal", skipBtn: "Eat Out", restoreBtn: "Restore Meal",
+        optLabel: i => `Option ${i + 1}`,
+        rerollBtn: "🔄 3 New",
+        editMealBtn: "Customize", skipBtn: "Eat Out", restoreBtn: "Restore Meal",
         skippedMsg: "Eating out / Day off (excluded from grocery list)",
         roles: { rice: "🌾 Base", soup: "🥣 Soup", main: "🍗 Main", side: "🥦 Side" },
         noneOpt: "(None)",
@@ -624,7 +681,7 @@
       }
     };
 
-    const STORAGE_KEY = "bilingual_weekly_meal_v4";
+    const STORAGE_KEY = "bilingual_weekly_meal_v5";
     let rootState = loadRootState();
     let editingTarget = null;
     let draftReceiptItems = [{ name: "", price: "" }, { name: "", price: "" }, { name: "", price: "" }];
@@ -632,25 +689,87 @@
     function T() { return I18N[rootState.lang]; }
     function S() { return rootState.profiles[rootState.lang]; }
 
-    function makeEmptyProfile(lang) {
-      return {
-        servings: 2,
-        groceryView: "store",
-        checked: {},
-        customDishes: [],
-        receipts: [],
-        week: buildBalancedWeek(lang, [])
-      };
-    }
-
     function detectDeviceLang() {
       try {
-        const params = new URLSearchParams(location.search);
-        const q = (params.get("lang") || "").toLowerCase();
+        const q = (new URLSearchParams(location.search).get("lang") || "").toLowerCase();
         if (q === "ko" || q === "en") return q;
       } catch {}
       const navLang = (navigator.language || (navigator.languages && navigator.languages[0]) || "en").toLowerCase();
       return navLang.startsWith("ko") ? "ko" : "en";
+    }
+
+    function dishMatchesExclude(dish, excludes) {
+      if (!excludes || !excludes.length) return false;
+      const haystack = dish.name + " " + (dish.tag || "") + " " + (dish.ingredients || []).map(i => i.name).join(" ");
+      return excludes.some(key => EXCLUDE_RULES[key] && EXCLUDE_RULES[key].test(haystack));
+    }
+
+    function pickShuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildThreeOptions(lang, customDishes, excludes, dIdx) {
+      const data = I18N[lang].mealData();
+      const customOf = t => (customDishes || []).filter(d => d.type === t);
+      const filterOk = list => {
+        const ok = list.filter(d => !dishMatchesExclude(d, excludes));
+        return ok.length ? ok : list;
+      };
+      const rices = pickShuffle(filterOk([...customOf("rice"), ...data.rice]));
+      const soups = pickShuffle(filterOk([...customOf("soup"), ...data.soup]));
+      const mains = pickShuffle(filterOk([...customOf("main"), ...data.main]));
+      const sides = pickShuffle(filterOk([...customOf("side"), ...data.side]));
+
+      const makeOption = (idx) => {
+        const mainObj = mains[idx % mains.length];
+        const riceObj = rices[(dIdx + idx) % rices.length];
+        const soupObj = soups[(dIdx * 2 + idx) % soups.length];
+        const s1 = sides[(idx * 3) % sides.length];
+        const s2 = sides[(idx * 3 + 1) % sides.length];
+        const s3 = sides[(idx * 3 + 2) % sides.length];
+
+        let pickedSides;
+        if (lang === "en") {
+          pickedSides = [s1.id]; // 미국 가정식은 사이드 1가지!
+        } else if (/양식|세계/.test(mainObj.tag || "")) {
+          pickedSides = [s1.id]; // 한식 모드에서도 양식/세계요리는 사이드 1가지!
+        } else {
+          pickedSides = [s1.id, s2.id, s3.id]; // 한식 집밥은 반찬 3가지!
+        }
+        return { rice: riceObj.id, soup: soupObj.id, main: mainObj.id, sides: pickedSides };
+      };
+
+      return [makeOption(0), makeOption(1), makeOption(2)];
+    }
+
+    function buildBalancedWeek(lang, customDishes, excludes = []) {
+      const days = I18N[lang].days;
+      const week = [];
+      for (let d = 0; d < 7; d++) {
+        week.push({
+          day: days[d],
+          lunch: { skipped: false, selected: 0, options: buildThreeOptions(lang, customDishes, excludes, d) },
+          dinner: { skipped: false, selected: 0, options: buildThreeOptions(lang, customDishes, excludes, d + 3) }
+        });
+      }
+      return week;
+    }
+
+    function makeEmptyProfile(lang) {
+      return {
+        servings: 2,
+        groceryView: "store",
+        excludes: [],
+        checked: {},
+        customDishes: [],
+        receipts: [],
+        week: buildBalancedWeek(lang, [], [])
+      };
     }
 
     function loadRootState() {
@@ -669,23 +788,23 @@
             return parsed;
           }
         }
-        // Migrate v3/v2 data seamlessly while refreshing English default to 1 easy side
-        const v3Raw = localStorage.getItem("bilingual_weekly_meal_v3");
-        if (v3Raw) {
-          const v3 = JSON.parse(v3Raw);
-          if (v3 && v3.profiles) {
-            const enPrev = v3.profiles.en || makeEmptyProfile("en");
-            enPrev.week = buildBalancedWeek("en", enPrev.customDishes || []);
-            return { lang: urlParamLang || v3.lang || detectDeviceLang(), profiles: { ko: v3.profiles.ko || makeEmptyProfile("ko"), en: enPrev } };
-          }
-        }
-        const oldRaw = localStorage.getItem("korean_weekly_meal_v2");
-        if (oldRaw) {
-          const oldKo = JSON.parse(oldRaw);
-          return {
-            lang: urlParamLang || detectDeviceLang(),
-            profiles: { ko: oldKo, en: makeEmptyProfile("en") }
+        // Carry over custom dishes & receipts from v4/v3 seamlessly
+        const prevRaw = localStorage.getItem("bilingual_weekly_meal_v4") || localStorage.getItem("bilingual_weekly_meal_v3");
+        if (prevRaw) {
+          const prev = JSON.parse(prevRaw);
+          const mk = (lang) => {
+            const oldP = prev.profiles?.[lang] || {};
+            return {
+              servings: oldP.servings || 2,
+              groceryView: oldP.groceryView || "store",
+              excludes: [],
+              checked: {},
+              customDishes: oldP.customDishes || [],
+              receipts: oldP.receipts || [],
+              week: buildBalancedWeek(lang, oldP.customDishes || [], [])
+            };
           };
+          return { lang: urlParamLang || prev.lang || detectDeviceLang(), profiles: { ko: mk("ko"), en: mk("en") } };
         }
       } catch {}
       return {
@@ -698,61 +817,9 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(rootState)); } catch {}
     }
 
-    function pickShuffle(arr) {
-      const copy = arr.slice();
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
-    function buildBalancedWeek(lang, customDishes) {
-      const data = I18N[lang].mealData();
-      const days = I18N[lang].days;
-      const customOf = t => (customDishes || []).filter(d => d.type === t);
-      const rices = pickShuffle([...customOf("rice"), ...data.rice]);
-      const soups = pickShuffle([...customOf("soup"), ...data.soup]);
-      const mains = pickShuffle([...customOf("main"), ...data.main]);
-      const sides = pickShuffle([...customOf("side"), ...data.side]);
-
-      const week = [];
-      for (let d = 0; d < 7; d++) {
-        const keepSide = sides[Math.floor(d / 2) % sides.length];
-        const sideA = sides[(d * 2 + 1) % sides.length];
-        const sideB = sides[(d * 2 + 2) % sides.length];
-        const sideC = sides[(d * 2 + 3) % sides.length];
-        const sideD = sides[(d * 2 + 4) % sides.length];
-        const lunchMain = mains[(d * 2) % mains.length];
-        const dinnerMain = mains[(d * 2 + 1) % mains.length];
-
-        const makeSides = (mainObj, s1, s2, s3) => {
-          // 미국 가정식(English)은 1가지 간편 사이드로 부담 없이!
-          if (lang === "en") return [s2.id];
-          // 한식 모드에서도 양식/세계요리 메인은 가벼운 반찬 1~2개만!
-          if (mainObj && /양식|세계/.test(mainObj.tag || "")) return [s1.id, s2.id];
-          return [s1.id, s2.id, s3.id];
-        };
-
-        week.push({
-          day: days[d],
-          lunch: {
-            skipped: false,
-            rice: rices[d % rices.length].id,
-            soup: soups[(d * 2) % soups.length].id,
-            main: lunchMain.id,
-            sides: makeSides(lunchMain, keepSide, sideA, sideB)
-          },
-          dinner: {
-            skipped: false,
-            rice: rices[(d + 1) % rices.length].id,
-            soup: soups[(d * 2 + 1) % soups.length].id,
-            main: dinnerMain.id,
-            sides: makeSides(dinnerMain, keepSide, sideC, sideD)
-          }
-        });
-      }
-      return week;
+    function getActiveOption(meal) {
+      const opts = meal.options || [];
+      return opts[meal.selected || 0] || opts[0];
     }
 
     function getAllDishesByType(type) {
@@ -778,6 +845,43 @@
       renderDraftItems();
       renderAnalytics();
       showToast(lang === "ko" ? "한국어 · 한식 집밥 모드로 전환했습니다!" : "Switched to English · US Home Meals mode!");
+    }
+
+    function toggleExclude(key) {
+      const list = S().excludes || [];
+      S().excludes = list.includes(key) ? list.filter(x => x !== key) : [...list, key];
+      S().week = buildBalancedWeek(rootState.lang, S().customDishes, S().excludes);
+      S().checked = {};
+      saveRootState();
+      renderFilters();
+      renderAll();
+      showToast(rootState.lang === "ko" ? "제외 조건에 맞춰 3가지 후보를 새로 골랐습니다!" : "Updated all 3 meal options for your food preferences!");
+    }
+
+    function selectMealOption(dIdx, slot, optIdx) {
+      S().week[dIdx][slot].selected = optIdx;
+      saveRootState();
+      renderAll();
+    }
+
+    function rerollMealOptions(dIdx, slot) {
+      S().week[dIdx][slot].options = buildThreeOptions(rootState.lang, S().customDishes, S().excludes, dIdx + Math.floor(Math.random() * 10));
+      S().week[dIdx][slot].selected = 0;
+      S().week[dIdx][slot].skipped = false;
+      saveRootState();
+      renderAll();
+      showToast(rootState.lang === "ko" ? "새로운 추천 후보 3가지를 가져왔습니다!" : "Loaded 3 fresh meal options!");
+    }
+
+    function renderFilters() {
+      const t = T();
+      const ex = S().excludes || [];
+      document.getElementById("filterLabel").textContent = t.filterLabel;
+      document.getElementById("filterChips").innerHTML = t.filters.map(([key, label]) => `
+        <button class="filter-chip ${ex.includes(key) ? "active" : ""}" onclick="toggleExclude('${key}')">
+          ${ex.includes(key) ? "✓ " : ""}${label}
+        </button>
+      `).join("");
     }
 
     function applyStaticLabels() {
@@ -848,6 +952,7 @@
       document.getElementById("newDishName").placeholder = t.cdNamePh;
       document.getElementById("newDishType").innerHTML = t.cdTypes.map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
       document.getElementById("rcBtnClose").textContent = t.closeBtn;
+      renderFilters();
     }
 
     function switchTab(tab) {
@@ -858,32 +963,18 @@
       if (tab === "receipts") renderAnalytics();
     }
 
-    function setGroceryView(mode) {
-      S().groceryView = mode;
-      saveRootState();
-      renderGrocery();
-    }
+    function setGroceryView(mode) { S().groceryView = mode; saveRootState(); renderGrocery(); }
 
     function generateWeek(notify) {
-      S().week = buildBalancedWeek(rootState.lang, S().customDishes);
+      S().week = buildBalancedWeek(rootState.lang, S().customDishes, S().excludes);
       S().checked = {};
       saveRootState();
       renderAll();
-      if (notify) showToast(rootState.lang === "ko" ? "새로운 일주일 식단과 장보기 목록을 만들었습니다!" : "Generated a fresh 7-day menu & grocery list!");
+      if (notify) showToast(rootState.lang === "ko" ? "일주일 모든 끼니의 후보 3개씩을 새로 추천했습니다!" : "Generated 3 fresh options for every meal!");
     }
 
-    function changeServings(val) {
-      S().servings = Number(val) || 2;
-      saveRootState();
-      renderGrocery();
-      renderAnalytics();
-    }
-
-    function toggleSkip(dayIdx, slot) {
-      S().week[dayIdx][slot].skipped = !S().week[dayIdx][slot].skipped;
-      saveRootState();
-      renderAll();
-    }
+    function changeServings(val) { S().servings = Number(val) || 2; saveRootState(); renderGrocery(); renderAnalytics(); }
+    function toggleSkip(dIdx, slot) { S().week[dIdx][slot].skipped = !S().week[dIdx][slot].skipped; saveRootState(); renderAll(); }
 
     function formatQty(num) {
       const rounded = Math.round(num * 10) / 10;
@@ -921,7 +1012,9 @@
         ["lunch", "dinner"].forEach(slot => {
           const meal = day[slot];
           if (meal.skipped) return;
-          [meal.rice, meal.soup, meal.main, ...meal.sides].forEach(id => {
+          const active = getActiveOption(meal);
+          if (!active) return;
+          [active.rice, active.soup, active.main, ...(active.sides || [])].forEach(id => {
             const dish = getDishById(id);
             if (!dish) return;
             dish.ingredients.forEach(ing => {
@@ -970,20 +1063,35 @@
         `;
       }
       const data = t.mealData();
-      const rice = getDishById(meal.rice) || data.rice[0];
-      const soup = getDishById(meal.soup) || data.soup[0];
-      const main = getDishById(meal.main) || data.main[0];
-      const sides = meal.sides.map(id => getDishById(id)).filter(Boolean);
+      const opts = meal.options || [];
+      const active = getActiveOption(meal);
+      const rice = getDishById(active.rice) || data.rice[0];
+      const soup = getDishById(active.soup) || data.soup[0];
+      const main = getDishById(active.main) || data.main[0];
+      const sides = (active.sides || []).map(id => getDishById(id)).filter(Boolean);
+
+      const choiceHtml = opts.map((opt, idx) => {
+        const mDish = getDishById(opt.main) || data.main[0];
+        const isSel = idx === (meal.selected || 0);
+        return `
+          <button class="choice-btn ${isSel ? "selected" : ""}" onclick="selectMealOption(${dIdx}, '${slot}', ${idx})" title="${mDish.name}">
+            <span class="choice-num">${isSel ? "✓ " : ""}${t.optLabel(idx)}</span>
+            <span class="choice-name">${mDish.name}</span>
+          </button>
+        `;
+      }).join("");
 
       return `
         <div class="meal-box">
           <div class="meal-top">
             <span class="meal-label ${slot}">${label}</span>
             <div class="meal-actions">
+              <button class="btn-outline" onclick="rerollMealOptions(${dIdx}, '${slot}')">${t.rerollBtn}</button>
               <button class="btn-outline" onclick="openEdit(${dIdx}, '${slot}')">${t.editMealBtn}</button>
               <button class="btn-skip" onclick="toggleSkip(${dIdx}, '${slot}')">${t.skipBtn}</button>
             </div>
           </div>
+          <div class="choice-strip">${choiceHtml}</div>
           <div class="dish-row">
             <span class="dish-role">${t.roles.rice}</span>
             <button class="dish-link" onclick="openRecipe('${rice.id}')">${rice.name}</button>
@@ -999,12 +1107,13 @@
               <span class="badge ${main.custom ? 'badge-custom' : ''}">${main.tag}</span>
             </div>
           </div>
-          <div class="dish-row" style="align-items:flex-start; margin-top:8px;">
+          ${sides.length ? `
+          <div class="dish-row" style="align-items:flex-start; margin-top:7px;">
             <span class="dish-role" style="padding-top:3px;">${t.roles.side}</span>
             <div class="sides-wrap">
               ${sides.map(s => `<button class="side-pill" onclick="openRecipe('${s.id}')">${s.name}</button>`).join("")}
             </div>
-          </div>
+          </div>` : ""}
         </div>
       `;
     }
@@ -1081,18 +1190,8 @@
       document.getElementById("servingsBadge").textContent = t.servingsBadge(S().servings);
     }
 
-    function toggleCheck(key) {
-      S().checked[key] = !S().checked[key];
-      saveRootState();
-      renderGrocery();
-    }
-
-    function clearChecked() {
-      S().checked = {};
-      saveRootState();
-      renderGrocery();
-      showToast(rootState.lang === "ko" ? "체크를 초기화했습니다." : "Grocery checks reset.");
-    }
+    function toggleCheck(key) { S().checked[key] = !S().checked[key]; saveRootState(); renderGrocery(); }
+    function clearChecked() { S().checked = {}; saveRootState(); renderGrocery(); showToast(rootState.lang === "ko" ? "체크를 초기화했습니다." : "Grocery checks reset."); }
 
     function fillSelect(selId, items, currentId, allowNone = false) {
       const noneRow = allowNone ? `<option value="" ${!currentId ? "selected" : ""}>${T().noneOpt}</option>` : "";
@@ -1104,32 +1203,33 @@
     function openEdit(dIdx, slot) {
       const t = T();
       editingTarget = { dIdx, slot };
-      const meal = S().week[dIdx][slot];
+      const active = getActiveOption(S().week[dIdx][slot]);
       document.getElementById("editModalTitle").textContent = `${t.days[dIdx]} ${slot === "lunch" ? t.lunch : t.dinner} — ${t.editMealBtn}`;
-      fillSelect("selRice", getAllDishesByType("rice"), meal.rice);
-      fillSelect("selSoup", getAllDishesByType("soup"), meal.soup);
-      fillSelect("selMain", getAllDishesByType("main"), meal.main);
-      fillSelect("selSide0", getAllDishesByType("side"), meal.sides[0], true);
-      fillSelect("selSide1", getAllDishesByType("side"), meal.sides[1] || "", true);
-      fillSelect("selSide2", getAllDishesByType("side"), meal.sides[2] || "", true);
+      fillSelect("selRice", getAllDishesByType("rice"), active.rice);
+      fillSelect("selSoup", getAllDishesByType("soup"), active.soup);
+      fillSelect("selMain", getAllDishesByType("main"), active.main);
+      fillSelect("selSide0", getAllDishesByType("side"), active.sides[0] || "", true);
+      fillSelect("selSide1", getAllDishesByType("side"), active.sides[1] || "", true);
+      fillSelect("selSide2", getAllDishesByType("side"), active.sides[2] || "", true);
       document.getElementById("editModal").classList.add("open");
     }
 
     function saveMealEdit() {
       if (!editingTarget) return;
       const { dIdx, slot } = editingTarget;
-      const pickedSides = [
-        document.getElementById("selSide0").value,
-        document.getElementById("selSide1").value,
-        document.getElementById("selSide2").value
-      ].filter(Boolean);
-      S().week[dIdx][slot] = {
-        skipped: false,
+      const meal = S().week[dIdx][slot];
+      const idx = meal.selected || 0;
+      meal.options[idx] = {
         rice: document.getElementById("selRice").value,
         soup: document.getElementById("selSoup").value,
         main: document.getElementById("selMain").value,
-        sides: pickedSides
+        sides: [
+          document.getElementById("selSide0").value,
+          document.getElementById("selSide1").value,
+          document.getElementById("selSide2").value
+        ].filter(Boolean)
       };
+      meal.skipped = false;
       saveRootState();
       closeModal("editModal");
       renderAll();
@@ -1180,7 +1280,6 @@
       const type = document.getElementById("newDishType").value;
       const tag = document.getElementById("newDishTag").value.trim() || t.cdTagVal;
       const steps = document.getElementById("newDishSteps").value.trim() || (rootState.lang === "ko" ? "우리 집만의 레시피로 맛있게 조리합니다." : "Cook according to your favorite family recipe.");
-
       const rows = Array.from(document.querySelectorAll("#customIngRows .ing-edit-row"));
       const ingredients = rows.map(r => {
         const n = r.querySelector(".ci-name").value.trim();
@@ -1190,9 +1289,7 @@
         if (!n) return null;
         return { name: n, qty: q, unit: u, store: s, cat: t.catOrder[0] };
       }).filter(Boolean);
-
       if (!ingredients.length) { showToast(rootState.lang === "ko" ? "재료를 1가지 이상 입력해 주세요!" : "Add at least 1 ingredient!"); return; }
-
       const newDish = { id: "custom_" + Date.now(), type, name, tag, custom: true, ingredients, steps };
       S().customDishes = [newDish, ...(S().customDishes || [])];
       saveRootState();
@@ -1272,11 +1369,7 @@
       updateDraftTotal();
     }
 
-    function addDraftItemRow() {
-      draftReceiptItems.push({ name: "", price: "" });
-      renderDraftItems();
-    }
-
+    function addDraftItemRow() { draftReceiptItems.push({ name: "", price: "" }); renderDraftItems(); }
     function updateDraftTotal() {
       const sum = draftReceiptItems.reduce((acc, it) => acc + (parseFloat(it.price) || 0), 0);
       document.getElementById("draftTotalText").textContent = `${T().totalPrefix}: $${sum.toFixed(2)}`;
@@ -1320,9 +1413,7 @@
             ? "⚠️ 자동 인식이 어려운 사진입니다. 아래 칸에 직접 입력해 주세요."
             : "⚠️ Could not parse prices clearly — please enter or adjust items below.";
         }
-      } catch (err) {
-        status.textContent = "⚠️ " + err.message;
-      }
+      } catch (err) { status.textContent = "⚠️ " + err.message; }
       input.value = "";
     }
 
@@ -1357,12 +1448,7 @@
       showToast(`${store} ($${total.toFixed(2)}) saved!`);
     }
 
-    function deleteReceipt(id) {
-      S().receipts = (S().receipts || []).filter(r => r.id !== id);
-      saveRootState();
-      renderAnalytics();
-      renderGrocery();
-    }
+    function deleteReceipt(id) { S().receipts = (S().receipts || []).filter(r => r.id !== id); saveRootState(); renderAnalytics(); renderGrocery(); }
 
     function loadSampleReceipts() {
       const today = new Date().toISOString().slice(0, 10);
