@@ -290,6 +290,22 @@
     .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
     .recipe-ing { background: #F8F4EC; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-size: 15px; }
     .recipe-steps { font-size: 15.5px; line-height: 1.65; }
+    .recipe-links-box {
+      margin-top: 16px; padding: 14px 16px; border-radius: 14px;
+      background: #F4F9F5; border: 1.5px solid #CFE0D4;
+    }
+    .recipe-links-title { font-size: 14.5px; font-weight: 800; color: var(--green); margin: 0 0 10px 0; }
+    .recipe-links-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .recipe-ext-btn {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      padding: 9px 14px; border-radius: 10px; font-size: 14px; font-weight: 800;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .recipe-ext-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .recipe-ext-yt { background: #C4302B; color: #FFF; }
+    .recipe-ext-site { background: var(--green); color: #FFF; }
+    .recipe-ext-web { background: #FFF; color: var(--ink); border: 1.5px solid var(--border); }
+    .recipe-links-note { font-size: 12.5px; color: var(--muted); margin: 9px 0 0 0; line-height: 1.45; }
     .ocr-status {
       background: #FFF6E3; border: 1px solid #F0D28A; border-radius: 10px;
       padding: 10px 12px; font-size: 14px; font-weight: 700; color: #7C5200; margin-bottom: 12px;
@@ -514,6 +530,7 @@
       <h3 id="recipeTitle"></h3>
       <div class="recipe-ing" id="recipeIng"></div>
       <div class="recipe-steps" id="recipeSteps"></div>
+      <div class="recipe-links-box" id="recipeLinks"></div>
       <div class="modal-footer">
         <button id="rcBtnClose" class="btn btn-gold" onclick="closeModal('recipeModal')"></button>
       </div>
@@ -552,7 +569,7 @@
           ["spicy", "매운 음식 빼기"]
         ],
         weekHeading: "📅 일주일 식단표 (끼니마다 3개 중 1개 선택!)",
-        weekHint: "위 3가지 후보를 눌러 바로 바꾸세요 · 요리 이름 클릭 = 레시피 보기",
+        weekHint: "위 3가지 후보를 눌러 바로 바꾸세요 · 요리 이름 클릭 = 레시피 & 유튜브 요리 영상 보기",
         groceryHeading: "🛒 주 1회 장보기 리스트",
         btnResetCheck: "체크 초기화",
         vpStore: "🏪 미국 마트별",
@@ -603,6 +620,11 @@
         cdTypes: [["main", "🍖 메인 요리"], ["soup", "🍲 국 / 찌개"], ["side", "🥬 반찬"], ["rice", "🍚 밥"]],
         ingNamePh: "재료명", qtyPh: "수량", unitPh: "단위(g/개)",
         reqIngLabel: "필요 재료:", reqStepLabel: "간단 조리법:",
+        recipeLinksTitle: "🔗 자세한 레시피 · 요리 영상 바로 보기",
+        recipeLinksNote: "버튼을 누르면 새 창에서 자세한 사진 레시피나 유튜브 요리 영상이 열립니다. 다 보신 뒤 이 창으로 돌아오시면 식단이 그대로 남아 있습니다.",
+        btnYoutube: "📺 유튜브 요리 영상 보기",
+        btnDetailRecipe: "📖 만개의레시피 자세히 보기",
+        btnGoogleRecipe: "🔍 구글 사진 레시피 검색",
         footerTitle: "🍚 우리 집 일주일 집밥 식단 · 주 1회 장보기 · 영수증 가격 분석",
         footerNote: "모든 식단·내 메뉴·영수증 기록은 내 기기에만 안전하게 저장됩니다. (무료 웹앱)"
       },
@@ -625,7 +647,7 @@
           ["spicy", "No Spicy"]
         ],
         weekHeading: "📅 7-Day Plan (Pick 1 of 3 Options per Meal!)",
-        weekHint: "Tap any of the 3 choices to switch instantly · Click a dish name for its recipe",
+        weekHint: "Tap any of the 3 choices to switch instantly · Click a dish name for recipe & cooking videos",
         groceryHeading: "🛒 Once-a-Week Grocery List",
         btnResetCheck: "Reset Checks",
         vpStore: "🏪 By US Store",
@@ -676,6 +698,11 @@
         cdTypes: [["main", "🍗 Main Dish"], ["soup", "🥣 Soup / Salad"], ["side", "🥦 Side Dish"], ["rice", "🌾 Base / Grain"]],
         ingNamePh: "Ingredient", qtyPh: "Qty", unitPh: "Unit (lb/ea)",
         reqIngLabel: "Ingredients:", reqStepLabel: "Quick Steps:",
+        recipeLinksTitle: "🔗 Full Step-by-Step Recipes & Cooking Videos",
+        recipeLinksNote: "Opens detailed photos or step-by-step cooking videos in a new tab. Your weekly meal plan stays right here.",
+        btnYoutube: "📺 Watch on YouTube",
+        btnDetailRecipe: "📖 Allrecipes Step-by-Step",
+        btnGoogleRecipe: "🔍 Search Google Recipes",
         footerTitle: "🍽️ Weekly Home Meal Planner · Once-a-Week Grocery & Receipt Price Tracker",
         footerNote: "All meal plans, custom recipes, and receipt prices stay privately on your device. (100% Free)"
       }
@@ -1334,6 +1361,25 @@
         `<strong>${t.reqIngLabel}</strong> ` +
         dish.ingredients.map(i => `${i.name} ${formatQty(i.qty * mult)} ${i.unit}`).join(", ");
       document.getElementById("recipeSteps").innerHTML = `<strong>${t.reqStepLabel}</strong><br/>${dish.steps}`;
+      const isKo = rootState.lang === "ko";
+      const ytUrl = isKo
+        ? `https://www.youtube.com/results?search_query=${encodeURIComponent(dish.name + " 레시피 만들기")}`
+        : `https://www.youtube.com/results?search_query=${encodeURIComponent(dish.name + " easy home recipe")}`;
+      const siteUrl = isKo
+        ? `https://www.10000recipe.com/recipe/list.html?q=${encodeURIComponent(dish.name)}`
+        : `https://www.allrecipes.com/search?q=${encodeURIComponent(dish.name)}`;
+      const webUrl = isKo
+        ? `https://www.google.com/search?q=${encodeURIComponent(dish.name + " 황금레시피 만드는 법")}`
+        : `https://www.google.com/search?q=${encodeURIComponent(dish.name + " step by step recipe")}`;
+      document.getElementById("recipeLinks").innerHTML = `
+        <div class="recipe-links-title">${t.recipeLinksTitle}</div>
+        <div class="recipe-links-grid">
+          <a class="recipe-ext-btn recipe-ext-yt" href="${ytUrl}" target="_blank" rel="noopener noreferrer">${t.btnYoutube}</a>
+          <a class="recipe-ext-btn recipe-ext-site" href="${siteUrl}" target="_blank" rel="noopener noreferrer">${t.btnDetailRecipe}</a>
+          <a class="recipe-ext-btn recipe-ext-web" href="${webUrl}" target="_blank" rel="noopener noreferrer">${t.btnGoogleRecipe}</a>
+        </div>
+        <p class="recipe-links-note">${t.recipeLinksNote}</p>
+      `;
       document.getElementById("recipeModal").classList.add("open");
     }
 
