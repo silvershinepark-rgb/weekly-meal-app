@@ -518,6 +518,7 @@
         editMealBtn: "메뉴 바꾸기", skipBtn: "외식/쉬기", restoreBtn: "집밥 다시 켜기",
         skippedMsg: "외식 또는 쉬는 날 (장보기 재료 제외됨)",
         roles: { rice: "🍚 밥", soup: "🍲 국", main: "🍖 메인", side: "🥬 반찬" },
+        noneOpt: "(없음)",
         groceryCount: (rem, tot) => `살 재료 ${rem}가지 (전체 ${tot}가지)`,
         servingsBadge: n => `${n}인분 기준`,
         itemSuffix: n => `${n}가지`,
@@ -580,7 +581,8 @@
         lunch: "Lunch", dinner: "Dinner",
         editMealBtn: "Swap Meal", skipBtn: "Eat Out", restoreBtn: "Restore Meal",
         skippedMsg: "Eating out / Day off (excluded from grocery list)",
-        roles: { rice: "🌾 Base", soup: "🥣 Soup", main: "🍗 Main", side: "🥦 Sides" },
+        roles: { rice: "🌾 Base", soup: "🥣 Soup", main: "🍗 Main", side: "🥦 Side" },
+        noneOpt: "(None)",
         groceryCount: (rem, tot) => `${rem} to buy (${tot} total)`,
         servingsBadge: n => `For ${n} ${n === 1 ? "person" : "people"}`,
         itemSuffix: n => `${n} items`,
@@ -622,7 +624,7 @@
       }
     };
 
-    const STORAGE_KEY = "bilingual_weekly_meal_v3";
+    const STORAGE_KEY = "bilingual_weekly_meal_v4";
     let rootState = loadRootState();
     let editingTarget = null;
     let draftReceiptItems = [{ name: "", price: "" }, { name: "", price: "" }, { name: "", price: "" }];
@@ -667,7 +669,16 @@
             return parsed;
           }
         }
-        // Migrate v2 Korean data seamlessly if present
+        // Migrate v3/v2 data seamlessly while refreshing English default to 1 easy side
+        const v3Raw = localStorage.getItem("bilingual_weekly_meal_v3");
+        if (v3Raw) {
+          const v3 = JSON.parse(v3Raw);
+          if (v3 && v3.profiles) {
+            const enPrev = v3.profiles.en || makeEmptyProfile("en");
+            enPrev.week = buildBalancedWeek("en", enPrev.customDishes || []);
+            return { lang: urlParamLang || v3.lang || detectDeviceLang(), profiles: { ko: v3.profiles.ko || makeEmptyProfile("ko"), en: enPrev } };
+          }
+        }
         const oldRaw = localStorage.getItem("korean_weekly_meal_v2");
         if (oldRaw) {
           const oldKo = JSON.parse(oldRaw);
@@ -712,21 +723,32 @@
         const sideB = sides[(d * 2 + 2) % sides.length];
         const sideC = sides[(d * 2 + 3) % sides.length];
         const sideD = sides[(d * 2 + 4) % sides.length];
+        const lunchMain = mains[(d * 2) % mains.length];
+        const dinnerMain = mains[(d * 2 + 1) % mains.length];
+
+        const makeSides = (mainObj, s1, s2, s3) => {
+          // 미국 가정식(English)은 1가지 간편 사이드로 부담 없이!
+          if (lang === "en") return [s2.id];
+          // 한식 모드에서도 양식/세계요리 메인은 가벼운 반찬 1~2개만!
+          if (mainObj && /양식|세계/.test(mainObj.tag || "")) return [s1.id, s2.id];
+          return [s1.id, s2.id, s3.id];
+        };
+
         week.push({
           day: days[d],
           lunch: {
             skipped: false,
             rice: rices[d % rices.length].id,
             soup: soups[(d * 2) % soups.length].id,
-            main: mains[(d * 2) % mains.length].id,
-            sides: [keepSide.id, sideA.id, sideB.id]
+            main: lunchMain.id,
+            sides: makeSides(lunchMain, keepSide, sideA, sideB)
           },
           dinner: {
             skipped: false,
             rice: rices[(d + 1) % rices.length].id,
             soup: soups[(d * 2 + 1) % soups.length].id,
-            main: mains[(d * 2 + 1) % mains.length].id,
-            sides: [keepSide.id, sideC.id, sideD.id]
+            main: dinnerMain.id,
+            sides: makeSides(dinnerMain, keepSide, sideC, sideD)
           }
         });
       }
@@ -1072,8 +1094,9 @@
       showToast(rootState.lang === "ko" ? "체크를 초기화했습니다." : "Grocery checks reset.");
     }
 
-    function fillSelect(selId, items, currentId) {
-      document.getElementById(selId).innerHTML = items.map(it =>
+    function fillSelect(selId, items, currentId, allowNone = false) {
+      const noneRow = allowNone ? `<option value="" ${!currentId ? "selected" : ""}>${T().noneOpt}</option>` : "";
+      document.getElementById(selId).innerHTML = noneRow + items.map(it =>
         `<option value="${it.id}" ${it.id === currentId ? "selected" : ""}>${it.custom ? "★ " : ""}${it.name} (${it.tag})</option>`
       ).join("");
     }
@@ -1086,25 +1109,26 @@
       fillSelect("selRice", getAllDishesByType("rice"), meal.rice);
       fillSelect("selSoup", getAllDishesByType("soup"), meal.soup);
       fillSelect("selMain", getAllDishesByType("main"), meal.main);
-      fillSelect("selSide0", getAllDishesByType("side"), meal.sides[0]);
-      fillSelect("selSide1", getAllDishesByType("side"), meal.sides[1]);
-      fillSelect("selSide2", getAllDishesByType("side"), meal.sides[2]);
+      fillSelect("selSide0", getAllDishesByType("side"), meal.sides[0], true);
+      fillSelect("selSide1", getAllDishesByType("side"), meal.sides[1] || "", true);
+      fillSelect("selSide2", getAllDishesByType("side"), meal.sides[2] || "", true);
       document.getElementById("editModal").classList.add("open");
     }
 
     function saveMealEdit() {
       if (!editingTarget) return;
       const { dIdx, slot } = editingTarget;
+      const pickedSides = [
+        document.getElementById("selSide0").value,
+        document.getElementById("selSide1").value,
+        document.getElementById("selSide2").value
+      ].filter(Boolean);
       S().week[dIdx][slot] = {
         skipped: false,
         rice: document.getElementById("selRice").value,
         soup: document.getElementById("selSoup").value,
         main: document.getElementById("selMain").value,
-        sides: [
-          document.getElementById("selSide0").value,
-          document.getElementById("selSide1").value,
-          document.getElementById("selSide2").value
-        ]
+        sides: pickedSides
       };
       saveRootState();
       closeModal("editModal");
