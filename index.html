@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Weekly Home Meal Planner &amp; Once-a-Week Grocery List · 일주일 집밥 식단 &amp; 마트 장보기</title>
-  <meta name="description" content="Pick 1 of 3 daily home-cooked lunch &amp; dinner options (Korean or American), filter disliked foods, auto-merge your once-a-week Costco/H Mart/Trader Joe's grocery list, and track receipt prices for free." />
+  <title>7-Day Home Meal Planner &amp; Grocery List · 7일 집밥 식단 &amp; 장보기</title>
+  <meta name="description" content="Plan 7 days of Korean or American home-cooked meals using ingredients in your fridge, customize soup and side dishes freely, shop with a clean category-grouped grocery list, and track receipt prices for free." />
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
   <style>
     :root {
@@ -22,6 +22,8 @@
       --red: #B83B2E;
       --red-soft: #FDF0EE;
       --gold: #E8B852;
+      --purple: #5C32A8;
+      --purple-soft: #F3EEFF;
       --shadow: 0 6px 20px rgba(45, 34, 18, 0.06);
     }
     * { box-sizing: border-box; }
@@ -43,8 +45,8 @@
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 14px; padding-bottom: 14px;
     }
-    header h1 { margin: 0 0 4px 0; font-size: 24px; letter-spacing: -0.3px; }
-    header p { margin: 0; font-size: 14.5px; color: #DCE9DF; }
+    header h1 { margin: 0 0 4px 0; font-size: 23px; letter-spacing: -0.3px; }
+    header p { margin: 0; font-size: 14px; color: #DCE9DF; }
     .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .lang-switch {
       display: inline-flex; background: rgba(0,0,0,0.22); border-radius: 999px; padding: 3px;
@@ -66,14 +68,14 @@
     .nav-tabs { display: flex; gap: 6px; margin-top: 4px; }
     .nav-tab {
       border: none; border-radius: 14px 14px 0 0; padding: 11px 20px;
-      font-size: 15.5px; font-weight: 800; cursor: pointer; font-family: inherit;
+      font-size: 15px; font-weight: 800; cursor: pointer; font-family: inherit;
       background: rgba(255,255,255,0.14); color: #E4EFE6;
     }
     .nav-tab.active { background: var(--bg); color: var(--green); }
 
     .btn {
       border: none; border-radius: 11px; padding: 9px 14px;
-      font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit;
+      font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: inherit;
       transition: transform 0.12s ease, opacity 0.15s ease;
     }
     .btn:hover { opacity: 0.92; transform: translateY(-1px); }
@@ -82,39 +84,106 @@
     .btn-white { background: #FFFDF8; color: #274832; }
     .btn-outline {
       background: #FFF; color: var(--green); border: 1.5px solid var(--green);
-      padding: 5px 9px; font-size: 12px; border-radius: 8px; cursor: pointer; font-weight: 700;
+      padding: 5px 10px; font-size: 12.5px; border-radius: 8px; cursor: pointer; font-weight: 700; font-family: inherit;
     }
+    .btn-outline:hover { background: var(--green-soft); }
     .btn-skip {
       background: #F6F1E7; color: var(--muted); border: 1px solid var(--border);
-      padding: 5px 9px; font-size: 12px; border-radius: 8px; cursor: pointer; font-weight: 700;
+      padding: 5px 10px; font-size: 12.5px; border-radius: 8px; cursor: pointer; font-weight: 700; font-family: inherit;
     }
+    .btn-skip:hover { background: #EDE5D7; }
     .btn-danger {
       background: var(--red-soft); color: var(--red); border: 1px solid #F0C4BF;
-      padding: 5px 10px; font-size: 12.5px; border-radius: 8px; cursor: pointer; font-weight: 700;
+      padding: 5px 10px; font-size: 12.5px; border-radius: 8px; cursor: pointer; font-weight: 700; font-family: inherit;
     }
 
-    .page-wrap { max-width: 1400px; margin: 20px auto 48px; padding: 0 20px; }
+    .page-wrap { max-width: 1400px; margin: 18px auto 48px; padding: 0 20px; }
     .hidden { display: none !important; }
 
-    /* Dietary exclusion filter bar */
-    .filter-bar {
-      background: var(--card); border: 1.5px solid var(--border); border-radius: 14px;
-      padding: 11px 16px; margin-bottom: 16px; display: flex; flex-wrap: wrap;
-      align-items: center; gap: 8px; box-shadow: var(--shadow);
+    /* Collapsible Control Center (Fridge + Meal Structure + Exclusions) */
+    .options-card {
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 16px;
+      margin-bottom: 18px; box-shadow: var(--shadow); overflow: hidden;
     }
-    .filter-label { font-size: 14px; font-weight: 800; color: var(--ink); margin-right: 4px; }
+    .options-header {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      padding: 12px 16px; background: #FCF9F2; cursor: pointer; user-select: none;
+    }
+    .options-header:hover { background: #F7F1E4; }
+    .options-title-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .options-title { font-size: 15px; font-weight: 800; color: var(--green); }
+    .summary-pill {
+      font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: #FFF; border: 1px solid var(--border); color: var(--muted);
+    }
+    .summary-pill.active-green { background: var(--green-soft); border-color: #B9D8C1; color: var(--green); }
+    .summary-pill.active-blue { background: var(--blue-soft); border-color: #B8D5EE; color: var(--blue); }
+    .collapse-btn {
+      background: #FFF; border: 1px solid var(--border); color: var(--muted);
+      border-radius: 999px; padding: 4px 11px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; font-family: inherit;
+    }
+    .options-body {
+      padding: 14px 16px 16px; border-top: 1px solid #EFE7DA;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .opt-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+    }
+    .opt-label {
+      font-size: 13.5px; font-weight: 800; color: var(--ink); min-width: 148px;
+    }
+    .fridge-input-group {
+      display: flex; flex-wrap: wrap; gap: 7px; flex: 1; min-width: 240px; align-items: center;
+    }
+    .fridge-input {
+      flex: 1; min-width: 200px; max-width: 380px;
+      padding: 8px 12px; font-size: 14px; border-radius: 10px;
+      border: 1.5px solid var(--border); background: #FFF; font-family: inherit;
+    }
+    .fridge-input:focus { outline: none; border-color: var(--green); }
+    .fridge-chips { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; margin-top: 4px; }
+    .fridge-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--blue-soft); color: var(--blue); border: 1px solid #BCD7EE;
+      border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 700;
+    }
+    .fridge-chip button {
+      border: none; background: transparent; color: var(--blue); font-weight: 900;
+      cursor: pointer; padding: 0; font-size: 13px; line-height: 1;
+    }
+    .seg-group {
+      display: inline-flex; background: #F4EFE5; border: 1px solid var(--border);
+      border-radius: 10px; padding: 3px; gap: 3px;
+    }
+    .seg-btn {
+      border: none; background: transparent; color: var(--muted);
+      border-radius: 7px; padding: 5px 11px; font-size: 13px; font-weight: 700;
+      cursor: pointer; font-family: inherit; transition: all 0.14s;
+    }
+    .seg-btn.active { background: var(--green); color: #FFF; }
     .filter-chip {
       border: 1.5px solid var(--border); background: #FAF6EE; color: var(--muted);
-      border-radius: 999px; padding: 6px 13px; font-size: 13.5px; font-weight: 700;
+      border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 700;
       cursor: pointer; font-family: inherit; transition: all 0.15s;
     }
     .filter-chip.active {
       background: var(--red-soft); color: var(--red); border-color: var(--red);
     }
+    .pro-chip {
+      border: 1.5px dashed #D2C3EB; background: var(--purple-soft); color: var(--purple);
+      border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 700;
+      cursor: pointer; font-family: inherit; opacity: 0.88;
+    }
+    .pro-chip:hover { opacity: 1; }
+    .pro-tag {
+      font-size: 11px; font-weight: 800; color: var(--purple); background: #E9DFFF;
+      padding: 2px 7px; border-radius: 999px;
+    }
 
     .planner-grid {
-      display: grid; grid-template-columns: minmax(0, 1.68fr) minmax(350px, 1.02fr);
-      gap: 24px; align-items: start;
+      display: grid; grid-template-columns: minmax(0, 1.68fr) minmax(340px, 1.02fr);
+      gap: 22px; align-items: start;
     }
     @media (max-width: 1020px) { .planner-grid { grid-template-columns: 1fr; } }
 
@@ -122,56 +191,45 @@
       display: flex; align-items: center; justify-content: space-between;
       flex-wrap: wrap; gap: 8px; margin: 0 0 12px 0;
     }
-    .section-title h2 { margin: 0; font-size: 19.5px; }
-    .hint { font-size: 13.5px; color: var(--muted); }
+    .section-title h2 { margin: 0; font-size: 19px; }
+    .section-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .hint { font-size: 13px; color: var(--muted); }
 
     .day-card {
       background: var(--card); border: 1.5px solid var(--border);
-      border-radius: 18px; padding: 15px 17px; margin-bottom: 14px; box-shadow: var(--shadow);
+      border-radius: 16px; padding: 13px 16px; margin-bottom: 12px; box-shadow: var(--shadow);
     }
     .day-header {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
-      margin-bottom: 10px; padding-bottom: 7px; border-bottom: 1px dashed var(--border);
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      cursor: pointer; user-select: none;
     }
-    .day-name { font-size: 18px; font-weight: 800; color: var(--green); }
-    .day-tip { font-size: 12.5px; color: var(--amber); font-weight: 700; }
-    .meals-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .day-card:not(.collapsed) .day-header {
+      margin-bottom: 11px; padding-bottom: 8px; border-bottom: 1px dashed var(--border);
+    }
+    .day-header-left { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .day-chevron {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; border-radius: 8px; background: var(--green-soft);
+      color: var(--green); font-size: 12px; font-weight: 900; flex-shrink: 0;
+    }
+    .day-name { font-size: 17.5px; font-weight: 800; color: var(--green); }
+    .day-preview { font-size: 13.5px; color: var(--muted); font-weight: 600; }
+    .day-tip { font-size: 12px; color: var(--amber); font-weight: 700; }
+    .meals-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 720px) { .meals-grid { grid-template-columns: 1fr; } }
+
     .meal-box {
-      background: #FCF9F3; border: 1px solid #EAE1D1; border-radius: 14px; padding: 12px 13px;
+      background: #FCF9F3; border: 1px solid #EAE1D1; border-radius: 13px; padding: 11px 13px;
     }
     .meal-box.skipped { background: #F4F1EB; opacity: 0.72; }
     .meal-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 9px; flex-wrap: wrap; }
-    .meal-label { font-size: 14px; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
+    .meal-label { font-size: 13.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
     .meal-label.lunch { background: #FFF2D8; color: #8A5A00; }
     .meal-label.dinner { background: #E9F3EC; color: #2B5937; }
-    .meal-actions { display: flex; gap: 4px; flex-wrap: wrap; }
-
-    /* 3-option picker pills */
-    .choice-strip {
-      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px;
-      margin-bottom: 10px; padding-bottom: 9px; border-bottom: 1px dashed #E5DCCB;
-    }
-    .choice-btn {
-      border: 1.5px solid #DFD4C0; background: #FFF; color: var(--ink);
-      border-radius: 10px; padding: 6px 6px; font-size: 12px; font-weight: 700;
-      cursor: pointer; font-family: inherit; text-align: left; line-height: 1.3;
-      transition: all 0.14s ease;
-    }
-    .choice-btn:hover { border-color: var(--green); }
-    .choice-btn.selected {
-      background: var(--green); color: #FFF; border-color: var(--green);
-      box-shadow: 0 3px 8px rgba(58, 107, 71, 0.22);
-    }
-    .choice-num {
-      display: block; font-size: 10.5px; opacity: 0.8; margin-bottom: 2px;
-    }
-    .choice-name {
-      display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
+    .meal-actions { display: flex; gap: 5px; flex-wrap: wrap; }
 
     .dish-row { display: flex; align-items: baseline; gap: 8px; margin: 5px 0; font-size: 14.5px; }
-    .dish-role { flex: 0 0 56px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+    .dish-role { flex: 0 0 54px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
     .dish-link {
       background: none; border: none; padding: 0; font: inherit; color: var(--ink);
       cursor: pointer; text-align: left; text-decoration: underline dotted #C7BAA4; text-underline-offset: 3px;
@@ -182,60 +240,119 @@
       display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px;
       border-radius: 999px; margin-left: 5px; background: var(--amber-soft); color: var(--amber); vertical-align: middle;
     }
-    .badge-custom { background: #EFE8FF; color: #5C32A8; }
+    .badge-custom { background: var(--purple-soft); color: var(--purple); }
+    .badge-fridge {
+      display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px;
+      border-radius: 999px; margin-left: 4px; background: var(--blue-soft); color: var(--blue); vertical-align: middle;
+    }
     .sides-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
     .side-pill {
       background: #FFF; border: 1px solid #E3D9C7; border-radius: 999px;
-      padding: 3px 9px; font-size: 13px; cursor: pointer; color: var(--ink);
+      padding: 3px 9px; font-size: 13px; cursor: pointer; color: var(--ink); font-family: inherit;
     }
     .side-pill:hover { border-color: var(--green); color: var(--green); }
+    .side-pill.fridge-match { border-color: #9CC6EA; background: #F4F9FE; }
 
+    /* Grocery Panel */
     .grocery-panel {
       background: var(--card); border: 2px solid var(--green);
-      border-radius: 20px; padding: 18px; box-shadow: var(--shadow);
+      border-radius: 18px; padding: 16px; box-shadow: var(--shadow);
       position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto;
     }
-    .view-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .grocery-panel.collapsed { max-height: none; overflow: visible; }
+    .view-pills { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 12px; }
     .view-pill {
       border: 1.5px solid var(--border); background: #FAF7F0; color: var(--muted);
-      padding: 8px 5px; border-radius: 10px; font-size: 12.5px; font-weight: 800;
+      padding: 8px 6px; border-radius: 10px; font-size: 13px; font-weight: 800;
       cursor: pointer; font-family: inherit;
     }
     .view-pill.active { background: var(--green); color: #FFF; border-color: var(--green); }
     .grocery-summary {
-      background: var(--green-soft); border-radius: 12px; padding: 11px 13px; margin-bottom: 14px;
-      display: flex; align-items: center; justify-content: space-between;
-      font-size: 14px; color: #25482E; font-weight: 800;
+      background: var(--green-soft); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+      font-size: 13.5px; color: #25482E; font-weight: 800;
     }
-    .cat-block { margin-bottom: 15px; }
+    .cat-block { margin-bottom: 12px; }
     .cat-title {
-      font-size: 14px; font-weight: 800; padding: 7px 11px; border-radius: 10px;
-      margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between;
+      font-size: 13.5px; font-weight: 800; padding: 7px 11px; border-radius: 10px;
+      margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; user-select: none;
     }
+    .cat-title:hover { filter: brightness(0.97); }
     .g-item {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 7px 5px; border-bottom: 1px solid #F1EAE0; font-size: 14.5px; cursor: pointer;
+      padding: 7px 5px; border-bottom: 1px solid #F1EAE0; font-size: 14px; cursor: pointer;
     }
     .g-item:last-child { border-bottom: none; }
-    .g-item input { width: 18px; height: 18px; accent-color: var(--green); cursor: pointer; flex-shrink: 0; }
-    .g-left { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .g-item input { width: 17px; height: 17px; accent-color: var(--green); cursor: pointer; flex-shrink: 0; }
+    .g-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .g-item.checked .g-name, .g-item.checked .g-qty { text-decoration: line-through; color: #A49B8E; }
     .g-qty { font-weight: 800; color: var(--amber); white-space: nowrap; }
     .fresh-tag { font-size: 11px; padding: 1px 6px; border-radius: 999px; font-weight: 700; }
     .fresh-early { background: #FFEFE7; color: #B8421B; }
     .fresh-freeze { background: #EAF3FC; color: #1C5D99; }
+    .fridge-tag { font-size: 11px; padding: 1px 6px; border-radius: 999px; font-weight: 700; background: var(--blue-soft); color: var(--blue); }
     .price-mini {
-      font-size: 11.5px; color: var(--green); background: var(--green-soft);
+      font-size: 11px; color: var(--green); background: var(--green-soft);
       padding: 1px 6px; border-radius: 6px; font-weight: 700;
     }
 
+    /* Menu Picker Modal */
+    .picker-summary {
+      background: #F8F4EC; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 13px; margin-bottom: 12px; font-size: 13.5px; line-height: 1.65;
+    }
+    .picker-tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px;
+    }
+    .picker-tab {
+      border: 1.5px solid var(--border); background: #FAF6EE; color: var(--muted);
+      border-radius: 10px; padding: 8px 6px; font-size: 13px; font-weight: 800;
+      cursor: pointer; font-family: inherit;
+    }
+    .picker-tab.active { background: var(--green); color: #FFF; border-color: var(--green); }
+    .picker-search {
+      width: 100%; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--border);
+      font-size: 14px; font-family: inherit; margin-bottom: 10px;
+    }
+    .picker-search:focus { outline: none; border-color: var(--green); }
+    .picker-helper {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      background: #F4F9F5; border: 1px solid #CFE0D4; border-radius: 10px;
+      padding: 8px 12px; margin-bottom: 10px; font-size: 13px; color: var(--green); font-weight: 700;
+    }
+    .picker-warn {
+      background: var(--amber-soft); border: 1px solid #F0CCB2; border-radius: 10px;
+      padding: 8px 12px; margin-bottom: 10px; font-size: 13px; color: #944A1D; font-weight: 700;
+    }
+    .picker-list {
+      max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
+      padding-right: 4px;
+    }
+    .picker-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 11px; border: 1.5px solid var(--border);
+      background: #FFF; cursor: pointer; text-align: left; font-family: inherit; width: 100%;
+      transition: all 0.12s ease;
+    }
+    .picker-item:hover { border-color: var(--green); background: #FAFDFA; }
+    .picker-item.selected {
+      border-color: var(--green); background: var(--green-soft); box-shadow: inset 0 0 0 1px var(--green);
+    }
+    .picker-item.none-item { border-style: dashed; background: #FAF7F2; }
+    .picker-item.none-item.selected { background: #FFF2E6; border-color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber); }
+    .picker-item-name { font-size: 14.5px; font-weight: 800; color: var(--ink); }
+    .picker-item-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .picker-check { font-size: 15px; font-weight: 900; color: var(--green); flex-shrink: 0; }
+
+    /* Analytics / Receipts */
     .analytics-grid {
       display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.2fr); gap: 22px; align-items: start;
     }
     @media (max-width: 980px) { .analytics-grid { grid-template-columns: 1fr; } }
     .panel-card {
       background: var(--card); border: 1.5px solid var(--border);
-      border-radius: 20px; padding: 20px 22px; box-shadow: var(--shadow); margin-bottom: 18px;
+      border-radius: 18px; padding: 20px 22px; box-shadow: var(--shadow); margin-bottom: 18px;
     }
     .upload-zone {
       border: 2.5px dashed #B9CBBF; background: #F5FAF6; border-radius: 16px;
@@ -272,7 +389,7 @@
       border: 1.5px solid var(--border); background: #FFF; font-family: inherit; width: 100%;
     }
     .ing-edit-row {
-      display: grid; grid-template-columns: 1.5fr 0.7fr 0.7fr 1.1fr auto; gap: 6px; margin-bottom: 7px; align-items: center;
+      display: grid; grid-template-columns: 1.5fr 0.7fr 0.7fr 1.2fr auto; gap: 6px; margin-bottom: 7px; align-items: center;
     }
 
     .modal-backdrop {
@@ -281,13 +398,13 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: #FFFDF9; border-radius: 20px; max-width: 620px; width: 100%;
-      padding: 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.28); max-height: 90vh; overflow-y: auto;
+      background: #FFFDF9; border-radius: 20px; max-width: 640px; width: 100%;
+      padding: 22px 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.28); max-height: 90vh; overflow-y: auto;
     }
-    .modal h3 { margin: 0 0 14px 0; font-size: 20px; color: var(--green); }
+    .modal h3 { margin: 0 0 12px 0; font-size: 19.5px; color: var(--green); }
     .form-group { margin-bottom: 13px; }
     .form-group label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 5px; color: var(--muted); }
-    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
     .recipe-ing { background: #F8F4EC; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-size: 15px; }
     .recipe-steps { font-size: 15.5px; line-height: 1.65; }
     .recipe-links-box {
@@ -324,9 +441,11 @@
     }
     .toast.show { opacity: 1; }
     @media print {
-      header .toolbar, .nav-tabs, .filter-bar, .choice-strip, .meal-actions, .hint, .view-pills, footer { display: none !important; }
+      header .toolbar, .nav-tabs, .options-card, .meal-actions, .section-actions, .hint, .view-pills, .collapse-btn, footer { display: none !important; }
       .planner-grid { display: block; }
+      .day-card .meals-grid { display: grid !important; }
       .grocery-panel { position: static; max-height: none; page-break-before: always; }
+      .grocery-panel #groceryBody { display: block !important; }
     }
   </style>
 </head>
@@ -362,35 +481,96 @@
 
   <!-- TAB 1: PLANNER -->
   <div id="viewPlanner" class="page-wrap">
-    <div class="filter-bar">
-      <span id="filterLabel" class="filter-label"></span>
-      <div id="filterChips" style="display:flex; flex-wrap:wrap; gap:7px;"></div>
+    <!-- Collapsible Control Bar: Fridge Ingredients + Soup/Side Controls + Exclusions -->
+    <div id="optionsCard" class="options-card">
+      <div class="options-header" onclick="toggleOptionsPanel()">
+        <div class="options-title-wrap">
+          <span id="optionsTitle" class="options-title"></span>
+          <div id="optionsSummaryPills" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+        </div>
+        <button id="btnToggleOptions" class="collapse-btn" type="button"></button>
+      </div>
+      <div id="optionsBody" class="options-body">
+        <!-- Row 1: Fridge Ingredients -->
+        <div class="opt-row" style="align-items:flex-start;">
+          <span id="lblFridge" class="opt-label" style="padding-top:7px;"></span>
+          <div class="fridge-input-group">
+            <input id="fridgeInput" class="fridge-input" onkeydown="if(event.key==='Enter'){event.preventDefault();addFridgeIngredients();}" />
+            <button id="btnAddFridge" class="btn-outline" type="button" onclick="addFridgeIngredients()"></button>
+            <button id="btnPlanFridge" class="btn btn-green" style="padding:6px 12px; font-size:12.5px;" type="button" onclick="generateWeek(true)"></button>
+            <button id="btnClearFridge" class="btn-skip hidden" type="button" onclick="clearFridgeIngredients()"></button>
+            <div id="fridgeChips" class="fridge-chips"></div>
+          </div>
+        </div>
+
+        <!-- Row 2: Soup Toggle & Side Dish Count (0, 1, 2, 3) -->
+        <div class="opt-row">
+          <span id="lblMealPrefs" class="opt-label"></span>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
+            <div class="seg-group" id="soupToggleGroup">
+              <button id="btnSoupOn" class="seg-btn" type="button" onclick="setIncludeSoup(true)"></button>
+              <button id="btnSoupOff" class="seg-btn" type="button" onclick="setIncludeSoup(false)"></button>
+            </div>
+            <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+              <span id="lblSideCount" style="font-size:13px; font-weight:700; color:var(--muted);"></span>
+              <div class="seg-group" id="sideCountGroup">
+                <button class="seg-btn" data-count="0" type="button" onclick="setDefaultSides(0)">0</button>
+                <button class="seg-btn" data-count="1" type="button" onclick="setDefaultSides(1)">1</button>
+                <button class="seg-btn" data-count="2" type="button" onclick="setDefaultSides(2)">2</button>
+                <button class="seg-btn" data-count="3" type="button" onclick="setDefaultSides(3)">3</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 3: Exclude Foods + Future Pro Dietary Preview -->
+        <div class="opt-row">
+          <span id="filterLabel" class="opt-label"></span>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:7px;">
+            <div id="filterChips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+            <span id="proDivider" style="color:#D8CEBC; margin:0 2px;">|</span>
+            <span id="proTagLabel" class="pro-tag"></span>
+            <div id="proChips" style="display:flex; flex-wrap:wrap; gap:5px;"></div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="planner-grid">
       <section>
         <div class="section-title">
-          <h2 id="weekHeading"></h2>
-          <span id="weekHint" class="hint"></span>
+          <div>
+            <h2 id="weekHeading"></h2>
+            <div id="weekHint" class="hint" style="margin-top:2px;"></div>
+          </div>
+          <div class="section-actions">
+            <button id="btnCollapseDays" class="btn-skip" onclick="setAllDaysCollapsed(true)"></button>
+            <button id="btnExpandDays" class="btn-skip" onclick="setAllDaysCollapsed(false)"></button>
+          </div>
         </div>
         <div id="weekContainer"></div>
       </section>
 
-      <aside class="grocery-panel">
-        <div class="section-title">
+      <aside id="groceryPanel" class="grocery-panel">
+        <div class="section-title" style="margin-bottom:10px;">
           <h2 id="groceryHeading"></h2>
-          <button id="btnResetCheck" class="btn-skip" onclick="clearChecked()"></button>
+          <div class="section-actions">
+            <button id="btnResetCheck" class="btn-skip" onclick="clearChecked()"></button>
+            <button id="btnToggleGrocery" class="collapse-btn" onclick="toggleGroceryPanel()"></button>
+          </div>
         </div>
-        <div class="view-pills">
-          <button id="vpStore" class="view-pill active" onclick="setGroceryView('store')"></button>
-          <button id="vpCat" class="view-pill" onclick="setGroceryView('cat')"></button>
-          <button id="vpFresh" class="view-pill" onclick="setGroceryView('fresh')"></button>
+        <div id="groceryBody">
+          <div class="view-pills">
+            <button id="vpCat" class="view-pill active" onclick="setGroceryView('cat')"></button>
+            <button id="vpFresh" class="view-pill" onclick="setGroceryView('fresh')"></button>
+          </div>
+          <div class="grocery-summary">
+            <span id="groceryCount"></span>
+            <span id="servingsBadge"></span>
+          </div>
+          <div id="fridgeGroceryAction" class="hidden" style="margin-bottom:10px;"></div>
+          <div id="groceryContainer"></div>
         </div>
-        <div class="grocery-summary">
-          <span id="groceryCount"></span>
-          <span id="servingsBadge"></span>
-        </div>
-        <div id="groceryContainer"></div>
       </aside>
     </div>
   </div>
@@ -417,7 +597,7 @@
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
             <div class="form-group" style="margin:0;">
               <label id="lblRecStore"></label>
-              <select id="recStore"></select>
+              <input id="recStore" type="text" />
             </div>
             <div class="form-group" style="margin:0;">
               <label id="lblRecDate"></label>
@@ -482,16 +662,15 @@
     <div id="footerNote" class="footer-note"></div>
   </footer>
 
-  <!-- Modal 1: Edit Meal -->
+  <!-- Modal 1: Menu Picker & Meal Customizer -->
   <div id="editModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('editModal')">
     <div class="modal">
       <h3 id="editModalTitle"></h3>
-      <div class="form-group"><label id="mLblRice"></label><select id="selRice"></select></div>
-      <div class="form-group"><label id="mLblSoup"></label><select id="selSoup"></select></div>
-      <div class="form-group"><label id="mLblMain"></label><select id="selMain"></select></div>
-      <div class="form-group"><label id="mLblSide0"></label><select id="selSide0"></select></div>
-      <div class="form-group"><label id="mLblSide1"></label><select id="selSide1"></select></div>
-      <div class="form-group"><label id="mLblSide2"></label><select id="selSide2"></select></div>
+      <div id="pickerSummary" class="picker-summary"></div>
+      <div class="picker-tabs" id="pickerTabs"></div>
+      <input id="pickerSearch" class="picker-search" oninput="renderPickerList()" />
+      <div id="pickerHelperArea"></div>
+      <div id="pickerList" class="picker-list"></div>
       <div class="modal-footer">
         <button id="mBtnCancel" class="btn-skip" onclick="closeModal('editModal')"></button>
         <button id="mBtnSave" class="btn btn-gold" onclick="saveMealEdit()"></button>
@@ -549,18 +728,38 @@
       spicy: /매콤|얼큰|고추장|고춧가루|제육|닭갈비|순두부|김치|spicy|chili|fajita|salsa/i
     };
 
+    const BAR_COLORS = ["#3A6B47", "#1C5D99", "#C46B38", "#5C32A8", "#B83B2E", "#2C7A7B"];
+
     const I18N = {
       ko: {
-        hdrTitle: "🍚 우리 집 일주일 집밥 · 미국 마트 장보기 · 식비 분석",
-        hdrSub: "매 끼니 3가지 후보 중 마음에 드는 1개를 고르면, H마트·코스트코 주 1회 장보기가 자동 완성됩니다.",
+        hdrTitle: "🍚 우리 집 7일 집밥 식단 · 장보기 · 식비 분석",
+        hdrSub: "냉장고 재료와 취향에 맞춰 7일 식단을 추천받고, 카테고리별 장보기 리스트를 한 번에 완성하세요.",
         servingsLbl: "인원",
         servingOpt: n => `${n}인분`,
-        btnAuto: "🎲 전체 새로 추천",
+        btnAuto: "🎲 7일 새로 추천",
         btnAddDish: "➕ 내 메뉴 추가",
         btnCopy: "📋 장보기 복사",
         btnPrint: "🖨️ 인쇄",
-        tabPlanner: "📅 일주일 식단 & 마트별 장보기",
-        tabReceipts: "🧾 영수증 스캔 & 재료 가격 분석",
+        tabPlanner: "📅 7일 식단 & 장보기",
+        tabReceipts: "🧾 영수증 스캔 & 가격 분석",
+        optionsTitle: "⚙️ 식단 설정 & 냉장고 재료",
+        collapseTxt: "접기 ▾",
+        expandTxt: "펼치기 ▸",
+        collapseAll: "모두 접기",
+        expandAll: "모두 펼치기",
+        lblFridge: "🧊 냉장고 재료 활용:",
+        fridgePh: "예: 두부, 양파, 시금치 (쉼표로 구분)",
+        btnAddFridge: "+ 추가",
+        btnPlanFridge: "🧊 재료 우선 추천",
+        btnClearFridge: "초기화",
+        fridgeBadge: "🧊 냉장고",
+        fridgeInList: "🧊 보유 중",
+        btnCheckFridgeItems: n => `🧊 냉장고 보유 재료 ${n}개 한 번에 체크`,
+        lblMealPrefs: "🍽️ 국 · 사이드 구성:",
+        soupOn: "🍲 국 포함",
+        soupOff: "🚫 국 제외",
+        lblSideCount: "기본 반찬 수:",
+        sideCountUnit: n => `${n}개`,
         filterLabel: "🚫 못 먹는 음식 제외:",
         filters: [
           ["pork", "돼지고기 빼기"],
@@ -568,51 +767,60 @@
           ["seafood", "생선·해물 빼기"],
           ["spicy", "매운 음식 빼기"]
         ],
-        weekHeading: "📅 일주일 식단표 (끼니마다 3개 중 1개 선택!)",
-        weekHint: "위 3가지 후보를 눌러 바로 바꾸세요 · 요리 이름 클릭 = 레시피 & 유튜브 요리 영상 보기",
-        groceryHeading: "🛒 주 1회 장보기 리스트",
+        proTagLabel: "🔒 Pro 예정",
+        proFilters: ["글루텐 프리", "유제품 프리", "채식"],
+        proToast: "글루텐 프리 · 유제품 프리 · 채식 필터는 추후 Pro 유료 기능으로 제공될 예정입니다.",
+        weekHeading: "📅 7일 식단표",
+        weekHint: "마음에 안 드는 메뉴는 [메뉴 선택]에서 리스트로 고르세요 · 날짜 클릭 = 접기/펼치기 · 요리 클릭 = 레시피",
+        groceryHeading: "🛒 장보기 리스트",
         btnResetCheck: "체크 초기화",
-        vpStore: "🏪 미국 마트별",
-        vpCat: "🥬 코너별",
+        vpCat: "🥬 카테고리별",
         vpFresh: "🔥 신선도 순",
-        days: ["월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일"],
-        dayTips: ["🔥 신선 채소·생선 우선 소진 구간", "❄️ 소분 냉동 고기 활용 구간", "📦 밑반찬·보관 재료 정리 구간"],
+        days: ["1일", "2일", "3일", "4일", "5일", "6일", "7일"],
+        dayTips: ["🔥 초반(1~3일) 신선 재료 우선", "❄️ 중반(4~5일) 냉동·육류 활용", "📦 후반(6~7일) 보관 재료 정리"],
         lunch: "점심", dinner: "저녁",
-        optLabel: i => `후보 ${i + 1}`,
-        rerollBtn: "🔄 다른 3개",
-        editMealBtn: "세부 수정", skipBtn: "외식/쉬기", restoreBtn: "집밥 다시 켜기",
+        chooseMenuBtn: "📋 메뉴 선택",
+        swapBtn: "🎲 바꾸기",
+        skipBtn: "외식/쉬기",
+        restoreBtn: "집밥 다시 켜기",
         skippedMsg: "외식 또는 쉬는 날 (장보기 재료 제외됨)",
         roles: { rice: "🍚 밥", soup: "🍲 국", main: "🍖 메인", side: "🥬 반찬" },
-        noneOpt: "(없음)",
+        noneOpt: "없음",
+        noSoupLabel: "🚫 국 없음 (국을 원치 않을 때)",
+        noRiceLabel: "🚫 밥 없음",
+        soupyMainWarn: "💡 현재 메인 요리가 이미 국물/탕 요리여서 국이 자동으로 제외되었습니다.",
+        pickerSearchPh: "요리 이름이나 재료로 검색...",
+        sidesHelper: n => `원하는 반찬을 0~3개 자유롭게 선택하세요 (${n}/3 선택됨)`,
+        sidesClear: "0개(모두 해제)",
+        sidesRand: n => `${n}개 랜덤`,
         groceryCount: (rem, tot) => `살 재료 ${rem}가지 (전체 ${tot}가지)`,
         servingsBadge: n => `${n}인분 기준`,
         itemSuffix: n => `${n}가지`,
-        earlyBadge: "주초반", freezeBadge: "냉동소분",
+        earlyBadge: "초반소진", freezeBadge: "냉동소분",
         catOrder: ["채소·과일", "고기·생선", "두부·계란·냉장", "쌀·양념·건어물"],
-        catIcons: { "채소·과일": "🥬 채소 · 과일 코너", "고기·생선": "🥩 고기 · 생선 코너", "두부·계란·냉장": "🥚 두부 · 계란 · 냉장 코너", "쌀·양념·건어물": "🌾 쌀 · 양념 · 건어물 코너" },
-        storeOrder: ["H마트", "코스트코", "일반마트"],
-        storeMeta: () => window.STORE_META,
+        catIcons: { "채소·과일": "🥬 채소 · 과일", "고기·생선": "🥩 고기 · 생선", "두부·계란·냉장": "🥚 두부 · 계란 · 냉장", "쌀·양념·건어물": "🌾 쌀 · 양념 · 건어물" },
         freshMeta: () => window.FRESHNESS_META,
         mealData: () => window.MEAL_DATA,
         classify: (n, c) => window.classifyIngredient(n, c),
         recUploadTitle: "📸 영수증 사진 올리기 (무료 자동 인식)",
-        recUploadDesc: "H마트·코스트코 영수증 사진을 올리면 브라우저 안에서 <strong>비용 0원(무료)</strong>으로 품목과 달러($) 가격을 자동으로 읽어옵니다. 사진은 외부 서버로 나가지 않습니다.",
+        recUploadDesc: "마트 영수증 사진을 올리면 브라우저 안에서 <strong>비용 0원(무료)</strong>으로 품목과 가격($)을 자동으로 읽어옵니다. 사진은 외부 서버로 나가지 않습니다.",
         recDropLabel: "영수증 사진(JPG/PNG)을 선택해 주세요",
         btnPickReceipt: "📷 영수증 사진 선택",
         btnSampleReceipt: "🧪 샘플 영수증으로 미리 체험",
-        lblRecStore: "🏪 장본 마트", lblRecDate: "📅 장본 날짜",
+        lblRecStore: "🏪 장본 마트 이름", recStorePh: "예: 동네 마트, 슈퍼마켓", defaultStoreName: "동네 마트",
+        lblRecDate: "📅 장본 날짜",
         lblDraftTitle: "인식된 품목 & 가격 (직접 수정·추가 가능)",
         btnAddRow: "+ 품목 줄 추가", btnSaveReceipt: "💾 영수증 저장 & 가격 분석 반영",
         totalPrefix: "합계", lblHistTitle: "🗂️ 저장된 영수증 기록",
         lblAnalyticsTitle: "📊 이번 주 식비 & 마트별 분석",
         lblKpiTotal: "총 장보기 지출", lblKpiMeal: "한 끼당 평균 식비", lblKpiPerson: "1인 · 1끼 식비",
-        kpiReceipts: n => `영수증 ${n}건 합계`, kpiMealCount: n => `이번 주 집밥 ${n}끼 기준`, kpiPersonSub: n => `${n}인분 · 1끼 기준`,
-        lblPriceTitle: "🏆 재료별 가격 분석 & 최저가 마트 비교",
+        kpiReceipts: n => `영수증 ${n}건 합계`, kpiMealCount: n => `집밥 ${n}끼 기준`, kpiPersonSub: n => `${n}인분 · 1끼 기준`,
+        lblPriceTitle: "🏆 재료별 가격 분석 & 최저가 비교",
         lblPriceHint: "영수증이 쌓일수록 어디가 더 싼지 자동 비교됩니다",
         emptyReceipts: "아직 등록된 영수증이 없습니다. 왼쪽에서 <strong>🧪 샘플 영수증으로 미리 체험</strong>을 눌러 보시거나 실제 영수증을 올려 보세요!",
         emptyHist: "저장된 영수증이 아직 없습니다.",
-        thItem: "재료명", thBest: "최저가", thStore: "가장 싼 마트", thAvg: "평균가 · 기록",
-        delBtn: "삭제", cancelBtn: "취소", closeBtn: "닫기", saveMealBtn: "이 메뉴로 저장",
+        thItem: "재료명", thBest: "최저가", thStore: "가장 싼 곳", thAvg: "평균가 · 기록",
+        delBtn: "삭제", cancelBtn: "취소", closeBtn: "닫기", saveMealBtn: "이 메뉴로 적용",
         cdTitle: "➕ 내가 자주 해 먹는 메뉴 직접 추가", cdLblType: "메뉴 종류", cdLblTag: "스타일 태그",
         cdLblName: "요리 이름", cdLblIng: "필요 재료 (2인분 기준)", cdBtnAddIng: "+ 재료 줄 추가",
         cdLblSteps: "간단한 조리법 메모 (선택)", cdBtnSave: "메뉴 저장하기",
@@ -625,72 +833,99 @@
         btnYoutube: "📺 유튜브 요리 영상 보기",
         btnDetailRecipe: "📖 만개의레시피 자세히 보기",
         btnGoogleRecipe: "🔍 구글 사진 레시피 검색",
-        footerTitle: "🍚 우리 집 일주일 집밥 식단 · 주 1회 장보기 · 영수증 가격 분석",
+        footerTitle: "🍚 우리 집 7일 집밥 식단 · 카테고리별 장보기 · 영수증 가격 분석",
         footerNote: "모든 식단·내 메뉴·영수증 기록은 내 기기에만 안전하게 저장됩니다. (무료 웹앱)"
       },
       en: {
-        hdrTitle: "🍽️ Weekly Home Meal Planner · Once-a-Week Grocery & Price Tracker",
-        hdrSub: "Pick 1 of 3 meal choices for every lunch & dinner — auto-merges your once-a-week Costco & Trader Joe's list.",
+        hdrTitle: "🍽️ 7-Day Home Meal Planner · Grocery List & Price Tracker",
+        hdrSub: "Plan 7 days of home meals using ingredients in your fridge, customize soup & sides, and shop with one category-sorted list.",
         servingsLbl: "Servings",
         servingOpt: n => `${n} ${n === 1 ? "person" : "people"}`,
-        btnAuto: "🎲 Re-Plan Week",
+        btnAuto: "🎲 Re-Plan 7 Days",
         btnAddDish: "➕ Add My Dish",
         btnCopy: "📋 Copy Grocery List",
         btnPrint: "🖨️ Print",
-        tabPlanner: "📅 Weekly Menu & Grocery List",
+        tabPlanner: "📅 7-Day Menu & Grocery List",
         tabReceipts: "🧾 Receipt Scan & Price Tracker",
-        filterLabel: "🚫 Exclude foods:",
+        optionsTitle: "⚙️ Meal Options & Fridge Ingredients",
+        collapseTxt: "Minimize ▾",
+        expandTxt: "Expand ▸",
+        collapseAll: "Collapse All",
+        expandAll: "Expand All",
+        lblFridge: "🧊 Fridge Ingredients:",
+        fridgePh: "e.g., chicken, spinach, onion (comma-separated)",
+        btnAddFridge: "+ Add",
+        btnPlanFridge: "🧊 Plan With Fridge",
+        btnClearFridge: "Clear",
+        fridgeBadge: "🧊 Fridge",
+        fridgeInList: "🧊 In Fridge",
+        btnCheckFridgeItems: n => `🧊 Mark ${n} fridge item${n > 1 ? "s" : ""} as checked`,
+        lblMealPrefs: "🍽️ Soup & Sides:",
+        soupOn: "🥣 Include Soup",
+        soupOff: "🚫 No Soup",
+        lblSideCount: "Default Sides:",
+        sideCountUnit: n => `${n}`,
+        filterLabel: "🚫 Exclude Foods:",
         filters: [
           ["pork", "No Pork"],
           ["beef", "No Beef"],
           ["seafood", "No Seafood"],
           ["spicy", "No Spicy"]
         ],
-        weekHeading: "📅 7-Day Plan (Pick 1 of 3 Options per Meal!)",
-        weekHint: "Tap any of the 3 choices to switch instantly · Click a dish name for recipe & cooking videos",
-        groceryHeading: "🛒 Once-a-Week Grocery List",
+        proTagLabel: "🔒 Pro Soon",
+        proFilters: ["Gluten-Free", "Dairy-Free", "Vegetarian"],
+        proToast: "Dietary filters (Gluten-Free, Dairy-Free, Vegetarian) are coming soon in the Pro plan.",
+        weekHeading: "📅 7-Day Meal Plan",
+        weekHint: "Click [Choose Menu] to pick from the full dish list · Click a Day header to minimize · Click a dish for recipe",
+        groceryHeading: "🛒 Grocery List",
         btnResetCheck: "Reset Checks",
-        vpStore: "🏪 By US Store",
-        vpCat: "🥬 By Aisle",
+        vpCat: "🥬 By Category",
         vpFresh: "🔥 By Freshness",
-        days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-        dayTips: ["🔥 Cook delicate fish & greens first", "❄️ Use portioned freezer meats", "📦 Finish pantry & root veggies"],
+        days: ["Day 1", "Day 2", "Day 3", "Day 4", "Day 5", "Day 6", "Day 7"],
+        dayTips: ["🔥 Days 1–3: Cook delicate fish & greens first", "❄️ Days 4–5: Use frozen meats & seafood", "📦 Days 6–7: Pantry & hearty veggies"],
         lunch: "Lunch", dinner: "Dinner",
-        optLabel: i => `Option ${i + 1}`,
-        rerollBtn: "🔄 3 New",
-        editMealBtn: "Customize", skipBtn: "Eat Out", restoreBtn: "Restore Meal",
+        chooseMenuBtn: "📋 Choose Menu",
+        swapBtn: "🎲 Swap",
+        skipBtn: "Eat Out",
+        restoreBtn: "Restore",
         skippedMsg: "Eating out / Day off (excluded from grocery list)",
         roles: { rice: "🌾 Base", soup: "🥣 Soup", main: "🍗 Main", side: "🥦 Side" },
-        noneOpt: "(None)",
+        noneOpt: "None",
+        noSoupLabel: "🚫 No Soup (skip soup for this meal)",
+        noRiceLabel: "🚫 No Base / Grain",
+        soupyMainWarn: "💡 Main dish is already a soup/stew, so soup was automatically omitted.",
+        pickerSearchPh: "Search dishes or ingredients...",
+        sidesHelper: n => `Pick 0, 1, 2, or 3 sides freely (${n}/3 selected)`,
+        sidesClear: "Clear (0)",
+        sidesRand: n => `Pick ${n}`,
         groceryCount: (rem, tot) => `${rem} to buy (${tot} total)`,
         servingsBadge: n => `For ${n} ${n === 1 ? "person" : "people"}`,
         itemSuffix: n => `${n} items`,
         earlyBadge: "Cook Early", freezeBadge: "Freeze OK",
         catOrder: ["Produce", "Meat & Seafood", "Dairy & Eggs", "Pantry & Grains"],
-        catIcons: { "Produce": "🥬 Produce Aisle", "Meat & Seafood": "🥩 Meat & Seafood", "Dairy & Eggs": "🥚 Dairy & Eggs", "Pantry & Grains": "🌾 Pantry & Grains" },
-        storeOrder: ["Costco", "Trader Joe's", "Local Grocery"],
-        storeMeta: () => window.STORE_META_EN,
+        catIcons: { "Produce": "🥬 Produce", "Meat & Seafood": "🥩 Meat & Seafood", "Dairy & Eggs": "🥚 Dairy & Eggs", "Pantry & Grains": "🌾 Pantry & Grains" },
         freshMeta: () => window.FRESHNESS_META_EN,
         mealData: () => window.MEAL_DATA_EN,
-        classify: (n) => window.classifyIngredientEN(n),
+        classify: (n, c) => window.classifyIngredientEN(n, c),
         recUploadTitle: "📸 Upload Receipt Photo (100% Free OCR)",
-        recUploadDesc: "Upload a Costco, Trader Joe's, or supermarket receipt photo. Free in-browser OCR reads items &amp; dollar prices privately on your device — <strong>$0 cost</strong>.",
+        recUploadDesc: "Upload any grocery receipt photo. Free in-browser OCR reads items &amp; dollar prices privately on your device — <strong>$0 cost</strong>.",
         recDropLabel: "Choose a receipt photo (JPG/PNG)",
         btnPickReceipt: "📷 Choose Receipt Photo",
-        btnSampleReceipt: "🧪 Try Sample US Receipts",
-        lblRecStore: "🏪 Store", lblRecDate: "📅 Shopping Date",
+        btnSampleReceipt: "🧪 Try Sample Receipts",
+        lblRecStore: "🏪 Store Name", recStorePh: "e.g., Local Supermarket, Kroger, Walmart", defaultStoreName: "Local Supermarket",
+        lblRecDate: "📅 Shopping Date",
         lblDraftTitle: "Detected Items & Prices (Edit or Add)",
         btnAddRow: "+ Add Row", btnSaveReceipt: "💾 Save Receipt & Update Prices",
         totalPrefix: "Total", lblHistTitle: "🗂️ Saved Receipts",
         lblAnalyticsTitle: "📊 Weekly Grocery Spend & Store Breakdown",
         lblKpiTotal: "Total Grocery Spend", lblKpiMeal: "Avg Cost / Meal", lblKpiPerson: "Cost / Person / Meal",
         kpiReceipts: n => `${n} receipts saved`, kpiMealCount: n => `Across ${n} home meals`, kpiPersonSub: n => `For ${n} servings`,
-        lblPriceTitle: "🏆 Ingredient Price Comparison & Best Store",
-        lblPriceHint: "Tracks lowest price & best store as you scan more receipts",
-        emptyReceipts: "No receipts yet. Click <strong>🧪 Try Sample US Receipts</strong> on the left or upload your own receipt photo!",
+        lblPriceTitle: "🏆 Ingredient Price Comparison & Lowest Price",
+        lblPriceHint: "Tracks lowest price as you scan more receipts",
+        emptyReceipts: "No receipts yet. Click <strong>🧪 Try Sample Receipts</strong> on the left or upload your own receipt photo!",
         emptyHist: "No receipts saved yet.",
         thItem: "Ingredient", thBest: "Best Price", thStore: "Cheapest Store", thAvg: "Avg & History",
-        delBtn: "Delete", cancelBtn: "Cancel", closeBtn: "Close", saveMealBtn: "Save Meal",
+        delBtn: "Delete", cancelBtn: "Cancel", closeBtn: "Close", saveMealBtn: "Apply Menu",
         cdTitle: "➕ Add Your Favorite Home Dish", cdLblType: "Category", cdLblTag: "Tag",
         cdLblName: "Dish Name", cdLblIng: "Ingredients (for 2 servings)", cdBtnAddIng: "+ Add Ingredient",
         cdLblSteps: "Quick Cooking Note (optional)", cdBtnSave: "Save Dish",
@@ -699,18 +934,20 @@
         ingNamePh: "Ingredient", qtyPh: "Qty", unitPh: "Unit (lb/ea)",
         reqIngLabel: "Ingredients:", reqStepLabel: "Quick Steps:",
         recipeLinksTitle: "🔗 Full Step-by-Step Recipes & Cooking Videos",
-        recipeLinksNote: "Opens detailed photos or step-by-step cooking videos in a new tab. Your weekly meal plan stays right here.",
+        recipeLinksNote: "Opens detailed photos or step-by-step cooking videos in a new tab. Your 7-day meal plan stays right here.",
         btnYoutube: "📺 Watch on YouTube",
         btnDetailRecipe: "📖 Allrecipes Step-by-Step",
         btnGoogleRecipe: "🔍 Search Google Recipes",
-        footerTitle: "🍽️ Weekly Home Meal Planner · Once-a-Week Grocery & Receipt Price Tracker",
+        footerTitle: "🍽️ 7-Day Home Meal Planner · Category Grocery List & Receipt Price Tracker",
         footerNote: "All meal plans, custom recipes, and receipt prices stay privately on your device. (100% Free)"
       }
     };
 
-    const STORAGE_KEY = "bilingual_weekly_meal_v5";
+    const STORAGE_KEY = "bilingual_weekly_meal_v6";
     let rootState = loadRootState();
     let editingTarget = null;
+    let pickerDraft = null;
+    let pickerTab = "main";
     let draftReceiptItems = [{ name: "", price: "" }, { name: "", price: "" }, { name: "", price: "" }];
 
     function T() { return I18N[rootState.lang]; }
@@ -725,10 +962,45 @@
       return navLang.startsWith("ko") ? "ko" : "en";
     }
 
+    function escapeHtml(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function isSoupyDish(dish) {
+      if (!dish) return false;
+      if (dish.isSoupy) return true;
+      const text = (dish.name || "") + " " + (dish.tag || "");
+      return /\b(soup|stew|chowder|chili|broth|ramen|pho|gumbo|bisque|minestrone)\b|국$|찌개|탕$|전골|수프|스튜/i.test(text);
+    }
+
     function dishMatchesExclude(dish, excludes) {
       if (!excludes || !excludes.length) return false;
       const haystack = dish.name + " " + (dish.tag || "") + " " + (dish.ingredients || []).map(i => i.name).join(" ");
       return excludes.some(key => EXCLUDE_RULES[key] && EXCLUDE_RULES[key].test(haystack));
+    }
+
+    function getFridgeMatchesForDish(dish, fridgeList) {
+      const items = (fridgeList || []).map(x => x.trim().toLowerCase()).filter(Boolean);
+      if (!items.length || !dish || !dish.ingredients) return [];
+      const matched = [];
+      dish.ingredients.forEach(ing => {
+        const ingLow = (ing.name || "").toLowerCase();
+        for (const f of items) {
+          if (ingLow.includes(f) || f.includes(ingLow.split("(")[0].trim())) {
+            if (!matched.includes(ing.name)) matched.push(ing.name);
+            break;
+          }
+        }
+      });
+      return matched;
+    }
+
+    function ingredientMatchesFridge(ingName, fridgeList) {
+      const items = (fridgeList || []).map(x => x.trim().toLowerCase()).filter(Boolean);
+      if (!items.length) return false;
+      const ingLow = (ingName || "").toLowerCase();
+      const ingBase = ingLow.split("(")[0].trim();
+      return items.some(f => ingLow.includes(f) || (ingBase && f.includes(ingBase)));
     }
 
     function pickShuffle(arr) {
@@ -740,63 +1012,146 @@
       return copy;
     }
 
-    function buildThreeOptions(lang, customDishes, excludes, dIdx) {
+    function prioritizeByFridge(list, fridgeList) {
+      const shuffled = pickShuffle(list);
+      if (!fridgeList || !fridgeList.length) return shuffled;
+      return shuffled.sort((a, b) => getFridgeMatchesForDish(b, fridgeList).length - getFridgeMatchesForDish(a, fridgeList).length);
+    }
+
+    function buildMealSlot(lang, customDishes, excludes, fridgeList, includeSoup, sideCount, offsetIdx) {
       const data = I18N[lang].mealData();
       const customOf = t => (customDishes || []).filter(d => d.type === t);
       const filterOk = list => {
         const ok = list.filter(d => !dishMatchesExclude(d, excludes));
         return ok.length ? ok : list;
       };
-      const rices = pickShuffle(filterOk([...customOf("rice"), ...data.rice]));
-      const soups = pickShuffle(filterOk([...customOf("soup"), ...data.soup]));
-      const mains = pickShuffle(filterOk([...customOf("main"), ...data.main]));
-      const sides = pickShuffle(filterOk([...customOf("side"), ...data.side]));
 
-      const makeOption = (idx) => {
-        const mainObj = mains[idx % mains.length];
-        const riceObj = rices[(dIdx + idx) % rices.length];
-        const soupObj = soups[(dIdx * 2 + idx) % soups.length];
-        const s1 = sides[(idx * 3) % sides.length];
-        const s2 = sides[(idx * 3 + 1) % sides.length];
-        const s3 = sides[(idx * 3 + 2) % sides.length];
+      const rices = prioritizeByFridge(filterOk([...customOf("rice"), ...data.rice]), fridgeList);
+      const soups = prioritizeByFridge(filterOk([...customOf("soup"), ...data.soup]), fridgeList);
+      const mains = prioritizeByFridge(filterOk([...customOf("main"), ...data.main]), fridgeList);
+      const sides = prioritizeByFridge(filterOk([...customOf("side"), ...data.side]), fridgeList);
 
-        let pickedSides;
-        if (lang === "en") {
-          pickedSides = [s1.id]; // 미국 가정식은 사이드 1가지!
-        } else if (/양식|세계/.test(mainObj.tag || "")) {
-          pickedSides = [s1.id]; // 한식 모드에서도 양식/세계요리는 사이드 1가지!
-        } else {
-          pickedSides = [s1.id, s2.id, s3.id]; // 한식 집밥은 반찬 3가지!
-        }
-        return { rice: riceObj.id, soup: soupObj.id, main: mainObj.id, sides: pickedSides };
+      const mainObj = mains[offsetIdx % mains.length];
+      const riceObj = rices[offsetIdx % rices.length];
+
+      // Never pair a soup with a main dish that is already a soup/stew, or when user disables soup
+      let soupId = "";
+      if (includeSoup && !isSoupyDish(mainObj)) {
+        const soupObj = soups[offsetIdx % soups.length];
+        soupId = soupObj ? soupObj.id : "";
+      }
+
+      const desiredSides = Math.max(0, Math.min(3, Number(sideCount ?? (lang === "en" ? 1 : 2))));
+      const pickedSides = [];
+      for (let k = 0; k < desiredSides && k < sides.length; k++) {
+        const sObj = sides[(offsetIdx * 2 + k) % sides.length];
+        if (sObj && !pickedSides.includes(sObj.id)) pickedSides.push(sObj.id);
+      }
+
+      return {
+        skipped: false,
+        rice: riceObj ? riceObj.id : "",
+        soup: soupId,
+        main: mainObj ? mainObj.id : "",
+        sides: pickedSides
       };
-
-      return [makeOption(0), makeOption(1), makeOption(2)];
     }
 
-    function buildBalancedWeek(lang, customDishes, excludes = []) {
-      const days = I18N[lang].days;
+    function buildBalancedWeek(lang, customDishes, excludes = [], fridgeList = [], includeSoup = true, sideCount = null) {
+      const defaultSides = sideCount !== null ? sideCount : (lang === "en" ? 1 : 2);
+      const data = I18N[lang].mealData();
+      const customOf = t => (customDishes || []).filter(d => d.type === t);
+      const filterOk = list => {
+        const ok = list.filter(d => !dishMatchesExclude(d, excludes));
+        return ok.length ? ok : list;
+      };
+
+      const rices = prioritizeByFridge(filterOk([...customOf("rice"), ...data.rice]), fridgeList);
+      const soups = prioritizeByFridge(filterOk([...customOf("soup"), ...data.soup]), fridgeList);
+      const mains = prioritizeByFridge(filterOk([...customOf("main"), ...data.main]), fridgeList);
+      const sides = prioritizeByFridge(filterOk([...customOf("side"), ...data.side]), fridgeList);
+
+      const makeMeal = (slotIndex) => {
+        const mainObj = mains[slotIndex % mains.length];
+        const riceObj = rices[slotIndex % rices.length];
+        let soupId = "";
+        if (includeSoup && !isSoupyDish(mainObj)) {
+          const soupObj = soups[slotIndex % soups.length];
+          soupId = soupObj ? soupObj.id : "";
+        }
+        const desired = Math.max(0, Math.min(3, Number(defaultSides)));
+        const pickedSides = [];
+        for (let k = 0; k < desired && k < sides.length; k++) {
+          const sObj = sides[(slotIndex * 2 + k) % sides.length];
+          if (sObj && !pickedSides.includes(sObj.id)) pickedSides.push(sObj.id);
+        }
+        return {
+          skipped: false,
+          rice: riceObj ? riceObj.id : "",
+          soup: soupId,
+          main: mainObj ? mainObj.id : "",
+          sides: pickedSides
+        };
+      };
+
       const week = [];
       for (let d = 0; d < 7; d++) {
         week.push({
-          day: days[d],
-          lunch: { skipped: false, selected: 0, options: buildThreeOptions(lang, customDishes, excludes, d) },
-          dinner: { skipped: false, selected: 0, options: buildThreeOptions(lang, customDishes, excludes, d + 3) }
+          dayIndex: d,
+          lunch: makeMeal(d * 2),
+          dinner: makeMeal(d * 2 + 1)
         });
       }
       return week;
     }
 
     function makeEmptyProfile(lang) {
+      const defSides = lang === "en" ? 1 : 2;
       return {
         servings: 2,
-        groceryView: "store",
+        groceryView: "cat",
         excludes: [],
+        fridgeItems: [],
+        includeSoup: true,
+        defaultSides: defSides,
+        optionsCollapsed: false,
+        groceryCollapsed: false,
+        collapsedDays: {},
+        collapsedCats: {},
         checked: {},
         customDishes: [],
         receipts: [],
-        week: buildBalancedWeek(lang, [], [])
+        week: buildBalancedWeek(lang, [], [], [], true, defSides)
       };
+    }
+
+    function normalizeProfile(p, lang) {
+      const def = makeEmptyProfile(lang);
+      const merged = { ...def, ...p };
+      if (merged.groceryView !== "cat" && merged.groceryView !== "fresh") merged.groceryView = "cat";
+      if (!Array.isArray(merged.fridgeItems)) merged.fridgeItems = [];
+      if (!Array.isArray(merged.excludes)) merged.excludes = [];
+      if (typeof merged.includeSoup !== "boolean") merged.includeSoup = true;
+      if (typeof merged.defaultSides !== "number") merged.defaultSides = def.defaultSides;
+      if (!merged.collapsedDays || typeof merged.collapsedDays !== "object") merged.collapsedDays = {};
+      if (!merged.collapsedCats || typeof merged.collapsedCats !== "object") merged.collapsedCats = {};
+      if (!Array.isArray(merged.week) || merged.week.length !== 7) {
+        merged.week = buildBalancedWeek(lang, merged.customDishes, merged.excludes, merged.fridgeItems, merged.includeSoup, merged.defaultSides);
+      } else {
+        // Normalize any legacy meal structure that used options[]
+        merged.week = merged.week.map((day, idx) => {
+          const normSlot = (m) => {
+            if (!m) return buildMealSlot(lang, merged.customDishes, merged.excludes, merged.fridgeItems, merged.includeSoup, merged.defaultSides, idx);
+            if (Array.isArray(m.options)) {
+              const active = m.options[m.selected || 0] || m.options[0] || {};
+              return { skipped: !!m.skipped, rice: active.rice || "", soup: active.soup || "", main: active.main || "", sides: active.sides || [] };
+            }
+            return { skipped: !!m.skipped, rice: m.rice || "", soup: m.soup || "", main: m.main || "", sides: Array.isArray(m.sides) ? m.sides : [] };
+          };
+          return { dayIndex: idx, lunch: normSlot(day.lunch), dinner: normSlot(day.dinner) };
+        });
+      }
+      return merged;
     }
 
     function loadRootState() {
@@ -811,27 +1166,37 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && parsed.profiles && parsed.profiles.ko && parsed.profiles.en) {
-            if (urlParamLang) parsed.lang = urlParamLang;
-            return parsed;
+            return {
+              lang: urlParamLang || parsed.lang || detectDeviceLang(),
+              profiles: {
+                ko: normalizeProfile(parsed.profiles.ko, "ko"),
+                en: normalizeProfile(parsed.profiles.en, "en")
+              }
+            };
           }
         }
-        // Carry over custom dishes & receipts from v4/v3 seamlessly
-        const prevRaw = localStorage.getItem("bilingual_weekly_meal_v4") || localStorage.getItem("bilingual_weekly_meal_v3");
+        // Carry over custom dishes, receipts & servings from previous versions cleanly
+        const prevRaw = localStorage.getItem("bilingual_weekly_meal_v5") || localStorage.getItem("bilingual_weekly_meal_v4") || localStorage.getItem("bilingual_weekly_meal_v3");
         if (prevRaw) {
           const prev = JSON.parse(prevRaw);
-          const mk = (lang) => {
+          const carry = (lang) => {
             const oldP = prev.profiles?.[lang] || {};
+            const defSides = lang === "en" ? 1 : 2;
+            const customDishes = oldP.customDishes || [];
+            const excludes = oldP.excludes || [];
             return {
+              ...makeEmptyProfile(lang),
               servings: oldP.servings || 2,
-              groceryView: oldP.groceryView || "store",
-              excludes: [],
-              checked: {},
-              customDishes: oldP.customDishes || [],
+              excludes,
+              customDishes,
               receipts: oldP.receipts || [],
-              week: buildBalancedWeek(lang, oldP.customDishes || [], [])
+              week: buildBalancedWeek(lang, customDishes, excludes, [], true, defSides)
             };
           };
-          return { lang: urlParamLang || prev.lang || detectDeviceLang(), profiles: { ko: mk("ko"), en: mk("en") } };
+          return {
+            lang: urlParamLang || prev.lang || detectDeviceLang(),
+            profiles: { ko: carry("ko"), en: carry("en") }
+          };
         }
       } catch {}
       return {
@@ -844,11 +1209,6 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(rootState)); } catch {}
     }
 
-    function getActiveOption(meal) {
-      const opts = meal.options || [];
-      return opts[meal.selected || 0] || opts[0];
-    }
-
     function getAllDishesByType(type) {
       const base = T().mealData()[type] || [];
       const custom = (S().customDishes || []).filter(d => d.type === type);
@@ -856,6 +1216,7 @@
     }
 
     function getDishById(id) {
+      if (!id) return null;
       for (const t of ["rice", "soup", "main", "side"]) {
         const found = getAllDishesByType(t).find(d => d.id === id);
         if (found) return { ...found, type: t };
@@ -874,40 +1235,238 @@
       showToast(lang === "ko" ? "한국어 · 한식 집밥 모드로 전환했습니다!" : "Switched to English · US Home Meals mode!");
     }
 
+    // === COLLAPSIBLE UI & OPTIONS ===
+    function toggleOptionsPanel() {
+      S().optionsCollapsed = !S().optionsCollapsed;
+      saveRootState();
+      renderOptionsPanel();
+    }
+
+    function toggleDayCollapse(dIdx) {
+      S().collapsedDays[dIdx] = !S().collapsedDays[dIdx];
+      saveRootState();
+      renderWeek();
+    }
+
+    function setAllDaysCollapsed(collapsed) {
+      for (let i = 0; i < 7; i++) S().collapsedDays[i] = collapsed;
+      saveRootState();
+      renderWeek();
+    }
+
+    function toggleGroceryPanel() {
+      S().groceryCollapsed = !S().groceryCollapsed;
+      saveRootState();
+      renderGroceryPanelState();
+    }
+
+    function toggleCatCollapse(catKey) {
+      S().collapsedCats[catKey] = !S().collapsedCats[catKey];
+      saveRootState();
+      renderGrocery();
+    }
+
+    function renderGroceryPanelState() {
+      const t = T();
+      const collapsed = !!S().groceryCollapsed;
+      document.getElementById("groceryPanel").classList.toggle("collapsed", collapsed);
+      document.getElementById("groceryBody").classList.toggle("hidden", collapsed);
+      document.getElementById("btnToggleGrocery").textContent = collapsed ? t.expandTxt : t.collapseTxt;
+    }
+
+    // === FRIDGE INGREDIENTS ===
+    function addFridgeIngredients() {
+      const input = document.getElementById("fridgeInput");
+      const raw = (input.value || "").trim();
+      if (!raw) return;
+      const parts = raw.split(/[,，\n]+/).map(s => s.trim()).filter(Boolean);
+      const current = S().fridgeItems || [];
+      let added = 0;
+      parts.forEach(p => {
+        if (!current.some(x => x.toLowerCase() === p.toLowerCase())) {
+          current.push(p);
+          added++;
+        }
+      });
+      S().fridgeItems = current;
+      input.value = "";
+      saveRootState();
+      renderOptionsPanel();
+      renderAll();
+      if (added > 0) {
+        showToast(rootState.lang === "ko"
+          ? `냉장고 재료 ${added}개를 추가했습니다! [재료 우선 추천]을 누르면 식단에 바로 반영됩니다.`
+          : `Added ${added} fridge item(s)! Click "Plan With Fridge" to prioritize matching recipes.`);
+      }
+    }
+
+    function removeFridgeIngredient(idx) {
+      S().fridgeItems.splice(idx, 1);
+      saveRootState();
+      renderOptionsPanel();
+      renderAll();
+    }
+
+    function clearFridgeIngredients() {
+      S().fridgeItems = [];
+      saveRootState();
+      renderOptionsPanel();
+      renderAll();
+      showToast(rootState.lang === "ko" ? "냉장고 재료 목록을 비웠습니다." : "Cleared fridge ingredients.");
+    }
+
+    function checkAllFridgeGroceryItems() {
+      const items = computeGroceries();
+      const fridge = S().fridgeItems || [];
+      let count = 0;
+      items.forEach(it => {
+        if (ingredientMatchesFridge(it.name, fridge) && !S().checked[it.key]) {
+          S().checked[it.key] = true;
+          count++;
+        }
+      });
+      saveRootState();
+      renderGrocery();
+      showToast(rootState.lang === "ko"
+        ? `냉장고에 있는 재료 ${count}개를 체크했습니다.`
+        : `Checked off ${count} item(s) already in your fridge.`);
+    }
+
+    // === SOUP & SIDE COUNT PREFERENCES ===
+    function setIncludeSoup(val) {
+      S().includeSoup = !!val;
+      const data = T().mealData();
+      const soups = prioritizeByFridge(
+        [...(S().customDishes || []).filter(d => d.type === "soup"), ...data.soup].filter(d => !dishMatchesExclude(d, S().excludes)),
+        S().fridgeItems
+      );
+      let sIdx = 0;
+      S().week.forEach(day => {
+        ["lunch", "dinner"].forEach(slot => {
+          const meal = day[slot];
+          const mainDish = getDishById(meal.main);
+          if (!S().includeSoup || isSoupyDish(mainDish)) {
+            meal.soup = "";
+          } else if (!meal.soup && soups.length) {
+            meal.soup = soups[sIdx++ % soups.length].id;
+          }
+        });
+      });
+      saveRootState();
+      renderOptionsPanel();
+      renderAll();
+      showToast(rootState.lang === "ko"
+        ? (val ? "국을 식단에 포함했습니다 (국물 메인 요리는 중복 제외)." : "모든 식단에서 국을 제외했습니다.")
+        : (val ? "Soup included (skipped when main is already a soup/stew)." : "Removed soup from your meal plan."));
+    }
+
+    function setDefaultSides(count) {
+      const desired = Math.max(0, Math.min(3, Number(count)));
+      S().defaultSides = desired;
+      const data = T().mealData();
+      const allSides = prioritizeByFridge(
+        [...(S().customDishes || []).filter(d => d.type === "side"), ...data.side].filter(d => !dishMatchesExclude(d, S().excludes)),
+        S().fridgeItems
+      );
+      let idx = 0;
+      S().week.forEach(day => {
+        ["lunch", "dinner"].forEach(slot => {
+          const meal = day[slot];
+          const cur = (meal.sides || []).filter(Boolean);
+          if (cur.length > desired) {
+            meal.sides = cur.slice(0, desired);
+          } else if (cur.length < desired) {
+            const next = cur.slice();
+            let guard = 0;
+            while (next.length < desired && guard < allSides.length * 2) {
+              const cand = allSides[idx++ % allSides.length];
+              if (cand && !next.includes(cand.id)) next.push(cand.id);
+              guard++;
+            }
+            meal.sides = next;
+          }
+        });
+      });
+      saveRootState();
+      renderOptionsPanel();
+      renderAll();
+      showToast(rootState.lang === "ko"
+        ? `기본 반찬 개수를 ${desired}개로 맞췄습니다.`
+        : `Updated meals to ${desired} side dish${desired === 1 ? "" : "es"}.`);
+    }
+
     function toggleExclude(key) {
       const list = S().excludes || [];
       S().excludes = list.includes(key) ? list.filter(x => x !== key) : [...list, key];
-      S().week = buildBalancedWeek(rootState.lang, S().customDishes, S().excludes);
+      S().week = buildBalancedWeek(rootState.lang, S().customDishes, S().excludes, S().fridgeItems, S().includeSoup, S().defaultSides);
       S().checked = {};
       saveRootState();
-      renderFilters();
+      renderOptionsPanel();
       renderAll();
-      showToast(rootState.lang === "ko" ? "제외 조건에 맞춰 3가지 후보를 새로 골랐습니다!" : "Updated all 3 meal options for your food preferences!");
+      showToast(rootState.lang === "ko" ? "제외 조건에 맞춰 7일 식단을 새로 구성했습니다!" : "Updated 7-day plan for your food exclusions!");
     }
 
-    function selectMealOption(dIdx, slot, optIdx) {
-      S().week[dIdx][slot].selected = optIdx;
-      saveRootState();
-      renderAll();
-    }
-
-    function rerollMealOptions(dIdx, slot) {
-      S().week[dIdx][slot].options = buildThreeOptions(rootState.lang, S().customDishes, S().excludes, dIdx + Math.floor(Math.random() * 10));
-      S().week[dIdx][slot].selected = 0;
-      S().week[dIdx][slot].skipped = false;
-      saveRootState();
-      renderAll();
-      showToast(rootState.lang === "ko" ? "새로운 추천 후보 3가지를 가져왔습니다!" : "Loaded 3 fresh meal options!");
-    }
-
-    function renderFilters() {
+    function renderOptionsPanel() {
       const t = T();
-      const ex = S().excludes || [];
+      const s = S();
+      const collapsed = !!s.optionsCollapsed;
+      document.getElementById("optionsTitle").textContent = t.optionsTitle;
+      document.getElementById("btnToggleOptions").textContent = collapsed ? t.expandTxt : t.collapseTxt;
+      document.getElementById("optionsBody").classList.toggle("hidden", collapsed);
+
+      // Compact summary pills always visible in header
+      const pills = [];
+      if (s.fridgeItems.length) {
+        pills.push(`<span class="summary-pill active-blue">🧊 ${s.fridgeItems.length}</span>`);
+      }
+      pills.push(`<span class="summary-pill ${s.includeSoup ? "active-green" : ""}">${s.includeSoup ? t.soupOn : t.soupOff}</span>`);
+      pills.push(`<span class="summary-pill active-green">🥬 ${t.sideCountUnit(s.defaultSides)}</span>`);
+      if (s.excludes.length) {
+        pills.push(`<span class="summary-pill" style="background:var(--red-soft);color:var(--red);border-color:#F0C4BF;">🚫 ${s.excludes.length}</span>`);
+      }
+      document.getElementById("optionsSummaryPills").innerHTML = pills.join("");
+
+      // Fridge controls
+      document.getElementById("lblFridge").textContent = t.lblFridge;
+      document.getElementById("fridgeInput").placeholder = t.fridgePh;
+      document.getElementById("btnAddFridge").textContent = t.btnAddFridge;
+      document.getElementById("btnPlanFridge").textContent = t.btnPlanFridge;
+      const clearBtn = document.getElementById("btnClearFridge");
+      clearBtn.textContent = t.btnClearFridge;
+      clearBtn.classList.toggle("hidden", !s.fridgeItems.length);
+
+      document.getElementById("fridgeChips").innerHTML = s.fridgeItems.map((item, idx) => `
+        <span class="fridge-chip">
+          🧊 ${escapeHtml(item)}
+          <button type="button" onclick="removeFridgeIngredient(${idx})" title="Remove">✕</button>
+        </span>
+      `).join("");
+
+      // Soup & Sides controls
+      document.getElementById("lblMealPrefs").textContent = t.lblMealPrefs;
+      document.getElementById("btnSoupOn").textContent = t.soupOn;
+      document.getElementById("btnSoupOff").textContent = t.soupOff;
+      document.getElementById("btnSoupOn").classList.toggle("active", s.includeSoup);
+      document.getElementById("btnSoupOff").classList.toggle("active", !s.includeSoup);
+
+      document.getElementById("lblSideCount").textContent = t.lblSideCount;
+      document.querySelectorAll("#sideCountGroup .seg-btn").forEach(btn => {
+        const n = Number(btn.dataset.count);
+        btn.textContent = t.sideCountUnit(n);
+        btn.classList.toggle("active", s.defaultSides === n);
+      });
+
+      // Exclusion chips & Pro coming-soon preview
       document.getElementById("filterLabel").textContent = t.filterLabel;
       document.getElementById("filterChips").innerHTML = t.filters.map(([key, label]) => `
-        <button class="filter-chip ${ex.includes(key) ? "active" : ""}" onclick="toggleExclude('${key}')">
-          ${ex.includes(key) ? "✓ " : ""}${label}
+        <button class="filter-chip ${s.excludes.includes(key) ? "active" : ""}" type="button" onclick="toggleExclude('${key}')">
+          ${s.excludes.includes(key) ? "✓ " : ""}${label}
         </button>
+      `).join("");
+
+      document.getElementById("proTagLabel").textContent = t.proTagLabel;
+      document.getElementById("proChips").innerHTML = t.proFilters.map(label => `
+        <button class="pro-chip" type="button" onclick="showToast(T().proToast)">${label}</button>
       `).join("");
     }
 
@@ -929,9 +1488,10 @@
       document.getElementById("tabReceipts").textContent = t.tabReceipts;
       document.getElementById("weekHeading").textContent = t.weekHeading;
       document.getElementById("weekHint").textContent = t.weekHint;
+      document.getElementById("btnCollapseDays").textContent = t.collapseAll;
+      document.getElementById("btnExpandDays").textContent = t.expandAll;
       document.getElementById("groceryHeading").textContent = t.groceryHeading;
       document.getElementById("btnResetCheck").textContent = t.btnResetCheck;
-      document.getElementById("vpStore").textContent = t.vpStore;
       document.getElementById("vpCat").textContent = t.vpCat;
       document.getElementById("vpFresh").textContent = t.vpFresh;
 
@@ -941,10 +1501,8 @@
       document.getElementById("btnPickReceipt").textContent = t.btnPickReceipt;
       document.getElementById("btnSampleReceipt").textContent = t.btnSampleReceipt;
       document.getElementById("lblRecStore").textContent = t.lblRecStore;
+      document.getElementById("recStore").placeholder = t.recStorePh;
       document.getElementById("lblRecDate").textContent = t.lblRecDate;
-      document.getElementById("recStore").innerHTML = t.storeOrder.map(s =>
-        `<option value="${s}">${t.storeMeta()[s].icon} ${t.storeMeta()[s].label}</option>`
-      ).join("");
       document.getElementById("lblDraftTitle").textContent = t.lblDraftTitle;
       document.getElementById("btnAddRow").textContent = t.btnAddRow;
       document.getElementById("btnSaveReceipt").textContent = t.btnSaveReceipt;
@@ -958,12 +1516,7 @@
       document.getElementById("footerTitle").textContent = t.footerTitle;
       document.getElementById("footerNote").textContent = t.footerNote;
 
-      document.getElementById("mLblRice").textContent = t.roles.rice;
-      document.getElementById("mLblSoup").textContent = t.roles.soup;
-      document.getElementById("mLblMain").textContent = t.roles.main;
-      document.getElementById("mLblSide0").textContent = `${t.roles.side} 1`;
-      document.getElementById("mLblSide1").textContent = `${t.roles.side} 2`;
-      document.getElementById("mLblSide2").textContent = `${t.roles.side} 3`;
+      document.getElementById("pickerSearch").placeholder = t.pickerSearchPh;
       document.getElementById("mBtnCancel").textContent = t.cancelBtn;
       document.getElementById("mBtnSave").textContent = t.saveMealBtn;
 
@@ -979,7 +1532,9 @@
       document.getElementById("newDishName").placeholder = t.cdNamePh;
       document.getElementById("newDishType").innerHTML = t.cdTypes.map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
       document.getElementById("rcBtnClose").textContent = t.closeBtn;
-      renderFilters();
+
+      renderOptionsPanel();
+      renderGroceryPanelState();
     }
 
     function switchTab(tab) {
@@ -993,11 +1548,30 @@
     function setGroceryView(mode) { S().groceryView = mode; saveRootState(); renderGrocery(); }
 
     function generateWeek(notify) {
-      S().week = buildBalancedWeek(rootState.lang, S().customDishes, S().excludes);
-      S().checked = {};
+      const s = S();
+      s.week = buildBalancedWeek(rootState.lang, s.customDishes, s.excludes, s.fridgeItems, s.includeSoup, s.defaultSides);
+      s.checked = {};
       saveRootState();
       renderAll();
-      if (notify) showToast(rootState.lang === "ko" ? "일주일 모든 끼니의 후보 3개씩을 새로 추천했습니다!" : "Generated 3 fresh options for every meal!");
+      if (notify) {
+        const hasFridge = s.fridgeItems && s.fridgeItems.length > 0;
+        showToast(rootState.lang === "ko"
+          ? (hasFridge ? "냉장고 재료를 우선 반영해 7일 식단을 새로 추천했습니다!" : "7일 식단을 새로 추천했습니다!")
+          : (hasFridge ? "Generated a fresh 7-day plan prioritizing your fridge items!" : "Generated a fresh 7-day meal plan!"));
+      }
+    }
+
+    function swapSingleMeal(dIdx, slot) {
+      const s = S();
+      const prevMain = s.week[dIdx][slot]?.main;
+      let next = buildMealSlot(rootState.lang, s.customDishes, s.excludes, s.fridgeItems, s.includeSoup, s.defaultSides, Math.floor(Math.random() * 20));
+      if (next.main === prevMain) {
+        next = buildMealSlot(rootState.lang, s.customDishes, s.excludes, s.fridgeItems, s.includeSoup, s.defaultSides, Math.floor(Math.random() * 20) + 1);
+      }
+      s.week[dIdx][slot] = next;
+      saveRootState();
+      renderAll();
+      showToast(rootState.lang === "ko" ? "새로운 메뉴로 바꿨습니다!" : "Swapped to a fresh meal!");
     }
 
     function changeServings(val) { S().servings = Number(val) || 2; saveRootState(); renderGrocery(); renderAnalytics(); }
@@ -1038,19 +1612,17 @@
       S().week.forEach(day => {
         ["lunch", "dinner"].forEach(slot => {
           const meal = day[slot];
-          if (meal.skipped) return;
-          const active = getActiveOption(meal);
-          if (!active) return;
-          [active.rice, active.soup, active.main, ...(active.sides || [])].forEach(id => {
+          if (!meal || meal.skipped) return;
+          [meal.rice, meal.soup, meal.main, ...(meal.sides || [])].filter(Boolean).forEach(id => {
             const dish = getDishById(id);
             if (!dish) return;
             dish.ingredients.forEach(ing => {
               const cls = t.classify(ing.name, ing.cat);
-              const store = ing.store || cls.store;
-              const freshness = ing.freshness || cls.freshness;
+              const cat = ing.cat || cls.cat || t.catOrder[0];
+              const freshness = ing.freshness || cls.freshness || "keep";
               const key = `${ing.name}__${ing.unit}`;
               if (!merged[key]) {
-                merged[key] = { key, cat: ing.cat || t.catOrder[0], store, freshness, name: ing.name, unit: ing.unit, qty: 0 };
+                merged[key] = { key, cat, freshness, name: ing.name, unit: ing.unit, qty: 0 };
               }
               merged[key].qty += Number(ing.qty) * mult;
             });
@@ -1060,24 +1632,42 @@
       return Object.values(merged).sort((a, b) => a.name.localeCompare(b.name, rootState.lang));
     }
 
+    function getMealPreviewName(meal) {
+      if (!meal || meal.skipped) return T().skipBtn;
+      const main = getDishById(meal.main);
+      return main ? main.name : "-";
+    }
+
     function renderWeek() {
       const t = T();
-      document.getElementById("weekContainer").innerHTML = S().week.map((day, dIdx) => `
-        <div class="day-card">
-          <div class="day-header">
-            <span class="day-name">${t.days[dIdx]}</span>
-            <span class="day-tip">${dIdx < 3 ? t.dayTips[0] : dIdx < 5 ? t.dayTips[1] : t.dayTips[2]}</span>
+      const s = S();
+      document.getElementById("weekContainer").innerHTML = s.week.map((day, dIdx) => {
+        const isCollapsed = !!s.collapsedDays[dIdx];
+        const preview = isCollapsed
+          ? `<span class="day-preview">${t.lunch}: ${escapeHtml(getMealPreviewName(day.lunch))} · ${t.dinner}: ${escapeHtml(getMealPreviewName(day.dinner))}</span>`
+          : "";
+        return `
+          <div class="day-card ${isCollapsed ? "collapsed" : ""}">
+            <div class="day-header" onclick="toggleDayCollapse(${dIdx})">
+              <div class="day-header-left">
+                <span class="day-chevron">${isCollapsed ? "▸" : "▾"}</span>
+                <span class="day-name">${t.days[dIdx]}</span>
+                ${preview}
+              </div>
+              <span class="day-tip">${dIdx < 3 ? t.dayTips[0] : dIdx < 5 ? t.dayTips[1] : t.dayTips[2]}</span>
+            </div>
+            <div class="meals-grid ${isCollapsed ? "hidden" : ""}">
+              ${renderMealBox(dIdx, "lunch", t.lunch, day.lunch)}
+              ${renderMealBox(dIdx, "dinner", t.dinner, day.dinner)}
+            </div>
           </div>
-          <div class="meals-grid">
-            ${renderMealBox(dIdx, "lunch", t.lunch, day.lunch)}
-            ${renderMealBox(dIdx, "dinner", t.dinner, day.dinner)}
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     function renderMealBox(dIdx, slot, label, meal) {
       const t = T();
+      const fridge = S().fridgeItems || [];
       if (meal.skipped) {
         return `
           <div class="meal-box skipped">
@@ -1085,60 +1675,60 @@
               <span class="meal-label ${slot}">${label}</span>
               <button class="btn-outline" onclick="toggleSkip(${dIdx}, '${slot}')">${t.restoreBtn}</button>
             </div>
-            <p style="margin:14px 0 6px; color:#6C6257; font-size:14.5px;">${t.skippedMsg}</p>
+            <p style="margin:12px 0 4px; color:#6C6257; font-size:14px;">${t.skippedMsg}</p>
           </div>
         `;
       }
       const data = t.mealData();
-      const opts = meal.options || [];
-      const active = getActiveOption(meal);
-      const rice = getDishById(active.rice) || data.rice[0];
-      const soup = getDishById(active.soup) || data.soup[0];
-      const main = getDishById(active.main) || data.main[0];
-      const sides = (active.sides || []).map(id => getDishById(id)).filter(Boolean);
+      const rice = getDishById(meal.rice);
+      const soup = getDishById(meal.soup);
+      const main = getDishById(meal.main) || data.main[0];
+      const sides = (meal.sides || []).map(id => getDishById(id)).filter(Boolean);
 
-      const choiceHtml = opts.map((opt, idx) => {
-        const mDish = getDishById(opt.main) || data.main[0];
-        const isSel = idx === (meal.selected || 0);
-        return `
-          <button class="choice-btn ${isSel ? "selected" : ""}" onclick="selectMealOption(${dIdx}, '${slot}', ${idx})" title="${mDish.name}">
-            <span class="choice-num">${isSel ? "✓ " : ""}${t.optLabel(idx)}</span>
-            <span class="choice-name">${mDish.name}</span>
-          </button>
-        `;
-      }).join("");
+      const fridgeBadgeFor = (dish) => {
+        const hits = getFridgeMatchesForDish(dish, fridge);
+        return hits.length ? `<span class="badge-fridge" title="${escapeHtml(hits.join(", "))}">${t.fridgeBadge}</span>` : "";
+      };
 
       return `
         <div class="meal-box">
           <div class="meal-top">
             <span class="meal-label ${slot}">${label}</span>
             <div class="meal-actions">
-              <button class="btn-outline" onclick="rerollMealOptions(${dIdx}, '${slot}')">${t.rerollBtn}</button>
-              <button class="btn-outline" onclick="openEdit(${dIdx}, '${slot}')">${t.editMealBtn}</button>
+              <button class="btn-outline" onclick="openEdit(${dIdx}, '${slot}')">${t.chooseMenuBtn}</button>
+              <button class="btn-skip" onclick="swapSingleMeal(${dIdx}, '${slot}')">${t.swapBtn}</button>
               <button class="btn-skip" onclick="toggleSkip(${dIdx}, '${slot}')">${t.skipBtn}</button>
             </div>
           </div>
-          <div class="choice-strip">${choiceHtml}</div>
+          ${rice ? `
           <div class="dish-row">
             <span class="dish-role">${t.roles.rice}</span>
-            <button class="dish-link" onclick="openRecipe('${rice.id}')">${rice.name}</button>
-          </div>
+            <div>
+              <button class="dish-link" onclick="openRecipe('${rice.id}')">${escapeHtml(rice.name)}</button>${fridgeBadgeFor(rice)}
+            </div>
+          </div>` : ""}
+          ${soup ? `
           <div class="dish-row">
             <span class="dish-role">${t.roles.soup}</span>
-            <button class="dish-link" onclick="openRecipe('${soup.id}')">${soup.name}</button>
-          </div>
+            <div>
+              <button class="dish-link" onclick="openRecipe('${soup.id}')">${escapeHtml(soup.name)}</button>${fridgeBadgeFor(soup)}
+            </div>
+          </div>` : ""}
           <div class="dish-row">
             <span class="dish-role">${t.roles.main}</span>
             <div>
-              <button class="dish-link dish-main" onclick="openRecipe('${main.id}')">${main.name}</button>
-              <span class="badge ${main.custom ? 'badge-custom' : ''}">${main.tag}</span>
+              <button class="dish-link dish-main" onclick="openRecipe('${main.id}')">${escapeHtml(main.name)}</button>
+              <span class="badge ${main.custom ? "badge-custom" : ""}">${escapeHtml(main.tag)}</span>${fridgeBadgeFor(main)}
             </div>
           </div>
           ${sides.length ? `
           <div class="dish-row" style="align-items:flex-start; margin-top:7px;">
             <span class="dish-role" style="padding-top:3px;">${t.roles.side}</span>
             <div class="sides-wrap">
-              ${sides.map(s => `<button class="side-pill" onclick="openRecipe('${s.id}')">${s.name}</button>`).join("")}
+              ${sides.map(sd => {
+                const hits = getFridgeMatchesForDish(sd, fridge);
+                return `<button class="side-pill ${hits.length ? "fridge-match" : ""}" onclick="openRecipe('${sd.id}')">${hits.length ? "🧊 " : ""}${escapeHtml(sd.name)}</button>`;
+              }).join("")}
             </div>
           </div>` : ""}
         </div>
@@ -1147,66 +1737,85 @@
 
     function renderGrocery() {
       const t = T();
+      const s = S();
       const items = computeGroceries();
       const priceMap = buildLatestPriceMap();
-      const view = S().groceryView || "store";
+      const view = s.groceryView === "fresh" ? "fresh" : "cat";
 
-      document.getElementById("vpStore").classList.toggle("active", view === "store");
       document.getElementById("vpCat").classList.toggle("active", view === "cat");
       document.getElementById("vpFresh").classList.toggle("active", view === "fresh");
 
       let groups = [];
-      if (view === "store") {
-        const sm = t.storeMeta();
-        groups = t.storeOrder.map(s => ({
-          title: `${sm[s].icon} ${sm[s].label}`, color: sm[s].color, bg: sm[s].bg,
-          items: items.filter(i => i.store === s)
-        }));
-      } else if (view === "cat") {
+      if (view === "cat") {
         groups = t.catOrder.map(c => ({
-          title: t.catIcons[c] || c, color: "#3A6B47", bg: "#F4F8F5",
+          id: "cat_" + c,
+          title: t.catIcons[c] || c,
+          color: "#3A6B47",
+          bg: "#F4F8F5",
           items: items.filter(i => i.cat === c)
         }));
+        const extra = items.filter(i => !t.catOrder.includes(i.cat));
+        if (extra.length) {
+          groups.push({ id: "cat_other", title: rootState.lang === "ko" ? "🧺 기타 재료" : "🧺 Other", color: "#6C6257", bg: "#F6F2EA", items: extra });
+        }
       } else {
         const fm = t.freshMeta();
         groups = ["early", "freeze", "keep"].map(f => ({
-          title: `${fm[f].icon} ${fm[f].label}`, subtitle: fm[f].desc,
+          id: "fresh_" + f,
+          title: `${fm[f].icon} ${fm[f].label}`,
+          subtitle: fm[f].desc,
           color: f === "early" ? "#B8421B" : f === "freeze" ? "#1C5D99" : "#3A6B47",
           bg: f === "early" ? "#FFEFE7" : f === "freeze" ? "#EAF3FC" : "#F4F8F5",
           items: items.filter(i => i.freshness === f)
         }));
       }
 
+      const fridge = s.fridgeItems || [];
+      const uncheckedFridgeCount = items.filter(it => ingredientMatchesFridge(it.name, fridge) && !s.checked[it.key]).length;
+      const fridgeActionBox = document.getElementById("fridgeGroceryAction");
+      if (uncheckedFridgeCount > 0) {
+        fridgeActionBox.classList.remove("hidden");
+        fridgeActionBox.innerHTML = `<button class="btn-outline" style="width:100%; border-color:var(--blue); color:var(--blue);" onclick="checkAllFridgeGroceryItems()">${t.btnCheckFridgeItems(uncheckedFridgeCount)}</button>`;
+      } else {
+        fridgeActionBox.classList.add("hidden");
+      }
+
       const total = items.length;
-      const remaining = items.filter(i => !S().checked[i.key]).length;
+      const remaining = items.filter(i => !s.checked[i.key]).length;
       const html = groups.map(g => {
         if (!g.items.length) return "";
-        const rows = g.items.map(item => {
-          const isChecked = !!S().checked[item.key];
+        const isCatCollapsed = !!s.collapsedCats[g.id];
+        const rows = isCatCollapsed ? "" : g.items.map(item => {
+          const isChecked = !!s.checked[item.key];
+          const inFridge = ingredientMatchesFridge(item.name, fridge);
           const freshBadge = view !== "fresh" && item.freshness === "early"
             ? `<span class="fresh-tag fresh-early">${t.earlyBadge}</span>`
             : view !== "fresh" && item.freshness === "freeze"
             ? `<span class="fresh-tag fresh-freeze">${t.freezeBadge}</span>`
             : "";
+          const fridgeTag = inFridge ? `<span class="fridge-tag">${t.fridgeInList}</span>` : "";
           const bestPrice = findBestPriceHint(item.name, priceMap);
-          const priceTag = bestPrice ? `<span class="price-mini">${bestPrice.store} $${bestPrice.price.toFixed(2)}</span>` : "";
+          const priceTag = bestPrice ? `<span class="price-mini">${escapeHtml(bestPrice.store)} $${bestPrice.price.toFixed(2)}</span>` : "";
+          const safeKey = item.key.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
           return `
             <label class="g-item ${isChecked ? "checked" : ""}">
               <span class="g-left">
-                <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleCheck('${item.key.replace(/'/g, "\\'")}')" />
-                <span class="g-name">${item.name}</span>
-                ${freshBadge}${priceTag}
+                <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleCheck('${safeKey}')" />
+                <span class="g-name">${escapeHtml(item.name)}</span>
+                ${fridgeTag}${freshBadge}${priceTag}
               </span>
-              <span class="g-qty">${formatQty(item.qty)} ${item.unit}</span>
+              <span class="g-qty">${formatQty(item.qty)} ${escapeHtml(item.unit)}</span>
             </label>
           `;
         }).join("");
+        const safeCatId = g.id.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
         return `
           <div class="cat-block">
-            <div class="cat-title" style="color:${g.color}; background:${g.bg};">
-              <span>${g.title}</span><span>${t.itemSuffix(g.items.length)}</span>
+            <div class="cat-title" style="color:${g.color}; background:${g.bg};" onclick="toggleCatCollapse('${safeCatId}')">
+              <span>${isCatCollapsed ? "▸" : "▾"} ${g.title}</span>
+              <span>${t.itemSuffix(g.items.length)}</span>
             </div>
-            ${g.subtitle ? `<div style="font-size:12px; color:#6C6257; margin:0 0 6px 4px;">${g.subtitle}</div>` : ""}
+            ${!isCatCollapsed && g.subtitle ? `<div style="font-size:12px; color:#6C6257; margin:0 0 6px 4px;">${g.subtitle}</div>` : ""}
             ${rows}
           </div>
         `;
@@ -1214,55 +1823,207 @@
 
       document.getElementById("groceryContainer").innerHTML = html || `<p class="hint">-</p>`;
       document.getElementById("groceryCount").textContent = t.groceryCount(remaining, total);
-      document.getElementById("servingsBadge").textContent = t.servingsBadge(S().servings);
+      document.getElementById("servingsBadge").textContent = t.servingsBadge(s.servings);
     }
 
     function toggleCheck(key) { S().checked[key] = !S().checked[key]; saveRootState(); renderGrocery(); }
     function clearChecked() { S().checked = {}; saveRootState(); renderGrocery(); showToast(rootState.lang === "ko" ? "체크를 초기화했습니다." : "Grocery checks reset."); }
 
-    function fillSelect(selId, items, currentId, allowNone = false) {
-      const noneRow = allowNone ? `<option value="" ${!currentId ? "selected" : ""}>${T().noneOpt}</option>` : "";
-      document.getElementById(selId).innerHTML = noneRow + items.map(it =>
-        `<option value="${it.id}" ${it.id === currentId ? "selected" : ""}>${it.custom ? "★ " : ""}${it.name} (${it.tag})</option>`
-      ).join("");
-    }
-
+    // === VISUAL MENU PICKER MODAL (Replaces 후보1/후보2 + allows soup off & 0-3 sides) ===
     function openEdit(dIdx, slot) {
       const t = T();
       editingTarget = { dIdx, slot };
-      const active = getActiveOption(S().week[dIdx][slot]);
-      document.getElementById("editModalTitle").textContent = `${t.days[dIdx]} ${slot === "lunch" ? t.lunch : t.dinner} — ${t.editMealBtn}`;
-      fillSelect("selRice", getAllDishesByType("rice"), active.rice);
-      fillSelect("selSoup", getAllDishesByType("soup"), active.soup);
-      fillSelect("selMain", getAllDishesByType("main"), active.main);
-      fillSelect("selSide0", getAllDishesByType("side"), active.sides[0] || "", true);
-      fillSelect("selSide1", getAllDishesByType("side"), active.sides[1] || "", true);
-      fillSelect("selSide2", getAllDishesByType("side"), active.sides[2] || "", true);
+      const meal = S().week[dIdx][slot];
+      pickerDraft = {
+        rice: meal.rice || "",
+        soup: meal.soup || "",
+        main: meal.main || "",
+        sides: (meal.sides || []).slice(0, 3)
+      };
+      pickerTab = "main";
+      document.getElementById("editModalTitle").textContent = `${t.days[dIdx]} ${slot === "lunch" ? t.lunch : t.dinner} — ${t.chooseMenuBtn}`;
+      document.getElementById("pickerSearch").value = "";
+      renderPickerModal();
       document.getElementById("editModal").classList.add("open");
     }
 
+    function setPickerTab(tab) {
+      pickerTab = tab;
+      document.getElementById("pickerSearch").value = "";
+      renderPickerModal();
+    }
+
+    function selectPickerDish(type, id) {
+      if (!pickerDraft) return;
+      if (type === "main") {
+        pickerDraft.main = id;
+        const dish = getDishById(id);
+        if (isSoupyDish(dish) && pickerDraft.soup) {
+          pickerDraft.soup = "";
+          showToast(rootState.lang === "ko"
+            ? "국물 메인 요리여서 국을 자동으로 제외했습니다."
+            : "Main is already a soup/stew — soup removed automatically.");
+        }
+      } else if (type === "soup") {
+        pickerDraft.soup = id;
+      } else if (type === "rice") {
+        pickerDraft.rice = id;
+      } else if (type === "side") {
+        const idx = pickerDraft.sides.indexOf(id);
+        if (idx >= 0) {
+          pickerDraft.sides.splice(idx, 1);
+        } else {
+          if (pickerDraft.sides.length >= 3) {
+            showToast(rootState.lang === "ko"
+              ? "반찬은 최대 3개까지 선택할 수 있습니다. 기존 반찬을 눌러 해제해 주세요."
+              : "You can pick up to 3 sides. Click a selected side to remove it first.");
+            return;
+          }
+          pickerDraft.sides.push(id);
+        }
+      }
+      renderPickerModal();
+    }
+
+    function pickerPickRandomSides(n) {
+      if (!pickerDraft) return;
+      if (n === 0) {
+        pickerDraft.sides = [];
+      } else {
+        const list = prioritizeByFridge(
+          getAllDishesByType("side").filter(d => !dishMatchesExclude(d, S().excludes)),
+          S().fridgeItems
+        );
+        pickerDraft.sides = list.slice(0, n).map(d => d.id);
+      }
+      renderPickerModal();
+    }
+
+    function renderPickerModal() {
+      const t = T();
+      const riceObj = getDishById(pickerDraft.rice);
+      const soupObj = getDishById(pickerDraft.soup);
+      const mainObj = getDishById(pickerDraft.main);
+      const sideObjs = (pickerDraft.sides || []).map(id => getDishById(id)).filter(Boolean);
+
+      document.getElementById("pickerSummary").innerHTML = `
+        <div><strong>${t.roles.main}:</strong> ${mainObj ? escapeHtml(mainObj.name) : t.noneOpt} &nbsp;|&nbsp;
+             <strong>${t.roles.soup}:</strong> ${soupObj ? escapeHtml(soupObj.name) : t.noneOpt} &nbsp;|&nbsp;
+             <strong>${t.roles.rice}:</strong> ${riceObj ? escapeHtml(riceObj.name) : t.noneOpt}</div>
+        <div><strong>${t.roles.side} (${sideObjs.length}):</strong> ${sideObjs.length ? sideObjs.map(x => escapeHtml(x.name)).join(", ") : t.noneOpt}</div>
+      `;
+
+      const tabs = [
+        ["main", t.roles.main],
+        ["soup", t.roles.soup],
+        ["side", `${t.roles.side} (${sideObjs.length})`],
+        ["rice", t.roles.rice]
+      ];
+      document.getElementById("pickerTabs").innerHTML = tabs.map(([key, lbl]) => `
+        <button type="button" class="picker-tab ${pickerTab === key ? "active" : ""}" onclick="setPickerTab('${key}')">${lbl}</button>
+      `).join("");
+
+      const helperArea = document.getElementById("pickerHelperArea");
+      if (pickerTab === "side") {
+        helperArea.innerHTML = `
+          <div class="picker-helper">
+            <span>${t.sidesHelper(sideObjs.length)}</span>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              <button type="button" class="btn-skip" onclick="pickerPickRandomSides(0)">${t.sidesClear}</button>
+              <button type="button" class="btn-outline" onclick="pickerPickRandomSides(1)">${t.sidesRand(1)}</button>
+              <button type="button" class="btn-outline" onclick="pickerPickRandomSides(2)">${t.sidesRand(2)}</button>
+              <button type="button" class="btn-outline" onclick="pickerPickRandomSides(3)">${t.sidesRand(3)}</button>
+            </div>
+          </div>
+        `;
+      } else if (pickerTab === "soup" && isSoupyDish(mainObj)) {
+        helperArea.innerHTML = `<div class="picker-warn">${t.soupyMainWarn}</div>`;
+      } else {
+        helperArea.innerHTML = "";
+      }
+
+      renderPickerList();
+    }
+
+    function renderPickerList() {
+      const t = T();
+      const fridge = S().fridgeItems || [];
+      const excludes = S().excludes || [];
+      const q = (document.getElementById("pickerSearch").value || "").trim().toLowerCase();
+
+      let dishes = getAllDishesByType(pickerTab).filter(d => !dishMatchesExclude(d, excludes));
+      if (!dishes.length) dishes = getAllDishesByType(pickerTab);
+
+      if (q) {
+        dishes = dishes.filter(d => {
+          const hay = (d.name + " " + (d.tag || "") + " " + (d.ingredients || []).map(i => i.name).join(" ")).toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
+      // Float fridge-matching dishes to the top!
+      dishes = dishes.slice().sort((a, b) => getFridgeMatchesForDish(b, fridge).length - getFridgeMatchesForDish(a, fridge).length);
+
+      let html = "";
+      if (pickerTab === "soup" && !q) {
+        const isNone = !pickerDraft.soup;
+        html += `
+          <button type="button" class="picker-item none-item ${isNone ? "selected" : ""}" onclick="selectPickerDish('soup', '')">
+            <div><div class="picker-item-name">${t.noSoupLabel}</div></div>
+            <span class="picker-check">${isNone ? "✓" : ""}</span>
+          </button>
+        `;
+      } else if (pickerTab === "rice" && !q) {
+        const isNone = !pickerDraft.rice;
+        html += `
+          <button type="button" class="picker-item none-item ${isNone ? "selected" : ""}" onclick="selectPickerDish('rice', '')">
+            <div><div class="picker-item-name">${t.noRiceLabel}</div></div>
+            <span class="picker-check">${isNone ? "✓" : ""}</span>
+          </button>
+        `;
+      }
+
+      html += dishes.map(d => {
+        const isSel = pickerTab === "side"
+          ? pickerDraft.sides.includes(d.id)
+          : pickerDraft[pickerTab] === d.id;
+        const hits = getFridgeMatchesForDish(d, fridge);
+        const ingPreview = (d.ingredients || []).slice(0, 5).map(i => i.name).join(", ");
+        return `
+          <button type="button" class="picker-item ${isSel ? "selected" : ""}" onclick="selectPickerDish('${pickerTab}', '${d.id}')">
+            <div>
+              <div class="picker-item-name">
+                ${d.custom ? "★ " : ""}${escapeHtml(d.name)}
+                <span class="badge ${d.custom ? "badge-custom" : ""}">${escapeHtml(d.tag)}</span>
+                ${hits.length ? `<span class="badge-fridge">🧊 ${escapeHtml(hits.join(", "))}</span>` : ""}
+              </div>
+              <div class="picker-item-sub">${escapeHtml(ingPreview)}</div>
+            </div>
+            <span class="picker-check">${isSel ? "✓" : ""}</span>
+          </button>
+        `;
+      }).join("");
+
+      document.getElementById("pickerList").innerHTML = html || `<p class="hint" style="text-align:center; padding:16px 0;">-</p>`;
+    }
+
     function saveMealEdit() {
-      if (!editingTarget) return;
+      if (!editingTarget || !pickerDraft) return;
       const { dIdx, slot } = editingTarget;
-      const meal = S().week[dIdx][slot];
-      const idx = meal.selected || 0;
-      meal.options[idx] = {
-        rice: document.getElementById("selRice").value,
-        soup: document.getElementById("selSoup").value,
-        main: document.getElementById("selMain").value,
-        sides: [
-          document.getElementById("selSide0").value,
-          document.getElementById("selSide1").value,
-          document.getElementById("selSide2").value
-        ].filter(Boolean)
+      S().week[dIdx][slot] = {
+        skipped: false,
+        rice: pickerDraft.rice || "",
+        soup: pickerDraft.soup || "",
+        main: pickerDraft.main || T().mealData().main[0].id,
+        sides: (pickerDraft.sides || []).filter(Boolean).slice(0, 3)
       };
-      meal.skipped = false;
       saveRootState();
       closeModal("editModal");
       renderAll();
       showToast(rootState.lang === "ko" ? "메뉴와 장보기 목록을 업데이트했습니다!" : "Meal & grocery list updated!");
     }
 
+    // === CUSTOM DISHES (Category-based, no store names) ===
     function openAddDish() {
       const t = T();
       document.getElementById("newDishName").value = "";
@@ -1270,30 +2031,30 @@
       document.getElementById("newDishSteps").value = "";
       document.getElementById("customIngRows").innerHTML = "";
       if (rootState.lang === "ko") {
-        addCustomIngRow("소고기", "300", "g", "코스트코");
-        addCustomIngRow("양파", "1", "개", "일반마트");
-        addCustomIngRow("", "", "g", "H마트");
+        addCustomIngRow("소고기", "300", "g", "고기·생선");
+        addCustomIngRow("양파", "1", "개", "채소·과일");
+        addCustomIngRow("", "", "g", "쌀·양념·건어물");
       } else {
-        addCustomIngRow("Chicken Breast", "1", "lb", "Costco");
-        addCustomIngRow("Broccoli", "1", "head", "Local Grocery");
-        addCustomIngRow("", "", "oz", "Trader Joe's");
+        addCustomIngRow("Chicken Breast", "1", "lb", "Meat & Seafood");
+        addCustomIngRow("Broccoli", "1", "head", "Produce");
+        addCustomIngRow("", "", "oz", "Pantry & Grains");
       }
       renderMyCustomDishes();
       document.getElementById("addDishModal").classList.add("open");
     }
 
-    function addCustomIngRow(name = "", qty = "", unit = "", store = "") {
+    function addCustomIngRow(name = "", qty = "", unit = "", cat = "") {
       const t = T();
       const box = document.getElementById("customIngRows");
-      const defStore = store || t.storeOrder[0];
+      const defCat = cat || t.catOrder[0];
       const row = document.createElement("div");
       row.className = "ing-edit-row";
       row.innerHTML = `
-        <input class="ci-name" placeholder="${t.ingNamePh}" value="${name}" />
-        <input class="ci-qty" type="number" step="0.1" placeholder="${t.qtyPh}" value="${qty}" />
-        <input class="ci-unit" placeholder="${t.unitPh}" value="${unit}" />
-        <select class="ci-store">
-          ${t.storeOrder.map(s => `<option value="${s}" ${defStore === s ? "selected" : ""}>${t.storeMeta()[s].icon} ${s}</option>`).join("")}
+        <input class="ci-name" placeholder="${t.ingNamePh}" value="${escapeHtml(name)}" />
+        <input class="ci-qty" type="number" step="0.1" placeholder="${t.qtyPh}" value="${escapeHtml(qty)}" />
+        <input class="ci-unit" placeholder="${t.unitPh}" value="${escapeHtml(unit)}" />
+        <select class="ci-cat">
+          ${t.catOrder.map(c => `<option value="${c}" ${defCat === c ? "selected" : ""}>${t.catIcons[c] || c}</option>`).join("")}
         </select>
         <button type="button" class="btn-danger" onclick="this.parentElement.remove()">${t.delBtn}</button>
       `;
@@ -1312,9 +2073,9 @@
         const n = r.querySelector(".ci-name").value.trim();
         const q = parseFloat(r.querySelector(".ci-qty").value) || 1;
         const u = r.querySelector(".ci-unit").value.trim() || (rootState.lang === "ko" ? "개" : "ea");
-        const s = r.querySelector(".ci-store").value;
+        const c = r.querySelector(".ci-cat").value || t.catOrder[0];
         if (!n) return null;
-        return { name: n, qty: q, unit: u, store: s, cat: t.catOrder[0] };
+        return { name: n, qty: q, unit: u, cat: c };
       }).filter(Boolean);
       if (!ingredients.length) { showToast(rootState.lang === "ko" ? "재료를 1가지 이상 입력해 주세요!" : "Add at least 1 ingredient!"); return; }
       const newDish = { id: "custom_" + Date.now(), type, name, tag, custom: true, ingredients, steps };
@@ -1344,13 +2105,14 @@
         <div style="font-weight:800; font-size:14px; margin-bottom:8px; color:#5C32A8;">★ ${rootState.lang === "ko" ? `내가 추가한 메뉴 (${list.length}개)` : `My Custom Dishes (${list.length})`}</div>
         ${list.map(d => `
           <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #F1EAE0; font-size:14px;">
-            <span><strong>${d.name}</strong> <span class="badge badge-custom">${d.tag}</span></span>
+            <span><strong>${escapeHtml(d.name)}</strong> <span class="badge badge-custom">${escapeHtml(d.tag)}</span></span>
             <button class="btn-danger" onclick="deleteCustomDish('${d.id}')">${t.delBtn}</button>
           </div>
         `).join("")}
       `;
     }
 
+    // === RECIPE DETAIL MODAL ===
     function openRecipe(id) {
       const t = T();
       const dish = getDishById(id);
@@ -1359,8 +2121,8 @@
       document.getElementById("recipeTitle").textContent = `${dish.name} (${t.servingsBadge(S().servings)})`;
       document.getElementById("recipeIng").innerHTML =
         `<strong>${t.reqIngLabel}</strong> ` +
-        dish.ingredients.map(i => `${i.name} ${formatQty(i.qty * mult)} ${i.unit}`).join(", ");
-      document.getElementById("recipeSteps").innerHTML = `<strong>${t.reqStepLabel}</strong><br/>${dish.steps}`;
+        dish.ingredients.map(i => `${escapeHtml(i.name)} ${formatQty(i.qty * mult)} ${escapeHtml(i.unit)}`).join(", ");
+      document.getElementById("recipeSteps").innerHTML = `<strong>${t.reqStepLabel}</strong><br/>${escapeHtml(dish.steps)}`;
       const isKo = rootState.lang === "ko";
       const ytUrl = isKo
         ? `https://www.youtube.com/results?search_query=${encodeURIComponent(dish.name + " 레시피 만들기")}`
@@ -1389,26 +2151,31 @@
       const t = T();
       const items = computeGroceries().filter(i => !S().checked[i.key]);
       const shareUrl = location.hostname.includes("github.io") ? location.href.split("?")[0] : "https://silvershinepark-rgb.github.io/weekly-meal-app/";
-      const lines = [rootState.lang === "ko" ? `🛒 이번 주 장보기 리스트 (${t.servingsBadge(S().servings)})` : `🛒 Weekly Grocery List (${t.servingsBadge(S().servings)})`];
-      t.storeOrder.forEach(s => {
-        const list = items.filter(i => i.store === s);
+      const lines = [rootState.lang === "ko" ? `🛒 7일 장보기 리스트 (${t.servingsBadge(S().servings)})` : `🛒 7-Day Grocery List (${t.servingsBadge(S().servings)})`];
+      t.catOrder.forEach(c => {
+        const list = items.filter(i => i.cat === c);
         if (!list.length) return;
-        lines.push("", `[${t.storeMeta()[s].label}]`);
+        lines.push("", `[${t.catIcons[c] || c}]`);
         list.forEach(i => lines.push(`- ${i.name}: ${formatQty(i.qty)} ${i.unit}`));
       });
-      lines.push("", rootState.lang === "ko" ? `👉 무료 집밥 식단 앱: ${shareUrl}` : `👉 Made with Free Weekly Meal Planner: ${shareUrl}`);
+      const extra = items.filter(i => !t.catOrder.includes(i.cat));
+      if (extra.length) {
+        lines.push("", rootState.lang === "ko" ? "[🧺 기타]" : "[🧺 Other]");
+        extra.forEach(i => lines.push(`- ${i.name}: ${formatQty(i.qty)} ${i.unit}`));
+      }
+      lines.push("", rootState.lang === "ko" ? `👉 무료 집밥 식단 앱: ${shareUrl}` : `👉 Made with Free 7-Day Meal Planner: ${shareUrl}`);
       navigator.clipboard.writeText(lines.join("\n")).then(() => {
-        showToast(rootState.lang === "ko" ? "장보기 목록을 복사했습니다! 카톡·메모장에 붙여넣기 하세요." : "Grocery list copied! Paste it into Notes or Messages.");
+        showToast(rootState.lang === "ko" ? "카테고리별 장보기 목록을 복사했습니다! 카톡·메모장에 붙여넣기 하세요." : "Category grocery list copied! Paste it into Notes or Messages.");
       }).catch(() => showToast("Copy failed"));
     }
 
-    // === RECEIPT OCR & ANALYTICS ===
+    // === RECEIPT OCR & ANALYTICS (Store-agnostic) ===
     function renderDraftItems() {
       const t = T();
       document.getElementById("draftItemsContainer").innerHTML = draftReceiptItems.map((it, idx) => `
         <div class="edit-row">
-          <input placeholder="${t.ingNamePh}" value="${(it.name || "").replace(/"/g, "&quot;")}" oninput="draftReceiptItems[${idx}].name=this.value" />
-          <input type="number" step="0.01" placeholder="$ Price" value="${it.price}" oninput="draftReceiptItems[${idx}].price=this.value; updateDraftTotal();" />
+          <input placeholder="${t.ingNamePh}" value="${escapeHtml(it.name || "")}" oninput="draftReceiptItems[${idx}].name=this.value" />
+          <input type="number" step="0.01" placeholder="$ Price" value="${escapeHtml(it.price)}" oninput="draftReceiptItems[${idx}].price=this.value; updateDraftTotal();" />
           <button class="btn-danger" onclick="draftReceiptItems.splice(${idx},1); renderDraftItems();">${t.delBtn}</button>
         </div>
       `).join("");
@@ -1439,14 +2206,10 @@
         });
         const text = result.data.text || "";
         const parsed = parseReceiptText(text);
-        if (rootState.lang === "ko") {
-          if (/costco/i.test(text)) document.getElementById("recStore").value = "코스트코";
-          else if (/h\s*mart|hmart|한아름/i.test(text)) document.getElementById("recStore").value = "H마트";
-          else document.getElementById("recStore").value = "일반마트";
-        } else {
-          if (/costco/i.test(text)) document.getElementById("recStore").value = "Costco";
-          else if (/trader\s*joe/i.test(text)) document.getElementById("recStore").value = "Trader Joe's";
-          else document.getElementById("recStore").value = "Local Grocery";
+        const storeEl = document.getElementById("recStore");
+        if (!storeEl.value.trim()) {
+          const firstLine = text.split(/\r?\n/).map(l => l.trim()).find(l => l.length >= 3 && l.length <= 28 && !/\d{3,}/.test(l));
+          storeEl.value = firstLine || T().defaultStoreName;
         }
         if (parsed.length) {
           draftReceiptItems = parsed;
@@ -1480,7 +2243,7 @@
     }
 
     function saveReceipt() {
-      const store = document.getElementById("recStore").value;
+      const store = document.getElementById("recStore").value.trim() || T().defaultStoreName;
       const date = document.getElementById("recDate").value || new Date().toISOString().slice(0, 10);
       const items = draftReceiptItems.map(it => ({ name: (it.name || "").trim(), price: parseFloat(it.price) || 0 })).filter(it => it.name && it.price > 0);
       if (!items.length) { showToast(rootState.lang === "ko" ? "품목명과 가격($)을 입력해 주세요!" : "Enter at least 1 item & price!"); return; }
@@ -1499,40 +2262,32 @@
     function loadSampleReceipts() {
       const today = new Date().toISOString().slice(0, 10);
       const samples = rootState.lang === "ko" ? [
-        { id: "s1_" + Date.now(), store: "H마트", date: today, total: 42.34, items: [
+        { id: "s1_" + Date.now(), store: "동네 마트 A", date: today, total: 42.34, items: [
           { name: "두부", price: 2.49 }, { name: "콩나물", price: 1.99 }, { name: "애호박", price: 2.29 },
           { name: "대파", price: 1.99 }, { name: "고등어(손질)", price: 9.99 }, { name: "배추김치", price: 12.99 },
           { name: "어묵", price: 4.99 }, { name: "계란", price: 5.61 }
         ]},
-        { id: "s2_" + (Date.now()+1), store: "코스트코", date: today, total: 58.95, items: [
+        { id: "s2_" + (Date.now()+1), store: "대형 마트 B", date: today, total: 58.95, items: [
           { name: "연어 필렛", price: 21.99 }, { name: "닭다리살(순살)", price: 14.99 }, { name: "시금치", price: 4.49 },
           { name: "브로콜리", price: 5.49 }, { name: "계란", price: 4.99 }, { name: "소고기(불고기용)", price: 7.00 }
-        ]},
-        { id: "s3_" + (Date.now()+2), store: "일반마트", date: today, total: 14.86, items: [
-          { name: "양파", price: 3.49 }, { name: "감자", price: 3.99 }, { name: "당근", price: 2.49 },
-          { name: "방울토마토", price: 2.99 }, { name: "오이", price: 1.90 }
         ]}
       ] : [
-        { id: "s1_" + Date.now(), store: "Costco", date: today, total: 64.94, items: [
+        { id: "s1_" + Date.now(), store: "Supermarket A", date: today, total: 64.94, items: [
           { name: "Salmon Fillets", price: 22.99 }, { name: "Chicken Thighs", price: 14.49 },
           { name: "Baby Spinach", price: 4.49 }, { name: "Broccoli", price: 5.49 },
           { name: "Eggs", price: 4.99 }, { name: "Beef Strips", price: 12.49 }
         ]},
-        { id: "s2_" + (Date.now()+1), store: "Trader Joe's", date: today, total: 24.44, items: [
+        { id: "s2_" + (Date.now()+1), store: "Neighborhood Market", date: today, total: 24.44, items: [
           { name: "Basil Pesto", price: 3.49 }, { name: "Marinara Sauce", price: 2.99 },
-          { name: "Farro", price: 2.49 }, { name: "Feta Cheese", price: 3.99 },
+          { name: "Onion", price: 2.49 }, { name: "Feta Cheese", price: 3.99 },
           { name: "Eggs", price: 5.49 }, { name: "Avocado", price: 5.99 }
-        ]},
-        { id: "s3_" + (Date.now()+2), store: "Local Grocery", date: today, total: 15.95, items: [
-          { name: "Onion", price: 2.99 }, { name: "Yukon Gold Potatoes", price: 4.49 },
-          { name: "Carrots", price: 2.49 }, { name: "Cherry Tomatoes", price: 3.49 }, { name: "Cucumber", price: 2.49 }
         ]}
       ];
       S().receipts = [...samples, ...(S().receipts || [])];
       saveRootState();
       renderAnalytics();
       renderGrocery();
-      showToast(rootState.lang === "ko" ? "샘플 영수증 3건을 불러왔습니다!" : "Loaded 3 sample US grocery receipts!");
+      showToast(rootState.lang === "ko" ? "샘플 영수증 2건을 불러왔습니다!" : "Loaded 2 sample grocery receipts!");
     }
 
     function renderAnalytics() {
@@ -1551,20 +2306,23 @@
       document.getElementById("kpiPerPerson").textContent = `$${perPerson.toFixed(2)}`;
       document.getElementById("kpiPersonSub").textContent = t.kpiPersonSub(S().servings);
 
-      const sm = t.storeMeta();
       const storeTotals = {};
-      t.storeOrder.forEach(s => { storeTotals[s] = 0; });
-      receipts.forEach(r => { storeTotals[r.store] = (storeTotals[r.store] || 0) + (Number(r.total) || 0); });
-      document.getElementById("storeBarsContainer").innerHTML = t.storeOrder.map(s => {
-        const val = storeTotals[s] || 0;
+      receipts.forEach(r => {
+        const key = r.store || t.defaultStoreName;
+        storeTotals[key] = (storeTotals[key] || 0) + (Number(r.total) || 0);
+      });
+      const storeNames = Object.keys(storeTotals);
+      document.getElementById("storeBarsContainer").innerHTML = storeNames.length ? storeNames.map((name, idx) => {
+        const val = storeTotals[name] || 0;
         const pct = totalSpend > 0 ? Math.round((val / totalSpend) * 100) : 0;
+        const color = BAR_COLORS[idx % BAR_COLORS.length];
         return `
           <div class="bar-row">
-            <div class="bar-head"><span>${sm[s].icon} ${sm[s].label}</span><span>$${val.toFixed(2)} (${pct}%)</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${sm[s].color};"></div></div>
+            <div class="bar-head"><span>🏪 ${escapeHtml(name)}</span><span>$${val.toFixed(2)} (${pct}%)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${color};"></div></div>
           </div>
         `;
-      }).join("");
+      }).join("") : `<p class="hint" style="margin:0;">${t.emptyHist}</p>`;
 
       const priceMap = buildLatestPriceMap();
       const entries = Object.values(priceMap).sort((a, b) => a[0].label.localeCompare(b[0].label, rootState.lang));
@@ -1583,9 +2341,9 @@
                   ? ` (-$${(sorted[sorted.length - 1].price - best.price).toFixed(2)})` : "";
                 return `
                   <tr>
-                    <td><strong>${best.label}</strong></td>
+                    <td><strong>${escapeHtml(best.label)}</strong></td>
                     <td class="price-cell">$${best.price.toFixed(2)}</td>
-                    <td><span class="best-badge">🏆 ${best.store}</span></td>
+                    <td><span class="best-badge">🏆 ${escapeHtml(best.store)}</span></td>
                     <td style="font-size:13px; color:#6C6257;">$${avg.toFixed(2)} · ${list.length}x${diff}</td>
                   </tr>
                 `;
@@ -1601,7 +2359,7 @@
       } else {
         histBox.innerHTML = receipts.map(r => `
           <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid #F1EAE0; font-size:14px;">
-            <div><strong>${sm[r.store]?.icon || "🧾"} ${r.store}</strong> <span style="color:#6C6257; margin-left:6px;">${r.date} · ${r.items.length}</span></div>
+            <div><strong>🧾 ${escapeHtml(r.store)}</strong> <span style="color:#6C6257; margin-left:6px;">${escapeHtml(r.date)} · ${r.items.length}</span></div>
             <div style="display:flex; align-items:center; gap:10px;">
               <strong style="color:var(--amber);">$${Number(r.total).toFixed(2)}</strong>
               <button class="btn-danger" onclick="deleteReceipt('${r.id}')">${t.delBtn}</button>
@@ -1615,7 +2373,8 @@
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2600);
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
     }
 
     function renderAll() { renderWeek(); renderGrocery(); }

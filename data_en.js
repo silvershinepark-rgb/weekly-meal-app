@@ -1,25 +1,25 @@
 // 100% original copyright-safe US Home Meals database (Grains/Base 6 · Soups/Salads 10 · Mains 14 · Sides 14 = 44 dishes)
-// Mapped to Costco, Trader Joe's, and Local Grocery with anti-waste freshness tags. Quantities are for 2 servings.
-
-window.STORE_META_EN = {
-  "Costco": { icon: "🛒", label: "Costco (Bulk & Value)", color: "#1C5D99", bg: "#EEF5FC" },
-  "Trader Joe's": { icon: "🌺", label: "Trader Joe's", color: "#B83B2E", bg: "#FDF0EE" },
-  "Local Grocery": { icon: "🌿", label: "Local Supermarket (Fresh)", color: "#3A6B47", bg: "#EBF4ED" }
-};
+// Organized by grocery category with anti-waste freshness tags. Quantities are for 2 servings.
 
 window.FRESHNESS_META_EN = {
-  "early": { icon: "🔥", label: "Cook Early (Mon–Wed)", desc: "Delicate fish & greens stay freshest early in the week" },
-  "freeze": { icon: "❄️", label: "Portion & Freeze", desc: "Divide bulk Costco meats into meal-sized freezer bags — zero waste" },
+  "early": { icon: "🔥", label: "Cook Early (Days 1–3)", desc: "Delicate fish & greens stay freshest early in the plan" },
+  "freeze": { icon: "❄️", label: "Portion & Freeze", desc: "Divide meats & seafood into meal-sized freezer bags — zero waste" },
   "keep": { icon: "📦", label: "Lasts All Week", desc: "Root veggies, grains & pantry staples stay fresh 7+ days" }
 };
 
-window.classifyIngredientEN = function(name) {
+window.classifyIngredientEN = function(name, cat) {
   const n = String(name || "").toLowerCase();
-  let store = "Local Grocery";
-  if (/salmon|chicken|beef|pork|turkey|shrimp|cod|eggs|butter|olive oil|rice|quinoa|oats|spinach|broccoli|asparagus|berries|parmesan|mixed nuts/.test(n)) {
-    store = "Costco";
-  } else if (/pesto|marinara|gnocchi|naan|curry|teriyaki|soy sauce|miso|sesame|salsa|tortilla|hummus|feta|chickpeas|black beans|cauliflower|farro/.test(n)) {
-    store = "Trader Joe's";
+  let resolvedCat = cat || "";
+  if (!resolvedCat) {
+    if (/salmon|chicken|beef|pork|turkey|shrimp|cod|fish|meat/.test(n)) {
+      resolvedCat = "Meat & Seafood";
+    } else if (/egg|butter|cheese|feta|parmesan|cheddar|tofu|milk|cream|yogurt|hummus/.test(n)) {
+      resolvedCat = "Dairy & Eggs";
+    } else if (/rice|quinoa|farro|bread|oil|sauce|pesto|marinara|miso|lentil|chickpea|bean|salsa|tortilla|nuts|tomatoes|curry/.test(n)) {
+      resolvedCat = "Pantry & Grains";
+    } else {
+      resolvedCat = "Produce";
+    }
   }
 
   let freshness = "keep";
@@ -28,7 +28,7 @@ window.classifyIngredientEN = function(name) {
   } else if (/salmon|chicken|beef|pork|turkey|shrimp/.test(n)) {
     freshness = "freeze";
   }
-  return { store, freshness };
+  return { cat: resolvedCat, freshness };
 };
 
 window.MEAL_DATA_EN = {
@@ -58,7 +58,7 @@ window.MEAL_DATA_EN = {
     {
       id: "en_r_farro", name: "Warm Nutty Farro", tag: "Mediterranean",
       ingredients: [{ name: "Farro", qty: 1, unit: "cup", cat: "Pantry & Grains" }],
-      steps: "Simmer Trader Joe's quick-cooking farro for 10–12 minutes, drain, and season lightly."
+      steps: "Simmer quick-cooking farro for 10–12 minutes, drain, and season lightly."
     },
     {
       id: "en_r_sourdough", name: "Toasted Sourdough Bread", tag: "Bakery",
@@ -292,7 +292,7 @@ window.MEAL_DATA_EN = {
       steps: "Simmer rinsed chickpeas in mild curry sauce for 10 minutes, then fold in fresh baby spinach until wilted."
     },
     {
-      id: "en_m_beef_stew", name: "Home-Style Beef & Potato Stew", tag: "Comfort",
+      id: "en_m_beef_stew", name: "Home-Style Beef & Potato Stew", tag: "Comfort", isSoupy: true,
       ingredients: [
         { name: "Beef Stew Meat", qty: 0.75, unit: "lb", cat: "Meat & Seafood" },
         { name: "Yukon Gold Potatoes", qty: 0.75, unit: "lb", cat: "Produce" },

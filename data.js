@@ -1,26 +1,26 @@
 // 100% 자체 작성 저작권-안전 집밥 메뉴 데이터베이스 (밥 6 · 국/찌개 12 · 메인 18 · 반찬 20 = 총 56가지)
-// + 미국 마트(H마트 · 코스트코 · 트레이더조/일반마트) 자동 분류 & 신선도/낭비 방지 가이드
-
-window.STORE_META = {
-  "H마트": { icon: "🇰🇷", label: "H마트 (한국 마트)", color: "#B83B2E", bg: "#FDF0EE" },
-  "코스트코": { icon: "🛒", label: "코스트코 (Costco · 대용량)", color: "#1C5D99", bg: "#EEF5FC" },
-  "일반마트": { icon: "🌿", label: "트레이더조 · 일반 미국 마트", color: "#3A6B47", bg: "#EBF4ED" }
-};
+// + 식재료 카테고리 자동 분류 & 신선도/낭비 방지 가이드
 
 window.FRESHNESS_META = {
-  "early": { icon: "🔥", label: "주 초반(월~수) 먼저 소진", desc: "신선도가 빨리 떨어져 주 초반에 먼저 드세요" },
-  "freeze": { icon: "❄️", label: "소분 냉동 보관 추천", desc: "코스트코 대용량은 1끼씩 소분 냉동하면 낭비 0%" },
+  "early": { icon: "🔥", label: "초반(1~3일) 먼저 소진", desc: "신선도가 빨리 떨어져 1~3일차에 먼저 드세요" },
+  "freeze": { icon: "❄️", label: "소분 냉동 보관 추천", desc: "고기·생선류는 1끼씩 소분 냉동하면 낭비 0%" },
   "keep": { icon: "📦", label: "일주일 내내 거뜬", desc: "냉장·실온에서 일주일 이상 신선하게 유지됩니다" }
 };
 
-// 재료명 키워드 기반 미국 마트 & 신선도 자동 분류 (사용자가 추가한 새 재료에도 자동 적용)
+// 재료명 키워드 기반 카테고리 & 신선도 자동 분류 (사용자가 추가한 새 재료에도 자동 적용)
 window.classifyIngredient = function(name, cat) {
   const n = String(name || "");
-  let store = "일반마트";
-  if (/두부|순두부|콩나물|애호박|무$|배추김치|깍두기|어묵|고등어|삼치|오징어|건미역|황태|멸치|진미채|꽈리고추|연근|느타리|표고|된장|고추장|국간장|간장|고춧가루|참기름|들깨|미소|카레|굴소스|올리고당|도시락김|잡곡|서리태|메추리알|대파/.test(n)) {
-    store = "H마트";
-  } else if (/쌀|현미|돼지고기|소고기|닭고기|닭다리|닭가슴|다진|연어|새우|계란|버터|올리브오일|아몬드|시금치|브로콜리|아스파라거스/.test(n)) {
-    store = "코스트코";
+  let resolvedCat = cat || "";
+  if (!resolvedCat) {
+    if (/소고기|돼지고기|닭고기|닭다리|닭가슴|다진|고등어|삼치|연어|오징어|새우/.test(n)) {
+      resolvedCat = "고기·생선";
+    } else if (/두부|순두부|계란|메추리알|어묵|김치|깍두기|버터|치즈|마요네즈|우유/.test(n)) {
+      resolvedCat = "두부·계란·냉장";
+    } else if (/쌀|현미|잡곡|서리태|간장|된장|고추장|고춧가루|참기름|올리브오일|굴소스|올리고당|카레|미소|들깨|건미역|황태|멸치|진미채|김|마늘|소금|설탕|아몬드|케첩/.test(n)) {
+      resolvedCat = "쌀·양념·건어물";
+    } else {
+      resolvedCat = "채소·과일";
+    }
   }
 
   let freshness = "keep";
@@ -29,7 +29,7 @@ window.classifyIngredient = function(name, cat) {
   } else if (/소고기|돼지고기|닭고기|닭다리|닭가슴|다진|연어|새우|대파/.test(n)) {
     freshness = "freeze";
   }
-  return { store, freshness };
+  return { cat: resolvedCat, freshness };
 };
 
 window.MEAL_DATA = {
@@ -248,7 +248,7 @@ window.MEAL_DATA = {
       steps: "고등어 물기를 닦고 껍질 쪽에 칼집을 내어 팬이나 에어프라이어(180도 15분)에 노릇하게 구워 냅니다."
     },
     {
-      id: "m_dakbokkeum", name: "얼큰 닭볶음탕", tag: "한식·고기",
+      id: "m_dakbokkeum", name: "얼큰 닭볶음탕", tag: "한식·고기", isSoupy: true,
       ingredients: [
         { name: "닭고기(볶음탕용)", qty: 500, unit: "g", cat: "고기·생선" },
         { name: "감자", qty: 2, unit: "개", cat: "채소·과일" },
