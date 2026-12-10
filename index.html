@@ -2123,14 +2123,11 @@
       if (typeof merged.defaultSides !== "number") merged.defaultSides = def.defaultSides;
       if (!merged.collapsedDays || typeof merged.collapsedDays !== "object") merged.collapsedDays = makeDefaultCollapsedDays();
       if (!merged.collapsedCats || typeof merged.collapsedCats !== "object") merged.collapsedCats = makeDefaultCollapsedCats(lang);
-      // Start clean & collapsed on initial open of v3.3
-      if (merged.defaultCollapsedInit !== true) {
-        merged.optionsCollapsed = true;
-        merged.groceryCollapsed = false;
-        merged.collapsedDays = makeDefaultCollapsedDays();
-        merged.collapsedCats = makeDefaultCollapsedCats(lang);
-        merged.defaultCollapsedInit = true;
-      }
+      // Always start clean & collapsed whenever the page opens (all user data & checks stay preserved)
+      merged.optionsCollapsed = true;
+      merged.groceryCollapsed = false;
+      merged.collapsedDays = makeDefaultCollapsedDays();
+      merged.collapsedCats = makeDefaultCollapsedCats(lang);
       if (!Array.isArray(merged.week) || merged.week.length !== 7) {
         const built = buildBalancedWeek(lang, {
           customDishes: merged.customDishes,
