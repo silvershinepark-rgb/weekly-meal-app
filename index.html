@@ -3,554 +3,1138 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>7-Day Home Meal Planner &amp; Grocery List · 7일 집밥 식단 &amp; 장보기</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%233A6B47'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='36'>🍚</text></svg>" />
-  <meta name="description" content="Plan up to 3 months of zero-repeat Korean or American home-cooked meals with Dinner-Only or Leftover-Lunch mode, fridge ingredients, category grocery list, and free receipt OCR." />
+  <title>7일 집밥 식단 · 7-Day Meal Planner</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231F4E3D'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23FFFFFF' font-family='sans-serif' font-weight='700' font-size='32'>7</text></svg>" />
+  <meta name="description" content="Clean, simple 7-day Korean and American home meal planner with Dinner-Only or Leftover-Lunch mode, up to 3 months of zero-repeat meals, category grocery list, and free receipt price tracker." />
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
   <style>
     :root {
-      --bg: #FAF6EE;
+      --bg: #F8F8F7;
       --card: #FFFFFF;
-      --ink: #231F1A;
-      --muted: #6C6257;
-      --border: #E5DCCB;
-      --green: #3A6B47;
-      --green-soft: #EBF4ED;
-      --amber: #C46B38;
-      --amber-soft: #FDF1E9;
-      --blue: #1C5D99;
-      --blue-soft: #EEF5FC;
-      --red: #B83B2E;
-      --red-soft: #FDF0EE;
-      --gold: #E8B852;
-      --purple: #5C32A8;
-      --purple-soft: #F3EEFF;
-      --shadow: 0 6px 20px rgba(45, 34, 18, 0.06);
+      --surface: #F4F4F2;
+      --ink: #18181B;
+      --ink-2: #3F3F46;
+      --muted: #71717A;
+      --border: #E4E4E7;
+      --border-soft: #EFEFED;
+      --accent: #1F4E3D;
+      --accent-hover: #173D2F;
+      --accent-soft: #EEF4F1;
+      --accent-border: #C9DDD3;
+      --danger: #991B1B;
+      --danger-soft: #FEF2F2;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       background: var(--bg);
       color: var(--ink);
-      font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Segoe UI", system-ui, sans-serif;
-      line-height: 1.5;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", system-ui, sans-serif;
+      font-size: 14.5px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
     }
+
+    /* Clean Minimal Header */
     header {
-      background: linear-gradient(135deg, #274832 0%, #3A6B47 100%);
-      color: #FFFDF8;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
       padding: 18px 24px 0;
-      border-bottom: 4px solid var(--gold);
     }
-    .header-inner { max-width: 1400px; margin: 0 auto; }
     .header-top {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 14px; padding-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 14px;
     }
-    header h1 { margin: 0 0 4px 0; font-size: 22.5px; letter-spacing: -0.3px; }
-    header p { margin: 0; font-size: 14px; color: #DCE9DF; }
-    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      color: var(--ink);
+    }
+    header p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
     .lang-switch {
-      display: inline-flex; background: rgba(0,0,0,0.22); border-radius: 999px; padding: 3px;
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
     }
     .lang-btn {
-      border: none; border-radius: 999px; padding: 7px 13px; font-size: 13px; font-weight: 800;
-      cursor: pointer; font-family: inherit; background: transparent; color: #E4EFE6;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      background: transparent;
+      color: var(--muted);
     }
-    .lang-btn.active { background: #F0C466; color: #231C10; }
-    .servings-box {
-      display: flex; align-items: center; gap: 7px;
-      background: rgba(255,255,255,0.14); padding: 7px 12px; border-radius: 11px;
-      font-size: 13.5px; font-weight: 700;
+    .lang-btn.active {
+      background: var(--card);
+      color: var(--ink);
+      font-weight: 700;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
     }
-    .servings-box select {
-      font-size: 13.5px; font-weight: 700; padding: 3px 8px; border-radius: 7px;
-      border: none; background: #FFFDF8; color: var(--ink); cursor: pointer;
+    .servings-select {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+      font-family: inherit;
     }
-    .nav-tabs { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
+
+    /* Minimal Underline Navigation */
+    .nav-tabs {
+      display: flex;
+      gap: 22px;
+      border-top: 1px solid var(--border-soft);
+    }
     .nav-tab {
-      border: none; border-radius: 14px 14px 0 0; padding: 11px 18px;
-      font-size: 14.5px; font-weight: 800; cursor: pointer; font-family: inherit;
-      background: rgba(255,255,255,0.14); color: #E4EFE6;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 11px 2px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      background: transparent;
+      color: var(--muted);
+      margin-bottom: -1px;
     }
-    .nav-tab.active { background: var(--bg); color: var(--green); }
+    .nav-tab:hover { color: var(--ink); }
+    .nav-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      font-weight: 700;
+    }
 
+    /* Unified Calm Button System */
     .btn {
-      border: none; border-radius: 11px; padding: 9px 13px;
-      font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: inherit;
-      transition: transform 0.12s ease, opacity 0.15s ease;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
     }
-    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
-    .btn-gold { background: #F0C466; color: #231C10; }
-    .btn-green { background: var(--green); color: #FFF; }
-    .btn-white { background: #FFFDF8; color: #274832; }
-    .btn-pack {
-      background: #FFF6DD; color: #6B4400; border: 1.5px solid #E8B852;
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
     }
-    .btn-outline {
-      background: #FFF; color: var(--green); border: 1.5px solid var(--green);
-      padding: 5px 10px; font-size: 12.5px; border-radius: 8px; cursor: pointer; font-weight: 700; font-family: inherit;
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--card);
+      color: var(--ink-2);
+      border-color: var(--border);
     }
-    .btn-outline:hover { background: var(--green-soft); }
-    .btn-skip {
-      background: #F6F1E7; color: var(--muted); border: 1px solid var(--border);
-      padding: 5px 10px; font-size: 12.5px; border-radius: 8px; cursor: pointer; font-weight: 700; font-family: inherit;
+    .btn-secondary:hover { background: var(--surface); color: var(--ink); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 5px 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      border-radius: 6px;
     }
-    .btn-skip:hover { background: #EDE5D7; }
-    .btn-danger {
-      background: var(--red-soft); color: var(--red); border: 1px solid #F0C4BF;
-      padding: 5px 10px; font-size: 12.5px; border-radius: 8px; cursor: pointer; font-weight: 700; font-family: inherit;
+    .btn-ghost:hover { background: var(--surface); color: var(--ink); }
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-danger-ghost:hover {
+      color: var(--danger);
+      border-color: #FECACA;
+      background: var(--danger-soft);
     }
 
-    .page-wrap { max-width: 1400px; margin: 18px auto 48px; padding: 0 20px; }
+    .page-wrap {
+      max-width: 1320px;
+      margin: 20px auto 56px;
+      padding: 0 24px;
+    }
     .hidden { display: none !important; }
 
-    /* Collapsible Control Center */
-    .options-card {
-      background: var(--card); border: 1.5px solid var(--border); border-radius: 16px;
-      margin-bottom: 16px; box-shadow: var(--shadow); overflow: hidden;
+    /* Single-Line Clean Control Bar + Collapsible Details */
+    .control-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 20px;
+      overflow: hidden;
     }
-    .options-header {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-      padding: 12px 16px; background: #FCF9F2; cursor: pointer; user-select: none;
+    .control-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 10px 16px;
     }
-    .options-header:hover { background: #F7F1E4; }
-    .options-title-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .options-title { font-size: 15px; font-weight: 800; color: var(--green); }
-    .summary-pill {
-      font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
-      background: #FFF; border: 1px solid var(--border); color: var(--muted);
+    .control-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
     }
-    .summary-pill.active-green { background: var(--green-soft); border-color: #B9D8C1; color: var(--green); }
-    .summary-pill.active-blue { background: var(--blue-soft); border-color: #B8D5EE; color: var(--blue); }
-    .summary-pill.active-amber { background: var(--amber-soft); border-color: #ECC5A8; color: #8F451A; }
-    .collapse-btn {
-      background: #FFF; border: 1px solid var(--border); color: var(--muted);
-      border-radius: 999px; padding: 4px 11px; font-size: 12.5px; font-weight: 700;
-      cursor: pointer; font-family: inherit;
+    .control-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
     }
-    .options-body {
-      padding: 14px 16px 16px; border-top: 1px solid #EFE7DA;
-      display: flex; flex-direction: column; gap: 13px;
-    }
-    .opt-row {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
-    }
-    .opt-label {
-      font-size: 13.5px; font-weight: 800; color: var(--ink); min-width: 152px;
-    }
-    .fridge-input-group {
-      display: flex; flex-wrap: wrap; gap: 7px; flex: 1; min-width: 240px; align-items: center;
-    }
-    .fridge-input {
-      flex: 1; min-width: 200px; max-width: 380px;
-      padding: 8px 12px; font-size: 14px; border-radius: 10px;
-      border: 1.5px solid var(--border); background: #FFF; font-family: inherit;
-    }
-    .fridge-input:focus { outline: none; border-color: var(--green); }
-    .fridge-chips { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; margin-top: 4px; }
-    .fridge-chip {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: var(--blue-soft); color: var(--blue); border: 1px solid #BCD7EE;
-      border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 700;
-    }
-    .fridge-chip button {
-      border: none; background: transparent; color: var(--blue); font-weight: 900;
-      cursor: pointer; padding: 0; font-size: 13px; line-height: 1;
+    .control-summary {
+      font-size: 12.5px;
+      color: var(--muted);
     }
     .seg-group {
-      display: inline-flex; flex-wrap: wrap; background: #F4EFE5; border: 1px solid var(--border);
-      border-radius: 10px; padding: 3px; gap: 3px;
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
     }
     .seg-btn {
-      border: none; background: transparent; color: var(--muted);
-      border-radius: 7px; padding: 5px 11px; font-size: 13px; font-weight: 700;
-      cursor: pointer; font-family: inherit; transition: all 0.14s;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 5px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
     }
-    .seg-btn.active { background: var(--green); color: #FFF; }
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .options-body {
+      padding: 14px 16px 16px;
+      border-top: 1px solid var(--border-soft);
+      background: #FCFCFB;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .opt-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+    }
+    .opt-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-2);
+      min-width: 112px;
+    }
+    .fridge-input-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      flex: 1;
+      min-width: 220px;
+      align-items: center;
+    }
+    .text-input {
+      flex: 1;
+      min-width: 180px;
+      max-width: 340px;
+      padding: 7px 11px;
+      font-size: 13.5px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      font-family: inherit;
+    }
+    .text-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .fridge-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      width: 100%;
+      margin-top: 2px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .chip button {
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      cursor: pointer;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1;
+    }
     .filter-chip {
-      border: 1.5px solid var(--border); background: #FAF6EE; color: var(--muted);
-      border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 700;
-      cursor: pointer; font-family: inherit; transition: all 0.15s;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink-2);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
     }
+    .filter-chip:hover { border-color: var(--ink-2); }
     .filter-chip.active {
-      background: var(--red-soft); color: var(--red); border-color: var(--red);
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
     }
     .pro-chip {
-      border: 1.5px dashed #D2C3EB; background: var(--purple-soft); color: var(--purple);
-      border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 700;
-      cursor: pointer; font-family: inherit; opacity: 0.88;
+      border: 1px dashed var(--border);
+      background: transparent;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
     }
-    .pro-chip:hover { opacity: 1; }
-    .pro-tag {
-      font-size: 11px; font-weight: 800; color: var(--purple); background: #E9DFFF;
-      padding: 2px 7px; border-radius: 999px;
-    }
+    .pro-chip:hover { color: var(--ink); border-color: var(--muted); }
 
-    /* Compact Catalog / Rotation Status Bar */
-    .catalog-strip {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-      background: linear-gradient(90deg, #FFFBF0 0%, #F4F9F5 100%);
-      border: 1.5px solid #E5D7B5; border-radius: 13px; padding: 9px 14px;
-      margin-bottom: 14px; font-size: 13.5px;
-    }
-    .catalog-strip-info { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: var(--ink); font-weight: 700; }
-    .week-badge {
-      background: var(--green); color: #FFF; border-radius: 999px;
-      padding: 2px 10px; font-size: 12px; font-weight: 800;
-    }
-    .catalog-cta {
-      border: 1.5px solid #D9A234; background: #FFF3D1; color: #6E4700;
-      border-radius: 999px; padding: 5px 12px; font-size: 12.5px; font-weight: 800;
-      cursor: pointer; font-family: inherit; transition: all 0.14s;
-    }
-    .catalog-cta:hover { background: #F7E1A3; }
-
+    /* Main 2-Column Planner Grid */
     .planner-grid {
-      display: grid; grid-template-columns: minmax(0, 1.68fr) minmax(340px, 1.02fr);
-      gap: 22px; align-items: start;
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
+      gap: 24px;
+      align-items: start;
     }
-    @media (max-width: 1020px) { .planner-grid { grid-template-columns: 1fr; } }
-
-    .section-title {
-      display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 8px; margin: 0 0 12px 0;
+    @media (max-width: 980px) {
+      .planner-grid { grid-template-columns: 1fr; }
+      .header-inner, .page-wrap { padding-left: 16px; padding-right: 16px; }
     }
-    .section-title h2 { margin: 0; font-size: 19px; }
-    .section-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .hint { font-size: 13px; color: var(--muted); }
 
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .section-head-left {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+    .meta-inline {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent);
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .link-btn:hover { color: var(--accent-hover); }
+    .section-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .hint { font-size: 12.5px; color: var(--muted); }
+
+    /* Day Cards */
     .day-card {
-      background: var(--card); border: 1.5px solid var(--border);
-      border-radius: 16px; padding: 13px 16px; margin-bottom: 12px; box-shadow: var(--shadow);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
     }
     .day-header {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
-      cursor: pointer; user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
     }
     .day-card:not(.collapsed) .day-header {
-      margin-bottom: 11px; padding-bottom: 8px; border-bottom: 1px dashed var(--border);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-soft);
     }
-    .day-header-left { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
-    .day-chevron {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 24px; height: 24px; border-radius: 8px; background: var(--green-soft);
-      color: var(--green); font-size: 12px; font-weight: 900; flex-shrink: 0;
+    .day-header-left {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    .day-name { font-size: 17.5px; font-weight: 800; color: var(--green); }
-    .day-preview { font-size: 13.5px; color: var(--muted); font-weight: 600; }
-    .day-tip { font-size: 12px; color: var(--amber); font-weight: 700; }
-    .meals-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .day-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .day-preview {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .day-toggle {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .meals-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
     .meals-grid.single-col { grid-template-columns: 1fr; }
-    @media (max-width: 720px) { .meals-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 700px) { .meals-grid { grid-template-columns: 1fr; } }
 
     .meal-box {
-      background: #FCF9F3; border: 1px solid #EAE1D1; border-radius: 13px; padding: 11px 13px;
+      background: #FAFAFA;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 12px 14px;
     }
-    .meal-box.skipped { background: #F4F1EB; opacity: 0.72; }
+    .meal-box.skipped {
+      background: var(--surface);
+      opacity: 0.72;
+    }
     .meal-box.leftover {
-      background: #FBF6EC; border: 1.5px dashed #DFC9A3;
+      background: var(--card);
+      border: 1px dashed var(--border);
     }
-    .meal-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 9px; flex-wrap: wrap; }
-    .meal-label { font-size: 13.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
-    .meal-label.lunch { background: #FFF2D8; color: #8A5A00; }
-    .meal-label.dinner { background: #E9F3EC; color: #2B5937; }
-    .meal-actions { display: flex; gap: 5px; flex-wrap: wrap; }
-    .leftover-body {
-      padding: 6px 2px 4px; font-size: 14px; color: #5C492C;
+    .meal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
     }
-    .leftover-title { font-weight: 800; font-size: 14.5px; color: #7C4E12; margin-bottom: 4px; }
-    .leftover-sub { font-size: 12.5px; color: var(--muted); }
+    .meal-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
+    }
+    .meal-label.dinner { color: var(--accent); }
+    .meal-actions {
+      display: flex;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+    .meal-act-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .meal-act-btn:hover { background: var(--surface); color: var(--ink); }
+    .meal-act-btn.primary { color: var(--accent); }
 
-    .dish-row { display: flex; align-items: baseline; gap: 8px; margin: 5px 0; font-size: 14.5px; }
-    .dish-role { flex: 0 0 54px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+    .leftover-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+    .leftover-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .dish-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin: 4px 0;
+      font-size: 14px;
+    }
+    .dish-role {
+      flex: 0 0 38px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
     .dish-link {
-      background: none; border: none; padding: 0; font: inherit; color: var(--ink);
-      cursor: pointer; text-align: left; text-decoration: underline dotted #C7BAA4; text-underline-offset: 3px;
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      color: var(--ink-2);
+      cursor: pointer;
+      text-align: left;
     }
-    .dish-link:hover { color: var(--amber); }
-    .dish-main { font-weight: 800; color: #8F3E16; }
-    .badge {
-      display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px;
-      border-radius: 999px; margin-left: 5px; background: var(--amber-soft); color: var(--amber); vertical-align: middle;
+    .dish-link:hover {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
-    .badge-custom { background: var(--purple-soft); color: var(--purple); }
-    .badge-pack { background: #FFF3D1; color: #7C5200; }
-    .badge-fridge {
-      display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px;
-      border-radius: 999px; margin-left: 4px; background: var(--blue-soft); color: var(--blue); vertical-align: middle;
+    .dish-main {
+      font-weight: 700;
+      color: var(--ink);
     }
-    .sides-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
-    .side-pill {
-      background: #FFF; border: 1px solid #E3D9C7; border-radius: 999px;
-      padding: 3px 9px; font-size: 13px; cursor: pointer; color: var(--ink); font-family: inherit;
+    .sides-inline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 0;
+      color: var(--muted);
+      font-size: 13.5px;
     }
-    .side-pill:hover { border-color: var(--green); color: var(--green); }
-    .side-pill.fridge-match { border-color: #9CC6EA; background: #F4F9FE; }
+    .side-sep { margin: 0 6px; color: #D4D4D8; }
+    .tag-quiet {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      vertical-align: middle;
+    }
+    .tag-muted {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-left: 5px;
+      background: var(--surface);
+      color: var(--muted);
+      vertical-align: middle;
+    }
 
-    /* Grocery Panel */
+    /* Clean Grocery Panel */
     .grocery-panel {
-      background: var(--card); border: 2px solid var(--green);
-      border-radius: 18px; padding: 16px; box-shadow: var(--shadow);
-      position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      position: sticky;
+      top: 16px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
     }
     .grocery-panel.collapsed { max-height: none; overflow: visible; }
-    .view-pills { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 12px; }
-    .view-pill {
-      border: 1.5px solid var(--border); background: #FAF7F0; color: var(--muted);
-      padding: 8px 6px; border-radius: 10px; font-size: 13px; font-weight: 800;
-      cursor: pointer; font-family: inherit;
+    .grocery-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
     }
-    .view-pill.active { background: var(--green); color: #FFF; border-color: var(--green); }
+    .grocery-head h2 {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+    }
+    .view-pills {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      margin-bottom: 12px;
+    }
+    .view-pill {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .view-pill.active {
+      background: var(--card);
+      color: var(--ink);
+      font-weight: 700;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
     .grocery-summary {
-      background: var(--green-soft); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
-      font-size: 13.5px; color: #25482E; font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      background: var(--surface);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-2);
     }
     .leftover-scale-bar {
-      background: #FFF9EC; border: 1px solid #EBD7AE; border-radius: 10px;
-      padding: 8px 10px; margin-bottom: 10px; font-size: 12.5px;
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
-      color: #6B4915; font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 7px 10px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
     }
-    .scale-mini-group { display: inline-flex; gap: 4px; }
+    .scale-mini-group { display: inline-flex; gap: 3px; }
     .scale-mini-btn {
-      border: 1px solid #DFC797; background: #FFF; color: #6B4915;
-      border-radius: 7px; padding: 3px 8px; font-size: 12px; font-weight: 800;
-      cursor: pointer; font-family: inherit;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink-2);
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
     }
-    .scale-mini-btn.active { background: var(--amber); color: #FFF; border-color: var(--amber); }
+    .scale-mini-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
 
     .cat-block { margin-bottom: 12px; }
     .cat-title {
-      font-size: 13.5px; font-weight: 800; padding: 7px 11px; border-radius: 10px;
-      margin-bottom: 4px; display: flex; align-items: center; justify-content: space-between;
-      cursor: pointer; user-select: none;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--ink-2);
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
     }
-    .cat-title:hover { filter: brightness(0.97); }
+    .cat-title:hover { background: #EAEAE6; }
     .g-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 7px 5px; border-bottom: 1px solid #F1EAE0; font-size: 14px; cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 4px;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 13.5px;
+      cursor: pointer;
     }
     .g-item:last-child { border-bottom: none; }
-    .g-item input { width: 17px; height: 17px; accent-color: var(--green); cursor: pointer; flex-shrink: 0; }
-    .g-left { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .g-item.checked .g-name, .g-item.checked .g-qty { text-decoration: line-through; color: #A49B8E; }
-    .g-qty { font-weight: 800; color: var(--amber); white-space: nowrap; }
-    .fresh-tag { font-size: 11px; padding: 1px 6px; border-radius: 999px; font-weight: 700; }
-    .fresh-early { background: #FFEFE7; color: #B8421B; }
-    .fresh-freeze { background: #EAF3FC; color: #1C5D99; }
-    .fridge-tag { font-size: 11px; padding: 1px 6px; border-radius: 999px; font-weight: 700; background: var(--blue-soft); color: var(--blue); }
-    .price-mini {
-      font-size: 11px; color: var(--green); background: var(--green-soft);
-      padding: 1px 6px; border-radius: 6px; font-weight: 700;
+    .g-item input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .g-left { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .g-item.checked .g-name, .g-item.checked .g-qty {
+      text-decoration: line-through;
+      color: #A1A1AA;
+    }
+    .g-qty {
+      font-weight: 600;
+      color: var(--ink-2);
+      white-space: nowrap;
+      font-size: 13px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 620px;
+      width: 100%;
+      padding: 22px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.16);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+    .modal h3 {
+      margin: 0 0 12px;
+      font-size: 17.5px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+      flex-wrap: wrap;
     }
 
     /* Menu Picker Modal */
     .picker-summary {
-      background: #F8F4EC; border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 13px; margin-bottom: 12px; font-size: 13.5px; line-height: 1.65;
+      background: var(--surface);
+      border-radius: 9px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      color: var(--ink-2);
+      line-height: 1.65;
     }
     .picker-tabs {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      margin-bottom: 10px;
     }
     .picker-tab {
-      border: 1.5px solid var(--border); background: #FAF6EE; color: var(--muted);
-      border-radius: 10px; padding: 8px 6px; font-size: 13px; font-weight: 800;
-      cursor: pointer; font-family: inherit;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 7px 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
     }
-    .picker-tab.active { background: var(--green); color: #FFF; border-color: var(--green); }
+    .picker-tab.active {
+      background: var(--card);
+      color: var(--ink);
+      font-weight: 700;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
     .picker-search {
-      width: 100%; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--border);
-      font-size: 14px; font-family: inherit; margin-bottom: 10px;
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      font-family: inherit;
+      margin-bottom: 10px;
     }
-    .picker-search:focus { outline: none; border-color: var(--green); }
+    .picker-search:focus { outline: none; border-color: var(--accent); }
     .picker-helper {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
-      background: #F4F9F5; border: 1px solid #CFE0D4; border-radius: 10px;
-      padding: 8px 12px; margin-bottom: 10px; font-size: 13px; color: var(--green); font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      font-weight: 600;
     }
     .picker-warn {
-      background: var(--amber-soft); border: 1px solid #F0CCB2; border-radius: 10px;
-      padding: 8px 12px; margin-bottom: 10px; font-size: 13px; color: #944A1D; font-weight: 700;
+      background: var(--surface);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      color: var(--ink-2);
     }
     .picker-list {
-      max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
+      max-height: 310px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
       padding-right: 4px;
     }
     .picker-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px 12px; border-radius: 11px; border: 1.5px solid var(--border);
-      background: #FFF; cursor: pointer; text-align: left; font-family: inherit; width: 100%;
-      transition: all 0.12s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      width: 100%;
     }
-    .picker-item:hover { border-color: var(--green); background: #FAFDFA; }
+    .picker-item:hover { border-color: var(--accent); }
     .picker-item.selected {
-      border-color: var(--green); background: var(--green-soft); box-shadow: inset 0 0 0 1px var(--green);
+      border-color: var(--accent);
+      background: var(--accent-soft);
     }
-    .picker-item.none-item { border-style: dashed; background: #FAF7F2; }
-    .picker-item.none-item.selected { background: #FFF2E6; border-color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber); }
-    .picker-item-name { font-size: 14.5px; font-weight: 800; color: var(--ink); }
+    .picker-item.none-item { border-style: dashed; }
+    .picker-item-name { font-size: 14px; font-weight: 700; color: var(--ink); }
     .picker-item-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .picker-check { font-size: 15px; font-weight: 900; color: var(--green); flex-shrink: 0; }
+    .picker-check { font-size: 12.5px; font-weight: 700; color: var(--accent); flex-shrink: 0; }
 
-    /* Pack Unlock Modal */
+    /* Pack & Guide Modals */
     .yt-banner {
-      background: linear-gradient(135deg, #274832 0%, #3A6B47 100%);
-      color: #FFFDF8; border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
     }
-    .yt-banner p { margin: 4px 0 0; font-size: 13px; color: #DCE9DF; line-height: 1.5; }
-    .yt-cta-btn {
-      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
-      background: #E53935; color: #FFF; padding: 9px 14px; border-radius: 10px;
-      font-size: 13.5px; font-weight: 800; white-space: nowrap;
+    .yt-banner p { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); }
+    .ext-link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
     }
-    .yt-cta-btn:hover { opacity: 0.92; }
+    .ext-link-btn:hover { background: var(--surface); }
+    .ext-link-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .ext-link-btn.primary:hover { background: var(--accent-hover); }
+
     .pack-progress-box {
-      background: #FCF9F2; border: 1px solid var(--border); border-radius: 12px;
-      padding: 11px 14px; margin-bottom: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      margin-bottom: 12px;
     }
     .pack-progress-head {
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
-      font-size: 13.5px; font-weight: 800; margin-bottom: 6px; color: var(--green);
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-2);
+      margin-bottom: 6px;
+    }
+    .bar-track {
+      height: 7px;
+      background: var(--surface);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
     }
     .pack-code-row {
-      display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap;
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
     }
     .pack-code-input {
-      flex: 1; min-width: 190px; padding: 10px 13px; font-size: 14.5px; font-weight: 700;
-      border-radius: 10px; border: 1.5px solid var(--green); background: #FFF;
-      font-family: inherit; text-transform: uppercase; letter-spacing: 0.5px;
+      flex: 1;
+      min-width: 180px;
+      padding: 8px 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-family: inherit;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
     }
+    .pack-code-input:focus { outline: none; border-color: var(--accent); }
     .pack-card {
-      border: 1.5px solid var(--border); border-radius: 13px; padding: 12px 14px;
-      margin-bottom: 10px; background: #FFF;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      background: var(--card);
     }
-    .pack-card.unlocked { border-color: #9CC7A8; background: #F5FBF6; }
+    .pack-card.unlocked {
+      border-color: var(--accent-border);
+      background: #FAFDFB;
+    }
     .pack-card-top {
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
-      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 4px;
     }
-    .pack-card-title { font-size: 15px; font-weight: 800; color: var(--ink); }
+    .pack-card-title { font-size: 14px; font-weight: 700; color: var(--ink); }
     .pack-status {
-      font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
     }
-    .pack-status.open { background: var(--green-soft); color: var(--green); }
-    .pack-status.locked { background: #FFF3D1; color: #7C5200; }
+    .pack-status.open { background: var(--accent-soft); color: var(--accent); }
+    .pack-status.locked { background: var(--surface); color: var(--muted); }
     .pack-samples {
-      display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
     }
-    .pack-sample-pill {
-      font-size: 12px; padding: 2px 8px; border-radius: 999px;
-      background: #F6F2EA; color: var(--muted); border: 1px solid #E7DEC9;
-    }
-    .pack-card.unlocked .pack-sample-pill { background: #FFF; border-color: #CBE0D1; color: #2D5338; }
     .pack-pro-box {
-      margin-top: 12px; padding: 11px 14px; border-radius: 12px;
-      background: var(--purple-soft); border: 1px dashed #C7B2EA; font-size: 13px; color: var(--purple);
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface);
+      font-size: 12.5px;
+      color: var(--muted);
     }
+
+    /* Recipe Detail */
+    .recipe-ing {
+      background: var(--surface);
+      border-radius: 9px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 14px;
+      color: var(--ink-2);
+    }
+    .recipe-steps {
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: var(--ink);
+    }
+    .recipe-links-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-soft);
+    }
+    .recipe-links-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-2);
+      margin: 0 0 9px;
+    }
+    .recipe-links-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .recipe-links-note { font-size: 12px; color: var(--muted); margin: 9px 0 0; }
 
     /* Analytics / Receipts */
     .analytics-grid {
-      display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.2fr); gap: 22px; align-items: start;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 22px;
+      align-items: start;
     }
-    @media (max-width: 980px) { .analytics-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 960px) { .analytics-grid { grid-template-columns: 1fr; } }
     .panel-card {
-      background: var(--card); border: 1.5px solid var(--border);
-      border-radius: 18px; padding: 20px 22px; box-shadow: var(--shadow); margin-bottom: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
     }
+    .panel-card h2 { margin: 0 0 8px; font-size: 16px; font-weight: 800; }
     .upload-zone {
-      border: 2.5px dashed #B9CBBF; background: #F5FAF6; border-radius: 16px;
-      padding: 20px; text-align: center; margin-bottom: 14px;
+      border: 1.5px dashed var(--border);
+      background: #FAFAFA;
+      border-radius: 10px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 14px;
     }
     .upload-zone input[type="file"] { display: none; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
     @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
     .kpi-box {
-      background: #FCF9F2; border: 1.5px solid var(--border); border-radius: 14px;
-      padding: 14px; text-align: center;
+      background: var(--surface);
+      border-radius: 9px;
+      padding: 12px;
+      text-align: center;
     }
-    .kpi-label { font-size: 13px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
-    .kpi-val { font-size: 23px; font-weight: 900; color: var(--green); }
-    .kpi-sub { font-size: 12px; color: var(--amber); font-weight: 700; margin-top: 2px; }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+    .kpi-val { font-size: 21px; font-weight: 800; color: var(--ink); }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .bar-row { margin-bottom: 10px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
 
-    .bar-row { margin-bottom: 11px; }
-    .bar-head { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; margin-bottom: 4px; }
-    .bar-track { height: 14px; background: #F1EAE0; border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border-soft); text-align: left; }
+    th { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .price-cell { font-weight: 700; color: var(--ink); }
 
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { padding: 9px 8px; border-bottom: 1px solid #EFE7DA; text-align: left; }
-    th { font-size: 13px; color: var(--muted); background: #FAF6EE; }
-    .price-cell { font-weight: 800; color: var(--amber); }
-    .best-badge {
-      background: #FFF3D1; color: #8A5A00; font-size: 12px; font-weight: 800;
-      padding: 2px 8px; border-radius: 999px;
-    }
-
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 4px; color: var(--ink-2); }
     .edit-row { display: grid; grid-template-columns: 1.8fr 0.9fr auto; gap: 8px; margin-bottom: 8px; align-items: center; }
     .edit-row input, .form-group input, .form-group select, .form-group textarea {
-      padding: 9px 11px; font-size: 14.5px; border-radius: 10px;
-      border: 1.5px solid var(--border); background: #FFF; font-family: inherit; width: 100%;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      font-family: inherit;
+      width: 100%;
     }
     .ing-edit-row {
-      display: grid; grid-template-columns: 1.5fr 0.7fr 0.7fr 1.2fr auto; gap: 6px; margin-bottom: 7px; align-items: center;
+      display: grid;
+      grid-template-columns: 1.5fr 0.7fr 0.7fr 1.2fr auto;
+      gap: 6px;
+      margin-bottom: 7px;
+      align-items: center;
+    }
+    .ocr-status {
+      background: var(--surface);
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-2);
+      margin-bottom: 12px;
     }
 
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(20, 16, 10, 0.55);
-      display: none; align-items: center; justify-content: center; padding: 18px; z-index: 100;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: #FFFDF9; border-radius: 20px; max-width: 660px; width: 100%;
-      padding: 22px 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.28); max-height: 90vh; overflow-y: auto;
-    }
-    .modal h3 { margin: 0 0 12px 0; font-size: 19.5px; color: var(--green); }
-    .form-group { margin-bottom: 13px; }
-    .form-group label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 5px; color: var(--muted); }
-    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
-    .recipe-ing { background: #F8F4EC; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-size: 15px; }
-    .recipe-steps { font-size: 15.5px; line-height: 1.65; }
-    .recipe-links-box {
-      margin-top: 16px; padding: 14px 16px; border-radius: 14px;
-      background: #F4F9F5; border: 1.5px solid #CFE0D4;
-    }
-    .recipe-links-title { font-size: 14.5px; font-weight: 800; color: var(--green); margin: 0 0 10px 0; }
-    .recipe-links-grid { display: flex; flex-wrap: wrap; gap: 8px; }
-    .recipe-ext-btn {
-      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
-      padding: 9px 14px; border-radius: 10px; font-size: 14px; font-weight: 800;
-      transition: transform 0.12s ease, opacity 0.15s ease;
-    }
-    .recipe-ext-btn:hover { opacity: 0.92; transform: translateY(-1px); }
-    .recipe-ext-yt { background: #C4302B; color: #FFF; }
-    .recipe-ext-site { background: var(--green); color: #FFF; }
-    .recipe-ext-web { background: #FFF; color: var(--ink); border: 1.5px solid var(--border); }
-    .recipe-links-note { font-size: 12.5px; color: var(--muted); margin: 9px 0 0 0; line-height: 1.45; }
-    .ocr-status {
-      background: #FFF6E3; border: 1px solid #F0D28A; border-radius: 10px;
-      padding: 10px 12px; font-size: 14px; font-weight: 700; color: #7C5200; margin-bottom: 12px;
-    }
     footer {
-      max-width: 1400px; margin: 0 auto 36px; padding: 18px 20px;
-      text-align: center; color: var(--muted); font-size: 13.5px;
-      border-top: 1px solid var(--border); line-height: 1.7;
+      max-width: 1320px;
+      margin: 0 auto 36px;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 12.5px;
+      border-top: 1px solid var(--border);
     }
-    .footer-title { font-size: 15px; font-weight: 800; color: var(--green); margin-bottom: 3px; }
-    .footer-note { font-size: 13px; color: var(--muted); }
+
     .toast {
-      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-      background: #231F1A; color: #FFF; padding: 12px 22px; border-radius: 999px;
-      font-size: 14px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.25s;
-      z-index: 200; max-width: 92vw; text-align: center;
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 200;
+      max-width: 90vw;
+      text-align: center;
     }
     .toast.show { opacity: 1; }
+
     @media print {
-      header .toolbar, .nav-tabs, .options-card, .catalog-strip, .meal-actions, .section-actions, .hint, .view-pills, .collapse-btn, .leftover-scale-bar, footer { display: none !important; }
+      header .toolbar, .nav-tabs, .control-bar, .meal-actions, .section-actions, .hint, .view-pills, .leftover-scale-bar, .link-btn, footer { display: none !important; }
       .planner-grid { display: block; }
       .day-card .meals-grid { display: grid !important; }
-      .grocery-panel { position: static; max-height: none; page-break-before: always; }
+      .grocery-panel { position: static; max-height: none; border: none; page-break-before: always; }
       .grocery-panel #groceryBody { display: block !important; }
     }
   </style>
@@ -565,19 +1149,14 @@
         </div>
         <div class="toolbar">
           <div class="lang-switch">
-            <button id="langKo" class="lang-btn" onclick="setLang('ko')">🇰🇷 한국어 · 한식</button>
-            <button id="langEn" class="lang-btn" onclick="setLang('en')">🇺🇸 English · US</button>
+            <button id="langKo" class="lang-btn" onclick="setLang('ko')">한국어</button>
+            <button id="langEn" class="lang-btn" onclick="setLang('en')">English</button>
           </div>
-          <div class="servings-box">
-            <span id="lblServings"></span>
-            <select id="servingsSelect" onchange="changeServings(this.value)"></select>
-          </div>
-          <button id="btnAuto" class="btn btn-gold" onclick="generateWeek(true)"></button>
-          <button id="btnPacks" class="btn btn-pack" onclick="openPackModal()"></button>
-          <button id="btnGuide" class="btn btn-white" onclick="openGuideModal()"></button>
-          <button id="btnAddDish" class="btn btn-white" onclick="openAddDish()"></button>
-          <button id="btnCopy" class="btn btn-white" onclick="copyGroceryList()"></button>
-          <button id="btnPrint" class="btn btn-white" onclick="window.print()"></button>
+          <select id="servingsSelect" class="servings-select" onchange="changeServings(this.value)"></select>
+          <button id="btnAuto" class="btn btn-primary" onclick="generateWeek(true)"></button>
+          <button id="btnPacks" class="btn btn-secondary" onclick="openPackModal()"></button>
+          <button id="btnGuide" class="btn btn-secondary" onclick="openGuideModal()"></button>
+          <button id="btnAddDish" class="btn btn-secondary" onclick="openAddDish()"></button>
         </div>
       </div>
       <div class="nav-tabs">
@@ -589,48 +1168,45 @@
 
   <!-- TAB 1: PLANNER -->
   <div id="viewPlanner" class="page-wrap">
-    <!-- Collapsible Control Bar: Meal Mode + Fridge + Soup/Side + Exclusions -->
-    <div id="optionsCard" class="options-card">
-      <div class="options-header" onclick="toggleOptionsPanel()">
-        <div class="options-title-wrap">
-          <span id="optionsTitle" class="options-title"></span>
-          <div id="optionsSummaryPills" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
-        </div>
-        <button id="btnToggleOptions" class="collapse-btn" type="button"></button>
-      </div>
-      <div id="optionsBody" class="options-body">
-        <!-- Row 1: Meal Mode (Dinner Only / Leftover Lunch / Both) -->
-        <div class="opt-row">
-          <span id="lblMealMode" class="opt-label"></span>
+    <!-- Clean 1-Line Control Bar (Meal Mode always accessible; Details collapsed by default) -->
+    <div id="optionsCard" class="control-bar">
+      <div class="control-top">
+        <div class="control-left">
           <div class="seg-group" id="mealModeGroup">
             <button id="btnModeDinner" class="seg-btn" type="button" onclick="setMealMode('dinner_only')"></button>
             <button id="btnModeLeftover" class="seg-btn" type="button" onclick="setMealMode('leftover_lunch')"></button>
             <button id="btnModeBoth" class="seg-btn" type="button" onclick="setMealMode('both')"></button>
           </div>
         </div>
+        <div class="control-right">
+          <span id="optionsSummaryText" class="control-summary"></span>
+          <button id="btnToggleOptions" class="btn btn-secondary" style="padding:5px 11px; font-size:12.5px;" type="button" onclick="toggleOptionsPanel()"></button>
+        </div>
+      </div>
 
-        <!-- Row 2: Fridge Ingredients -->
+      <div id="optionsBody" class="options-body">
+        <!-- Row 1: Fridge Ingredients -->
         <div class="opt-row" style="align-items:flex-start;">
-          <span id="lblFridge" class="opt-label" style="padding-top:7px;"></span>
+          <span id="lblFridge" class="opt-label" style="padding-top:6px;"></span>
           <div class="fridge-input-group">
-            <input id="fridgeInput" class="fridge-input" onkeydown="if(event.key==='Enter'){event.preventDefault();addFridgeIngredients();}" />
-            <button id="btnAddFridge" class="btn-outline" type="button" onclick="addFridgeIngredients()"></button>
-            <button id="btnPlanFridge" class="btn btn-green" style="padding:6px 12px; font-size:12.5px;" type="button" onclick="generateWeek(true)"></button>
-            <button id="btnClearFridge" class="btn-skip hidden" type="button" onclick="clearFridgeIngredients()"></button>
+            <input id="fridgeInput" class="text-input" onkeydown="if(event.key==='Enter'){event.preventDefault();addFridgeIngredients();}" />
+            <button id="btnAddFridge" class="btn btn-secondary" type="button" onclick="addFridgeIngredients()"></button>
+            <button id="btnPlanFridge" class="btn btn-primary" type="button" onclick="generateWeek(true)"></button>
+            <button id="btnClearFridge" class="btn-ghost hidden" type="button" onclick="clearFridgeIngredients()"></button>
             <div id="fridgeChips" class="fridge-chips"></div>
           </div>
         </div>
 
-        <!-- Row 3: Soup Toggle & Side Dish Count (0, 1, 2, 3) -->
+        <!-- Row 2: Soup Toggle & Side Dish Count -->
         <div class="opt-row">
           <span id="lblMealPrefs" class="opt-label"></span>
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:14px;">
             <div class="seg-group" id="soupToggleGroup">
               <button id="btnSoupOn" class="seg-btn" type="button" onclick="setIncludeSoup(true)"></button>
               <button id="btnSoupOff" class="seg-btn" type="button" onclick="setIncludeSoup(false)"></button>
             </div>
-            <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
-              <span id="lblSideCount" style="font-size:13px; font-weight:700; color:var(--muted);"></span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span id="lblSideCount" style="font-size:12.5px; color:var(--muted); font-weight:600;"></span>
               <div class="seg-group" id="sideCountGroup">
                 <button class="seg-btn" data-count="0" type="button" onclick="setDefaultSides(0)">0</button>
                 <button class="seg-btn" data-count="1" type="button" onclick="setDefaultSides(1)">1</button>
@@ -641,43 +1217,45 @@
           </div>
         </div>
 
-        <!-- Row 4: Exclude Foods + Future Pro Dietary Preview -->
+        <!-- Row 3: Exclude Foods + Future Pro Preview -->
         <div class="opt-row">
           <span id="filterLabel" class="opt-label"></span>
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:7px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
             <div id="filterChips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
-            <span id="proDivider" style="color:#D8CEBC; margin:0 2px;">|</span>
-            <span id="proTagLabel" class="pro-tag"></span>
+            <span style="color:var(--border); margin:0 4px;">|</span>
+            <span id="proTagLabel" style="font-size:11.5px; color:var(--muted); font-weight:700;"></span>
             <div id="proChips" style="display:flex; flex-wrap:wrap; gap:5px;"></div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Compact Multi-Week Rotation & 3-Month Pack Strip -->
-    <div id="catalogStrip" class="catalog-strip"></div>
-
     <div class="planner-grid">
+      <!-- LEFT: 7-Day Meal Plan -->
       <section>
-        <div class="section-title">
-          <div>
+        <div class="section-head">
+          <div class="section-head-left">
             <h2 id="weekHeading"></h2>
-            <div id="weekHint" class="hint" style="margin-top:2px;"></div>
+            <span id="catalogMeta" class="meta-inline"></span>
+            <button id="btnCatalogExpand" type="button" class="link-btn" onclick="openPackModal()"></button>
           </div>
           <div class="section-actions">
-            <button id="btnCollapseDays" class="btn-skip" onclick="setAllDaysCollapsed(true)"></button>
-            <button id="btnExpandDays" class="btn-skip" onclick="setAllDaysCollapsed(false)"></button>
+            <button id="btnCollapseDays" class="btn-ghost" onclick="setAllDaysCollapsed(true)"></button>
+            <button id="btnExpandDays" class="btn-ghost" onclick="setAllDaysCollapsed(false)"></button>
           </div>
         </div>
         <div id="weekContainer"></div>
       </section>
 
+      <!-- RIGHT: Grocery List -->
       <aside id="groceryPanel" class="grocery-panel">
-        <div class="section-title" style="margin-bottom:10px;">
+        <div class="grocery-head">
           <h2 id="groceryHeading"></h2>
           <div class="section-actions">
-            <button id="btnResetCheck" class="btn-skip" onclick="clearChecked()"></button>
-            <button id="btnToggleGrocery" class="collapse-btn" onclick="toggleGroceryPanel()"></button>
+            <button id="btnCopy" class="btn-ghost" onclick="copyGroceryList()"></button>
+            <button id="btnPrint" class="btn-ghost" onclick="window.print()"></button>
+            <button id="btnResetCheck" class="btn-ghost" onclick="clearChecked()"></button>
+            <button id="btnToggleGrocery" class="btn-ghost" onclick="toggleGroceryPanel()"></button>
           </div>
         </div>
         <div id="groceryBody">
@@ -702,15 +1280,14 @@
     <div class="analytics-grid">
       <div>
         <div class="panel-card">
-          <div class="section-title"><h2 id="recUploadTitle"></h2></div>
-          <p id="recUploadDesc" class="hint" style="margin-top:0; margin-bottom:14px;"></p>
+          <h2 id="recUploadTitle"></h2>
+          <p id="recUploadDesc" class="hint" style="margin:0 0 14px;"></p>
           <div class="upload-zone">
             <input id="receiptFile" type="file" accept="image/*" onchange="handleReceiptUpload(this)" />
-            <div style="font-size:32px; margin-bottom:6px;">🧾</div>
-            <div id="recDropLabel" style="font-weight:800; font-size:15.5px; margin-bottom:10px;"></div>
+            <div id="recDropLabel" style="font-weight:700; font-size:14px; margin-bottom:10px;"></div>
             <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-              <button id="btnPickReceipt" class="btn btn-green" onclick="document.getElementById('receiptFile').click()"></button>
-              <button id="btnSampleReceipt" class="btn btn-gold" onclick="loadSampleReceipts()"></button>
+              <button id="btnPickReceipt" class="btn btn-primary" onclick="document.getElementById('receiptFile').click()"></button>
+              <button id="btnSampleReceipt" class="btn btn-secondary" onclick="loadSampleReceipts()"></button>
             </div>
           </div>
 
@@ -728,26 +1305,26 @@
           </div>
 
           <div style="display:flex; justify-content:space-between; align-items:center; margin:12px 0 8px;">
-            <strong id="lblDraftTitle" style="font-size:14.5px;"></strong>
-            <button id="btnAddRow" class="btn-outline" onclick="addDraftItemRow()"></button>
+            <strong id="lblDraftTitle" style="font-size:13.5px;"></strong>
+            <button id="btnAddRow" class="btn btn-secondary" style="padding:4px 10px; font-size:12px;" onclick="addDraftItemRow()"></button>
           </div>
           <div id="draftItemsContainer"></div>
 
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; padding-top:12px; border-top:1px dashed var(--border);">
-            <strong id="draftTotalText" style="font-size:17px; color:var(--amber);"></strong>
-            <button id="btnSaveReceipt" class="btn btn-green" onclick="saveReceipt()"></button>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; padding-top:12px; border-top:1px solid var(--border-soft);">
+            <strong id="draftTotalText" style="font-size:16px;"></strong>
+            <button id="btnSaveReceipt" class="btn btn-primary" onclick="saveReceipt()"></button>
           </div>
         </div>
 
         <div class="panel-card">
-          <div class="section-title"><h2 id="lblHistTitle"></h2></div>
+          <h2 id="lblHistTitle"></h2>
           <div id="receiptHistoryContainer"></div>
         </div>
       </div>
 
       <div>
         <div class="panel-card">
-          <div class="section-title"><h2 id="lblAnalyticsTitle"></h2></div>
+          <h2 id="lblAnalyticsTitle"></h2>
           <div class="kpi-grid">
             <div class="kpi-box">
               <div id="lblKpiTotal" class="kpi-label"></div>
@@ -769,7 +1346,7 @@
         </div>
 
         <div class="panel-card">
-          <div class="section-title">
+          <div class="section-head" style="margin-bottom:10px;">
             <h2 id="lblPriceTitle"></h2>
             <span id="lblPriceHint" class="hint"></span>
           </div>
@@ -780,12 +1357,11 @@
   </div>
 
   <footer>
-    <div id="footerTitle" class="footer-title"></div>
-    <div id="footerNote" class="footer-note"></div>
-    <div id="footerLinks" style="margin-top:6px;"></div>
+    <span id="footerNote"></span>
+    <button id="footerGuideBtn" type="button" class="link-btn" onclick="openGuideModal()"></button>
   </footer>
 
-  <!-- Modal 1: Menu Picker & Meal Customizer -->
+  <!-- Modal 1: Menu Picker -->
   <div id="editModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('editModal')">
     <div class="modal">
       <h3 id="editModalTitle"></h3>
@@ -795,8 +1371,8 @@
       <div id="pickerHelperArea"></div>
       <div id="pickerList" class="picker-list"></div>
       <div class="modal-footer">
-        <button id="mBtnCancel" class="btn-skip" onclick="closeModal('editModal')"></button>
-        <button id="mBtnSave" class="btn btn-gold" onclick="saveMealEdit()"></button>
+        <button id="mBtnCancel" class="btn btn-secondary" onclick="closeModal('editModal')"></button>
+        <button id="mBtnSave" class="btn btn-primary" onclick="saveMealEdit()"></button>
       </div>
     </div>
   </div>
@@ -813,15 +1389,15 @@
       <div class="form-group">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
           <label id="cdLblIng" style="margin:0;"></label>
-          <button id="cdBtnAddIng" class="btn-outline" type="button" onclick="addCustomIngRow()"></button>
+          <button id="cdBtnAddIng" class="btn btn-secondary" style="padding:4px 9px; font-size:12px;" type="button" onclick="addCustomIngRow()"></button>
         </div>
         <div id="customIngRows"></div>
       </div>
       <div class="form-group"><label id="cdLblSteps"></label><textarea id="newDishSteps" rows="2"></textarea></div>
-      <div id="myCustomDishesBox" style="margin-top:12px; padding-top:12px; border-top:1px dashed var(--border);"></div>
+      <div id="myCustomDishesBox" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border-soft);"></div>
       <div class="modal-footer">
-        <button id="cdBtnClose" class="btn-skip" onclick="closeModal('addDishModal')"></button>
-        <button id="cdBtnSave" class="btn btn-green" onclick="saveNewDish()"></button>
+        <button id="cdBtnClose" class="btn btn-secondary" onclick="closeModal('addDishModal')"></button>
+        <button id="cdBtnSave" class="btn btn-primary" onclick="saveNewDish()"></button>
       </div>
     </div>
   </div>
@@ -834,12 +1410,12 @@
       <div class="recipe-steps" id="recipeSteps"></div>
       <div class="recipe-links-box" id="recipeLinks"></div>
       <div class="modal-footer">
-        <button id="rcBtnClose" class="btn btn-gold" onclick="closeModal('recipeModal')"></button>
+        <button id="rcBtnClose" class="btn btn-primary" onclick="closeModal('recipeModal')"></button>
       </div>
     </div>
   </div>
 
-  <!-- Modal 4: Silver Guide YouTube 3-Month Meal Packs -->
+  <!-- Modal 4: Silver Guide 3-Month Meal Packs -->
   <div id="packModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('packModal')">
     <div class="modal">
       <h3 id="pkTitle"></h3>
@@ -847,14 +1423,14 @@
       <div id="pkProgressBox" class="pack-progress-box"></div>
       <div class="pack-code-row">
         <input id="packCodeInput" class="pack-code-input" onkeydown="if(event.key==='Enter'){event.preventDefault();submitPackCode();}" />
-        <button id="btnSubmitPackCode" class="btn btn-green" type="button" onclick="submitPackCode()"></button>
+        <button id="btnSubmitPackCode" class="btn btn-primary" type="button" onclick="submitPackCode()"></button>
       </div>
       <div id="packCardsContainer"></div>
-      <div id="packHistoryRow" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:12px; padding-top:10px; border-top:1px dashed var(--border); font-size:13px; color:var(--muted);"></div>
+      <div id="packHistoryRow" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid var(--border-soft); font-size:12.5px; color:var(--muted);"></div>
       <div id="packProBox" class="pack-pro-box"></div>
       <div class="modal-footer">
-        <button id="pkBtnReplan" class="btn btn-green" type="button" onclick="closeModal('packModal'); generateWeek(true);"></button>
-        <button id="pkBtnClose" class="btn btn-gold" type="button" onclick="closeModal('packModal')"></button>
+        <button id="pkBtnReplan" class="btn btn-primary" type="button" onclick="closeModal('packModal'); generateWeek(true);"></button>
+        <button id="pkBtnClose" class="btn btn-secondary" type="button" onclick="closeModal('packModal')"></button>
       </div>
     </div>
   </div>
@@ -863,21 +1439,21 @@
   <div id="guideModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('guideModal')">
     <div class="modal">
       <h3 id="gdTitle"></h3>
-      <p id="gdSub" class="hint" style="margin:0 0 14px 0; font-size:14px;"></p>
-      <div id="gdLinksBox" style="display:flex; flex-direction:column; gap:9px; margin-bottom:16px;"></div>
-      <div id="gdQuickTips" style="background:#F8F4EC; border:1px solid var(--border); border-radius:12px; padding:12px 14px; font-size:13.5px; line-height:1.7;"></div>
+      <p id="gdSub" class="hint" style="margin:0 0 14px; font-size:13.5px;"></p>
+      <div id="gdLinksBox" style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;"></div>
+      <div id="gdQuickTips" style="background:var(--surface); border-radius:9px; padding:12px 14px; font-size:13px; color:var(--ink-2); line-height:1.7;"></div>
       <div class="modal-footer">
-        <button id="gdBtnClose" class="btn btn-gold" type="button" onclick="closeModal('guideModal')"></button>
+        <button id="gdBtnClose" class="btn btn-primary" type="button" onclick="closeModal('guideModal')"></button>
       </div>
     </div>
   </div>
 
   <div id="toast" class="toast"></div>
 
-  <script src="./data.js?v=3"></script>
-  <script src="./packs_ko.js?v=3"></script>
-  <script src="./data_en.js?v=3"></script>
-  <script src="./packs_en.js?v=3"></script>
+  <script src="./data.js?v=3.2"></script>
+  <script src="./packs_ko.js?v=3.2"></script>
+  <script src="./data_en.js?v=3.2"></script>
+  <script src="./packs_en.js?v=3.2"></script>
   <script>
     const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@SilverGuideHub";
     const YOUTUBE_GUIDES = {
@@ -899,314 +1475,348 @@
       spicy: /매콤|얼큰|칼칼|고추장|고춧가루|제육|닭갈비|순두부|김치|오삼|쭈꾸미|낙지|부대찌개|육개장|spicy|chili|fajita|salsa|shakshuka/i
     };
 
-    const BAR_COLORS = ["#3A6B47", "#1C5D99", "#C46B38", "#5C32A8", "#B83B2E", "#2C7A7B"];
-
     const I18N = {
       ko: {
-        hdrTitle: "🍚 우리 집 7일 집밥 식단 · 장보기 · 식비 분석",
-        hdrSub: "저녁 중심·전날 저녁 점심 활용부터 최대 3개월치(86가지 메인) 중복 없는 집밥 식단을 한 번에 완성하세요.",
-        servingsLbl: "인원",
+        hdrTitle: "7일 집밥 식단",
+        hdrSub: "저녁 중심 · 전날 저녁 활용 · 최대 3개월 중복 없는 식단 & 장보기",
         servingOpt: n => `${n}인분`,
-        btnAuto: "🎲 7일 새로 추천",
-        btnPacks: (cur, max) => `🎁 식단 팩 (${cur}/${max})`,
-        btnGuide: "📺 사용법",
-        btnAddDish: "➕ 내 메뉴 추가",
-        btnCopy: "📋 장보기 복사",
-        btnPrint: "🖨️ 인쇄",
-        tabPlanner: "📅 7일 식단 & 장보기",
-        tabReceipts: "🧾 영수증 스캔 & 가격 분석",
-        optionsTitle: "⚙️ 식단 설정 & 냉장고 재료",
-        collapseTxt: "접기 ▾",
-        expandTxt: "펼치기 ▸",
+        btnAuto: "7일 새로 추천",
+        btnPacks: (cur, max) => `식단 팩 (${cur}/${max})`,
+        btnGuide: "사용법",
+        btnAddDish: "내 메뉴",
+        btnCopy: "복사",
+        btnPrint: "인쇄",
+        tabPlanner: "식단 & 장보기",
+        tabReceipts: "영수증 & 식비",
+        optToggleOpen: "상세 설정 닫기",
+        optToggleClosed: "상세 설정",
+        collapseTxt: "접기",
+        expandTxt: "펼치기",
         collapseAll: "모두 접기",
         expandAll: "모두 펼치기",
-        lblMealMode: "🍽️ 끼니 구성:",
-        modeDinner: "🌙 저녁만 (점심 제외)",
-        modeLeftover: "🍱 점심=전날 저녁 (추천)",
-        modeBoth: "☀️ 점심 + 저녁 모두",
-        modePillDinner: "🌙 저녁만",
-        modePillLeftover: "🍱 점심=전날 저녁",
-        modePillBoth: "☀️ 점심+저녁",
-        lblFridge: "🧊 냉장고 재료 활용:",
+        modeDinner: "저녁만",
+        modeLeftover: "점심 = 전날 저녁",
+        modeBoth: "점심 + 저녁",
+        lblFridge: "냉장고 재료",
         fridgePh: "예: 두부, 양파, 시금치 (쉼표로 구분)",
-        btnAddFridge: "+ 추가",
-        btnPlanFridge: "🧊 재료 우선 추천",
-        btnClearFridge: "초기화",
-        fridgeBadge: "🧊 냉장고",
-        fridgeInList: "🧊 보유 중",
-        btnCheckFridgeItems: n => `🧊 냉장고 보유 재료 ${n}개 한 번에 체크`,
-        lblMealPrefs: "🍲 국 · 사이드 구성:",
-        soupOn: "🍲 국 포함",
-        soupOff: "🚫 국 제외",
-        lblSideCount: "기본 반찬 수:",
+        btnAddFridge: "추가",
+        btnPlanFridge: "재료 우선 추천",
+        btnClearFridge: "비우기",
+        fridgeBadge: "냉장고",
+        fridgeInList: "보유 중",
+        btnCheckFridgeItems: n => `냉장고 보유 재료 ${n}개 한 번에 체크`,
+        lblMealPrefs: "국 · 반찬",
+        soupOn: "국 포함",
+        soupOff: "국 제외",
+        lblSideCount: "기본 반찬",
         sideCountUnit: n => `${n}개`,
-        filterLabel: "🚫 못 먹는 음식 제외:",
+        filterLabel: "제외할 음식",
         filters: [
-          ["pork", "돼지고기 빼기"],
-          ["beef", "소고기 빼기"],
-          ["seafood", "생선·해물 빼기"],
-          ["spicy", "매운 음식 빼기"]
+          ["pork", "돼지고기 제외"],
+          ["beef", "소고기 제외"],
+          ["seafood", "생선·해물 제외"],
+          ["spicy", "매운 음식 제외"]
         ],
-        proTagLabel: "🔒 Pro 예정",
+        proTagLabel: "Pro 예정",
         proFilters: ["글루텐 프리", "유제품 프리", "채식"],
-        proToast: "글루텐 프리 · 유제품 프리 · 채식 필터는 추후 Silver Guide 멤버십 Pro 기능으로 제공될 예정입니다.",
-        weekHeading: "📅 7일 식단표",
-        weekHint: "마음에 안 드는 메뉴는 [메뉴 선택]에서 리스트로 고르세요 · 날짜 클릭 = 접기/펼치기 · 요리 클릭 = 레시피",
-        groceryHeading: "🛒 장보기 리스트",
-        btnResetCheck: "체크 초기화",
-        vpCat: "🥬 카테고리별",
-        vpFresh: "🔥 신선도 순",
+        proToast: "글루텐 프리 · 유제품 프리 · 채식 필터는 추후 Silver Guide 멤버십으로 제공될 예정입니다.",
+        weekHeading: "7일 식단표",
+        catalogMeta: (w, cur, max) => `${w}주차 · 메인 ${cur}가지 (중복 방지)`,
+        catalogExpandBtn: max => `3개월(${max}가지) 확장`,
+        catalogFullBtn: () => "3개월 전체 해금됨",
+        groceryHeading: "장보기 리스트",
+        btnResetCheck: "초기화",
+        vpCat: "카테고리별",
+        vpFresh: "신선도 순",
         days: ["1일", "2일", "3일", "4일", "5일", "6일", "7일"],
-        dayTips: ["🔥 초반(1~3일) 신선 재료 우선", "❄️ 중반(4~5일) 냉동·육류 활용", "📦 후반(6~7일) 보관 재료 정리"],
-        lunch: "점심", dinner: "저녁",
-        chooseMenuBtn: "📋 메뉴 선택",
-        swapBtn: "🎲 바꾸기",
-        skipBtn: "외식/쉬기",
-        restoreBtn: "집밥 다시 켜기",
-        skippedMsg: "외식 또는 쉬는 날 (장보기 재료 제외됨)",
-        leftoverTitle: prevName => `🍱 전날 저녁 남은 음식 활용`,
-        leftoverFrom: (prevDay, prevName) => `← ${prevDay} 저녁 [${prevName}] 넉넉히 만들어 점심으로 드세요`,
-        leftoverDay1Title: "🍱 간편 점심 / 냉장고 밑반찬",
-        leftoverDay1Sub: "1일차 점심은 전날 저녁이 없어 장보기 재료에서 제외됩니다.",
-        btnCustomLunch: "🍳 이날만 따로 정하기",
-        btnUseLeftover: "🍱 전날 저녁 활용",
-        leftoverScaleLbl: "🍱 전날 저녁 활용 장보기 분량:",
-        leftoverScales: [[1, "기본 ×1"], [1.5, "넉넉히 ×1.5"], [2, "점심포함 ×2"]],
-        roles: { rice: "🍚 밥", soup: "🍲 국", main: "🍖 메인", side: "🥬 반찬" },
+        lunch: "점심",
+        dinner: "저녁",
+        chooseMenuBtn: "메뉴 선택",
+        swapBtn: "바꾸기",
+        skipBtn: "제외",
+        restoreBtn: "다시 켜기",
+        skippedMsg: "외식 또는 쉬는 날 (장보기 제외)",
+        leftoverTitle: () => "전날 저녁 남은 음식 활용",
+        leftoverFrom: (prevDay, prevName) => `${prevDay} 저녁 [${prevName}] 넉넉히 만들어 점심으로 활용`,
+        leftoverDay1Title: "간편 점심 / 냉장고 밑반찬",
+        leftoverDay1Sub: "1일차 점심은 장보기 재료에서 제외됩니다.",
+        btnCustomLunch: "따로 정하기",
+        btnUseLeftover: "전날 활용",
+        leftoverScaleLbl: "저녁 장보기 분량",
+        leftoverScales: [[1, "1배"], [1.5, "1.5배"], [2, "2배"]],
+        roles: { rice: "밥", soup: "국", main: "메인", side: "반찬" },
         noneOpt: "없음",
-        noSoupLabel: "🚫 국 없음 (국을 원치 않을 때)",
-        noRiceLabel: "🚫 밥 없음",
-        soupyMainWarn: "💡 현재 메인 요리가 이미 국물/탕 요리여서 국이 자동으로 제외되었습니다.",
+        noSoupLabel: "국 없음 (국을 원치 않을 때)",
+        noRiceLabel: "밥 없음",
+        soupyMainWarn: "현재 메인 요리가 국물/탕 요리여서 국이 자동으로 제외되었습니다.",
         pickerSearchPh: "요리 이름이나 재료로 검색...",
-        sidesHelper: n => `원하는 반찬을 0~3개 자유롭게 선택하세요 (${n}/3 선택됨)`,
-        sidesClear: "0개(모두 해제)",
-        sidesRand: n => `${n}개 랜덤`,
-        groceryCount: (rem, tot) => `살 재료 ${rem}가지 (전체 ${tot}가지)`,
-        servingsBadge: (n, sc) => sc > 1 ? `${n}인분 ×${sc}배` : `${n}인분 기준`,
-        itemSuffix: n => `${n}가지`,
-        earlyBadge: "초반소진", freezeBadge: "냉동소분",
+        sidesHelper: n => `원하는 반찬을 0~3개 선택하세요 (${n}/3 선택됨)`,
+        sidesClear: "0개",
+        sidesRand: n => `${n}개 추천`,
+        groceryCount: (rem, tot) => `살 재료 ${rem} / ${tot}`,
+        servingsBadge: (n, sc) => sc > 1 ? `${n}인분 ×${sc}` : `${n}인분 기준`,
+        itemSuffix: n => `${n}`,
+        earlyBadge: "초반소진",
+        freezeBadge: "냉동소분",
         catOrder: ["채소·과일", "고기·생선", "두부·계란·냉장", "쌀·양념·건어물"],
-        catIcons: { "채소·과일": "🥬 채소 · 과일", "고기·생선": "🥩 고기 · 생선", "두부·계란·냉장": "🥚 두부 · 계란 · 냉장", "쌀·양념·건어물": "🌾 쌀 · 양념 · 건어물" },
+        catIcons: { "채소·과일": "채소 · 과일", "고기·생선": "고기 · 생선", "두부·계란·냉장": "두부 · 계란 · 냉장", "쌀·양념·건어물": "쌀 · 양념 · 건어물" },
         freshMeta: () => window.FRESHNESS_META,
         mealData: () => window.MEAL_DATA,
         mealPacks: () => window.MEAL_PACKS_KO || [],
         classify: (n, c) => window.classifyIngredient(n, c),
-        // Catalog & Pack Modal
-        weekBadge: n => `📆 ${n}주차`,
-        catalogInfo: (curMain, weeks, unseen) => `사용 가능 메인 <strong>${curMain}가지</strong> (약 ${weeks}주치 · 중복 방지 ON · 새 메뉴 ${unseen}가지 남음)`,
-        catalogExpandBtn: (maxMain) => `🎁 3개월치(${maxMain}가지)로 확장하기 →`,
-        catalogFullBtn: () => `✨ 3개월치 전체 해금 완료 (팩 보기)`,
-        pkTitle: "🎁 Silver Guide 무료 식단 팩 (1개월 → 3개월 확장)",
-        pkYtTitle: "📺 Silver Guide 유튜브에서 새 식단 팩 무료로 받기",
-        pkYtDesc: "영상 속 <strong>무료 팩 코드</strong>를 아래에 입력하거나, 유튜브 영상 설명란의 <strong>원클릭 링크</strong>를 누르면 새 메뉴가 영구 추가됩니다!",
-        pkYtBtn: "📺 Silver Guide 유튜브 가기",
+        // Pack Modal
+        pkTitle: "Silver Guide 무료 식단 팩 (1개월 → 3개월)",
+        pkYtTitle: "Silver Guide 유튜브에서 새 식단 팩 무료로 받기",
+        pkYtDesc: "영상 속 무료 팩 코드를 입력하거나, 영상 설명란의 원클릭 링크를 누르면 새 메뉴가 영구 추가됩니다.",
+        pkYtBtn: "Silver Guide 유튜브",
         pkCodePh: "유튜브 영상 속 코드 입력 (예: SG2026)",
-        pkCodeBtn: "🔓 코드 적용",
-        pkProgress: (cur, max, unlockedCount, totalPacks) => `현재 메인 요리 ${cur} / ${max}가지 (약 ${Math.floor(cur / 7)}주치 · 해금 팩 ${unlockedCount}/${totalPacks})`,
-        pkStarterTitle: "🍚 기본 무료 팩 (1개월치 포함)",
-        pkStarterDesc: "처음 접속하자마자 4주 동안 저녁 메인이 겹치지 않는 한식·집밥 기본 80가지",
-        pkStatusBase: "✅ 기본 포함",
-        pkStatusOpen: "✅ 해금 완료",
-        pkStatusLocked: "🔒 유튜브 무료 코드",
-        pkDishSummary: p => `메인 +${p.dishes.main.length} · 국 +${p.dishes.soup.length} · 반찬 +${p.dishes.side.length} · 밥 +${p.dishes.rice.length}`,
-        pkHistoryText: (seen, total) => `🔄 최근 추천 기록: ${seen} / ${total}가지 (안 먹은 메뉴부터 자동 우선 추천)`,
-        pkResetHistory: "추천 기록 초기화",
-        pkProNotice: "🔒 <strong>추후 Pro 멤버십 식단 팩 예정:</strong> 혈당관리·당뇨 3개월 팩, 고단백 다이어트 팩, 글루텐프리·채식 팩이 Silver Guide 유튜브 멤버십으로 준비될 예정입니다.",
-        pkBtnReplan: "🎲 새 메뉴 포함해 7일 추천받기",
+        pkCodeBtn: "코드 적용",
+        pkProgress: (cur, max, unlockedCount, totalPacks) => `메인 요리 ${cur} / ${max}가지 (약 ${Math.floor(cur / 7)}주치 · 팩 ${unlockedCount}/${totalPacks})`,
+        pkStarterTitle: "기본 무료 팩 (1개월치 포함)",
+        pkStarterDesc: "4주 동안 저녁 메인이 겹치지 않는 한식·집밥 기본 80가지",
+        pkStatusBase: "기본 포함",
+        pkStatusOpen: "해금 완료",
+        pkStatusLocked: "유튜브 무료 코드",
+        pkDishSummary: p => `메인 +${p.dishes.main.length} · 국 +${p.dishes.soup.length} · 반찬 +${p.dishes.side.length}`,
+        pkHistoryText: (seen, total) => `최근 추천 기록: ${seen} / ${total}가지 (안 먹은 메뉴 우선 추천)`,
+        pkResetHistory: "기록 초기화",
+        pkProNotice: "추후 Pro 멤버십 식단 팩 예정: 혈당관리·당뇨 3개월 팩, 고단백 다이어트 팩, 글루텐프리·채식 팩",
+        pkBtnReplan: "새 메뉴 포함해 7일 추천받기",
+        // Guide Modal
+        gdTitle: "사용법 영상 & 빠른 안내",
+        gdSub: "유튜브 영상은 새 창으로 열리며, 현재 식단과 장보기 리스트는 그대로 유지됩니다.",
+        gdFullBtn: "상세 사용법 영상 보기 (2분 51초 · YouTube)",
+        gdShortsBtn: "1분 요약 쇼츠 보기 (58초 · YouTube Shorts)",
+        gdChanBtn: "Silver Guide 유튜브 채널 (무료 식단 팩 코드)",
+        gdTipsHtml: "<strong>빠른 사용 순서</strong><br/>1. 상단에서 <strong>저녁만</strong> 또는 <strong>점심 = 전날 저녁</strong>을 고르세요.<br/>2. 마음에 안 드는 요리는 <strong>메뉴 선택</strong>에서 리스트로 바로 바꿀 수 있습니다.<br/>3. 요리 이름을 누르면 레시피와 유튜브 요리 영상이 열립니다.<br/>4. 냉장고 재료 활용·국/반찬 개수·제외 음식은 상단 <strong>상세 설정</strong>에서 조절하세요.",
         // Receipts
-        recUploadTitle: "📸 영수증 사진 올리기 (무료 자동 인식)",
-        recUploadDesc: "마트 영수증 사진을 올리면 브라우저 안에서 <strong>비용 0원(무료)</strong>으로 품목과 가격($)을 자동으로 읽어옵니다. 사진은 외부 서버로 나가지 않습니다.",
-        recDropLabel: "영수증 사진(JPG/PNG)을 선택해 주세요",
-        btnPickReceipt: "📷 영수증 사진 선택",
-        btnSampleReceipt: "🧪 샘플 영수증으로 미리 체험",
-        lblRecStore: "🏪 장본 마트 이름", recStorePh: "예: 동네 마트, 슈퍼마켓", defaultStoreName: "동네 마트",
-        lblRecDate: "📅 장본 날짜",
-        lblDraftTitle: "인식된 품목 & 가격 (직접 수정·추가 가능)",
-        btnAddRow: "+ 품목 줄 추가", btnSaveReceipt: "💾 영수증 저장 & 가격 분석 반영",
-        totalPrefix: "합계", lblHistTitle: "🗂️ 저장된 영수증 기록",
-        lblAnalyticsTitle: "📊 이번 주 식비 & 마트별 분석",
-        lblKpiTotal: "총 장보기 지출", lblKpiMeal: "한 끼당 평균 식비", lblKpiPerson: "1인 · 1끼 식비",
-        kpiReceipts: n => `영수증 ${n}건 합계`, kpiMealCount: n => `집밥 ${n}끼 기준`, kpiPersonSub: n => `${n}인분 · 1끼 기준`,
-        lblPriceTitle: "🏆 재료별 가격 분석 & 최저가 비교",
-        lblPriceHint: "영수증이 쌓일수록 어디가 더 싼지 자동 비교됩니다",
-        emptyReceipts: "아직 등록된 영수증이 없습니다. 왼쪽에서 <strong>🧪 샘플 영수증으로 미리 체험</strong>을 눌러 보시거나 실제 영수증을 올려 보세요!",
-        emptyHist: "저장된 영수증이 아직 없습니다.",
-        thItem: "재료명", thBest: "최저가", thStore: "가장 싼 곳", thAvg: "평균가 · 기록",
-        delBtn: "삭제", cancelBtn: "취소", closeBtn: "닫기", saveMealBtn: "이 메뉴로 적용",
-        cdTitle: "➕ 내가 자주 해 먹는 메뉴 직접 추가", cdLblType: "메뉴 종류", cdLblTag: "스타일 태그",
-        cdLblName: "요리 이름", cdLblIng: "필요 재료 (2인분 기준)", cdBtnAddIng: "+ 재료 줄 추가",
-        cdLblSteps: "간단한 조리법 메모 (선택)", cdBtnSave: "메뉴 저장하기",
-        cdNamePh: "예: 갈비찜, 청국장찌개, 크림파스타", cdTagVal: "우리집 비법",
-        cdTypes: [["main", "🍖 메인 요리"], ["soup", "🍲 국 / 찌개"], ["side", "🥬 반찬"], ["rice", "🍚 밥"]],
-        ingNamePh: "재료명", qtyPh: "수량", unitPh: "단위(g/개)",
-        reqIngLabel: "필요 재료:", reqStepLabel: "간단 조리법:",
-        recipeLinksTitle: "🔗 자세한 레시피 · 요리 영상 바로 보기",
-        recipeLinksNote: "버튼을 누르면 새 창에서 자세한 사진 레시피나 유튜브 요리 영상이 열립니다. 다 보신 뒤 이 창으로 돌아오시면 식단이 그대로 남아 있습니다.",
-        btnYoutube: "📺 유튜브 요리 영상 보기",
-        btnDetailRecipe: "📖 만개의레시피 자세히 보기",
-        btnGoogleRecipe: "🔍 구글 사진 레시피 검색",
-        footerTitle: "🍚 우리 집 7일 집밥 식단 v3 · 최대 3개월 중복 방지 · 카테고리별 장보기",
-        footerNote: "모든 식단·해금 팩·내 메뉴·영수증 기록은 내 기기에만 안전하게 저장됩니다. (Silver Guide 무료 웹앱)",
-        footerGuideLink: "📺 사용법 영상 다시 보기 (Silver Guide YouTube)",
-        gdTitle: "📺 7일 집밥 식단 웹앱 사용법 영상",
-        gdSub: "영상을 새 창에서 열어 보셔도 지금 작성 중인 식단과 장보기 리스트는 그대로 안전하게 유지됩니다.",
-        gdFullBtn: "🎬 상세 사용법 본 영상 보기 (2분 51초 · YouTube)",
-        gdShortsBtn: "⚡ 1분 핵심 요약 쇼츠 보기 (58초 · YouTube Shorts)",
-        gdChanBtn: "🎁 Silver Guide 유튜브 채널 (무료 2~3개월 식단 팩 코드)",
-        gdTipsHtml: "<strong>💡 30초 빠른 사용 팁</strong><br/>1. <strong>🍽️ 끼니 구성</strong>에서 <em>저녁만</em> 또는 <em>점심=전날 저녁 활용</em>을 고르세요.<br/>2. <strong>🧊 냉장고 재료</strong>를 입력하고 <em>재료 우선 추천</em>을 누르면 남은 재료 요리가 먼저 나옵니다.<br/>3. 요리 이름을 누르면 <strong>레시피·유튜브 요리 영상</strong>이 열리고, <strong>[📋 메뉴 선택]</strong>에서 원하는 요리로 바로 바꿀 수 있어요."
+        recUploadTitle: "영수증 사진 올리기 (무료 자동 인식)",
+        recUploadDesc: "마트 영수증 사진을 올리면 브라우저 안에서 무료로 품목과 가격($)을 읽어옵니다. 사진은 외부 서버로 전송되지 않습니다.",
+        recDropLabel: "영수증 사진(JPG/PNG) 선택",
+        btnPickReceipt: "사진 선택",
+        btnSampleReceipt: "샘플 영수증 체험",
+        lblRecStore: "마트 이름",
+        recStorePh: "예: 동네 마트",
+        defaultStoreName: "동네 마트",
+        lblRecDate: "장본 날짜",
+        lblDraftTitle: "인식된 품목 & 가격",
+        btnAddRow: "줄 추가",
+        btnSaveReceipt: "영수증 저장",
+        totalPrefix: "합계",
+        lblHistTitle: "저장된 영수증 기록",
+        lblAnalyticsTitle: "이번 주 식비 분석",
+        lblKpiTotal: "총 장보기 지출",
+        lblKpiMeal: "한 끼 평균",
+        lblKpiPerson: "1인 · 1끼",
+        kpiReceipts: n => `영수증 ${n}건`,
+        kpiMealCount: n => `집밥 ${n}끼 기준`,
+        kpiPersonSub: n => `${n}인분 기준`,
+        lblPriceTitle: "재료별 최저가 비교",
+        lblPriceHint: "영수증이 쌓일수록 최저가가 자동 비교됩니다",
+        emptyReceipts: "등록된 영수증이 없습니다. 왼쪽에서 샘플 영수증을 체험하거나 실제 영수증을 올려 보세요.",
+        emptyHist: "저장된 영수증이 없습니다.",
+        thItem: "재료명",
+        thBest: "최저가",
+        thStore: "가장 싼 곳",
+        thAvg: "평균가 · 기록",
+        delBtn: "삭제",
+        cancelBtn: "취소",
+        closeBtn: "닫기",
+        saveMealBtn: "적용",
+        cdTitle: "내 메뉴 직접 추가",
+        cdLblType: "메뉴 종류",
+        cdLblTag: "스타일 태그",
+        cdLblName: "요리 이름",
+        cdLblIng: "필요 재료 (2인분 기준)",
+        cdBtnAddIng: "재료 추가",
+        cdLblSteps: "간단한 조리법 메모 (선택)",
+        cdBtnSave: "저장",
+        cdNamePh: "예: 갈비찜, 청국장찌개, 크림파스타",
+        cdTagVal: "우리집",
+        cdTypes: [["main", "메인 요리"], ["soup", "국 / 찌개"], ["side", "반찬"], ["rice", "밥"]],
+        ingNamePh: "재료명",
+        qtyPh: "수량",
+        unitPh: "단위(g/개)",
+        reqIngLabel: "필요 재료",
+        reqStepLabel: "간단 조리법",
+        recipeLinksTitle: "자세한 레시피 · 요리 영상 보기",
+        recipeLinksNote: "새 창으로 열리며 현재 식단은 그대로 유지됩니다.",
+        btnYoutube: "유튜브 요리 영상",
+        btnDetailRecipe: "만개의레시피",
+        btnGoogleRecipe: "구글 레시피 검색",
+        footerNote: "모든 식단·해금 팩·영수증 기록은 내 기기에만 안전하게 저장됩니다. (Silver Guide 무료 웹앱)",
+        footerGuideLink: "사용법 영상 다시 보기 (YouTube)"
       },
       en: {
-        hdrTitle: "🍽️ 7-Day Home Meal Planner · Grocery List & Price Tracker",
-        hdrSub: "Plan dinners only or reuse leftovers for lunch — with up to 3 months (86 unique mains) of zero-repeat meals.",
-        servingsLbl: "Servings",
+        hdrTitle: "7-Day Meal Planner",
+        hdrSub: "Dinner-only or leftover-lunch planning · Up to 3 months of zero-repeat meals",
         servingOpt: n => `${n} ${n === 1 ? "person" : "people"}`,
-        btnAuto: "🎲 Re-Plan 7 Days",
-        btnPacks: (cur, max) => `🎁 Meal Packs (${cur}/${max})`,
-        btnGuide: "📺 Guide",
-        btnAddDish: "➕ Add My Dish",
-        btnCopy: "📋 Copy Grocery List",
-        btnPrint: "🖨️ Print",
-        tabPlanner: "📅 7-Day Menu & Grocery List",
-        tabReceipts: "🧾 Receipt Scan & Price Tracker",
-        optionsTitle: "⚙️ Meal Options & Fridge Ingredients",
-        collapseTxt: "Minimize ▾",
-        expandTxt: "Expand ▸",
+        btnAuto: "Re-Plan 7 Days",
+        btnPacks: (cur, max) => `Meal Packs (${cur}/${max})`,
+        btnGuide: "Guide",
+        btnAddDish: "My Dishes",
+        btnCopy: "Copy",
+        btnPrint: "Print",
+        tabPlanner: "Meal Plan & Groceries",
+        tabReceipts: "Receipts & Spend",
+        optToggleOpen: "Hide Options",
+        optToggleClosed: "Options & Fridge",
+        collapseTxt: "Hide",
+        expandTxt: "Show",
         collapseAll: "Collapse All",
         expandAll: "Expand All",
-        lblMealMode: "🍽️ Daily Meals:",
-        modeDinner: "🌙 Dinner Only (No Lunch)",
-        modeLeftover: "🍱 Leftover Lunch (Recommended)",
-        modeBoth: "☀️ Lunch + Dinner",
-        modePillDinner: "🌙 Dinner Only",
-        modePillLeftover: "🍱 Leftover Lunch",
-        modePillBoth: "☀️ Lunch + Dinner",
-        lblFridge: "🧊 Fridge Ingredients:",
+        modeDinner: "Dinner Only",
+        modeLeftover: "Leftover Lunch",
+        modeBoth: "Lunch + Dinner",
+        lblFridge: "Fridge Items",
         fridgePh: "e.g., chicken, spinach, onion (comma-separated)",
-        btnAddFridge: "+ Add",
-        btnPlanFridge: "🧊 Plan With Fridge",
+        btnAddFridge: "Add",
+        btnPlanFridge: "Plan With Fridge",
         btnClearFridge: "Clear",
-        fridgeBadge: "🧊 Fridge",
-        fridgeInList: "🧊 In Fridge",
-        btnCheckFridgeItems: n => `🧊 Mark ${n} fridge item${n > 1 ? "s" : ""} as checked`,
-        lblMealPrefs: "🥣 Soup & Sides:",
-        soupOn: "🥣 Include Soup",
-        soupOff: "🚫 No Soup",
-        lblSideCount: "Default Sides:",
+        fridgeBadge: "Fridge",
+        fridgeInList: "In Fridge",
+        btnCheckFridgeItems: n => `Check off ${n} fridge item${n > 1 ? "s" : ""}`,
+        lblMealPrefs: "Soup & Sides",
+        soupOn: "Include Soup",
+        soupOff: "No Soup",
+        lblSideCount: "Sides",
         sideCountUnit: n => `${n}`,
-        filterLabel: "🚫 Exclude Foods:",
+        filterLabel: "Exclude",
         filters: [
           ["pork", "No Pork"],
           ["beef", "No Beef"],
           ["seafood", "No Seafood"],
           ["spicy", "No Spicy"]
         ],
-        proTagLabel: "🔒 Pro Soon",
+        proTagLabel: "Pro Soon",
         proFilters: ["Gluten-Free", "Dairy-Free", "Vegetarian"],
-        proToast: "Dietary filters (Gluten-Free, Dairy-Free, Vegetarian) are coming soon via Silver Guide Pro packs.",
-        weekHeading: "📅 7-Day Meal Plan",
-        weekHint: "Click [Choose Menu] to pick from the full dish list · Click a Day header to minimize · Click a dish for recipe",
-        groceryHeading: "🛒 Grocery List",
-        btnResetCheck: "Reset Checks",
-        vpCat: "🥬 By Category",
-        vpFresh: "🔥 By Freshness",
+        proToast: "Gluten-Free, Dairy-Free, and Vegetarian filters are coming soon via Silver Guide Pro packs.",
+        weekHeading: "7-Day Meal Plan",
+        catalogMeta: (w, cur) => `Week ${w} · ${cur} mains (no-repeat)`,
+        catalogExpandBtn: max => `Expand to ${max} (3-Mo)`,
+        catalogFullBtn: () => "Full 3-Month Unlocked",
+        groceryHeading: "Grocery List",
+        btnResetCheck: "Reset",
+        vpCat: "By Category",
+        vpFresh: "By Freshness",
         days: ["Day 1", "Day 2", "Day 3", "Day 4", "Day 5", "Day 6", "Day 7"],
-        dayTips: ["🔥 Days 1–3: Cook delicate fish & greens first", "❄️ Days 4–5: Use frozen meats & seafood", "📦 Days 6–7: Pantry & hearty veggies"],
-        lunch: "Lunch", dinner: "Dinner",
-        chooseMenuBtn: "📋 Choose Menu",
-        swapBtn: "🎲 Swap",
-        skipBtn: "Eat Out",
+        lunch: "Lunch",
+        dinner: "Dinner",
+        chooseMenuBtn: "Choose",
+        swapBtn: "Swap",
+        skipBtn: "Skip",
         restoreBtn: "Restore",
-        skippedMsg: "Eating out / Day off (excluded from grocery list)",
-        leftoverTitle: () => `🍱 Leftovers From Previous Dinner`,
-        leftoverFrom: (prevDay, prevName) => `← Cook extra on ${prevDay} Dinner [${prevName}] for an easy zero-prep lunch`,
-        leftoverDay1Title: "🍱 Quick Fridge Lunch",
-        leftoverDay1Sub: "No previous dinner yet — excluded from your grocery list.",
-        btnCustomLunch: "🍳 Plan Separate Lunch",
-        btnUseLeftover: "🍱 Use Leftovers",
-        leftoverScaleLbl: "🍱 Dinner batch size for leftovers:",
-        leftoverScales: [[1, "1× Regular"], [1.5, "1.5× Extra"], [2, "2× Double"]],
-        roles: { rice: "🌾 Base", soup: "🥣 Soup", main: "🍗 Main", side: "🥦 Side" },
+        skippedMsg: "Eating out / Day off (excluded from groceries)",
+        leftoverTitle: () => "Leftovers from previous dinner",
+        leftoverFrom: (prevDay, prevName) => `Cook extra on ${prevDay} Dinner [${prevName}] for an easy lunch`,
+        leftoverDay1Title: "Quick Fridge Lunch",
+        leftoverDay1Sub: "Excluded from your grocery list.",
+        btnCustomLunch: "Plan Separate",
+        btnUseLeftover: "Use Leftovers",
+        leftoverScaleLbl: "Dinner batch size",
+        leftoverScales: [[1, "1×"], [1.5, "1.5×"], [2, "2×"]],
+        roles: { rice: "Base", soup: "Soup", main: "Main", side: "Side" },
         noneOpt: "None",
-        noSoupLabel: "🚫 No Soup (skip soup for this meal)",
-        noRiceLabel: "🚫 No Base / Grain",
-        soupyMainWarn: "💡 Main dish is already a soup/stew, so soup was automatically omitted.",
+        noSoupLabel: "No Soup (skip soup for this meal)",
+        noRiceLabel: "No Base / Grain",
+        soupyMainWarn: "Main dish is already a soup or stew, so soup was omitted automatically.",
         pickerSearchPh: "Search dishes or ingredients...",
-        sidesHelper: n => `Pick 0, 1, 2, or 3 sides freely (${n}/3 selected)`,
-        sidesClear: "Clear (0)",
+        sidesHelper: n => `Pick 0 to 3 sides (${n}/3 selected)`,
+        sidesClear: "None",
         sidesRand: n => `Pick ${n}`,
-        groceryCount: (rem, tot) => `${rem} to buy (${tot} total)`,
+        groceryCount: (rem, tot) => `${rem} / ${tot} to buy`,
         servingsBadge: (n, sc) => sc > 1 ? `${n} ${n === 1 ? "person" : "people"} ×${sc}` : `For ${n} ${n === 1 ? "person" : "people"}`,
-        itemSuffix: n => `${n} items`,
-        earlyBadge: "Cook Early", freezeBadge: "Freeze OK",
+        itemSuffix: n => `${n}`,
+        earlyBadge: "Cook Early",
+        freezeBadge: "Freeze OK",
         catOrder: ["Produce", "Meat & Seafood", "Dairy & Eggs", "Pantry & Grains"],
-        catIcons: { "Produce": "🥬 Produce", "Meat & Seafood": "🥩 Meat & Seafood", "Dairy & Eggs": "🥚 Dairy & Eggs", "Pantry & Grains": "🌾 Pantry & Grains" },
+        catIcons: { "Produce": "Produce", "Meat & Seafood": "Meat & Seafood", "Dairy & Eggs": "Dairy & Eggs", "Pantry & Grains": "Pantry & Grains" },
         freshMeta: () => window.FRESHNESS_META_EN,
         mealData: () => window.MEAL_DATA_EN,
         mealPacks: () => window.MEAL_PACKS_EN || [],
         classify: (n, c) => window.classifyIngredientEN(n, c),
-        // Catalog & Pack Modal
-        weekBadge: n => `📆 Week ${n}`,
-        catalogInfo: (curMain, weeks, unseen) => `Active Mains: <strong>${curMain}</strong> (~${weeks} weeks · No-Repeat ON · ${unseen} fresh left)`,
-        catalogExpandBtn: (maxMain) => `🎁 Expand to 3 Months (${maxMain} Mains) →`,
-        catalogFullBtn: () => `✨ Full 3-Month Catalog Unlocked`,
-        pkTitle: "🎁 Silver Guide Free Meal Packs (1 Month → 3 Months)",
-        pkYtTitle: "📺 Unlock Free Monthly Packs on Silver Guide YouTube",
-        pkYtDesc: "Enter a <strong>free pack code</strong> from a Silver Guide video below, or click the <strong>1-click link</strong> in the video description to unlock new dishes forever!",
-        pkYtBtn: "📺 Visit Silver Guide YouTube",
+        // Pack Modal
+        pkTitle: "Silver Guide Free Meal Packs (1 Month → 3 Months)",
+        pkYtTitle: "Unlock Free Monthly Packs on Silver Guide YouTube",
+        pkYtDesc: "Enter a free pack code from a Silver Guide video below, or click the link in the video description.",
+        pkYtBtn: "Silver Guide YouTube",
         pkCodePh: "Enter code from YouTube video (e.g. SG2026)",
-        pkCodeBtn: "🔓 Unlock",
-        pkProgress: (cur, max, unlockedCount, totalPacks) => `Active Main Dishes: ${cur} / ${max} (~${Math.floor(cur / 7)} weeks · ${unlockedCount}/${totalPacks} packs unlocked)`,
-        pkStarterTitle: "🍽️ Built-In Starter Pack (Month 1 Included)",
-        pkStarterDesc: "72 home-cooked dishes (30 unique mains) ready right away for 4+ weeks of zero-repeat dinners.",
-        pkStatusBase: "✅ Included Free",
-        pkStatusOpen: "✅ Unlocked",
-        pkStatusLocked: "🔒 Free YouTube Code",
-        pkDishSummary: p => `+${p.dishes.main.length} Mains · +${p.dishes.soup.length} Soups · +${p.dishes.side.length} Sides · +${p.dishes.rice.length} Base`,
-        pkHistoryText: (seen, total) => `🔄 Recent History: ${seen} / ${total} mains cycled (unseen dishes prioritized automatically)`,
+        pkCodeBtn: "Unlock",
+        pkProgress: (cur, max, unlockedCount, totalPacks) => `${cur} / ${max} main dishes (~${Math.floor(cur / 7)} weeks · ${unlockedCount}/${totalPacks} packs)`,
+        pkStarterTitle: "Built-In Starter Pack (Month 1)",
+        pkStarterDesc: "72 home-cooked dishes (30 unique mains) for 4+ weeks of zero-repeat dinners.",
+        pkStatusBase: "Included",
+        pkStatusOpen: "Unlocked",
+        pkStatusLocked: "Free YouTube Code",
+        pkDishSummary: p => `+${p.dishes.main.length} Mains · +${p.dishes.soup.length} Soups · +${p.dishes.side.length} Sides`,
+        pkHistoryText: (seen, total) => `Recent history: ${seen} / ${total} mains cycled (unseen dishes prioritized)`,
         pkResetHistory: "Reset History",
-        pkProNotice: "🔒 <strong>Upcoming Pro Membership Packs:</strong> Low-Glycemic 3-Month Pack, High-Protein Pack, and Gluten-Free/Vegetarian Pack coming soon via Silver Guide YouTube Membership.",
-        pkBtnReplan: "🎲 Re-Plan 7 Days With New Packs",
+        pkProNotice: "Upcoming Pro Membership Packs: Low-Glycemic 3-Month Pack, High-Protein Pack, and Gluten-Free/Vegetarian Pack.",
+        pkBtnReplan: "Re-Plan 7 Days With New Packs",
+        // Guide Modal
+        gdTitle: "How-To Video Guide",
+        gdSub: "Videos open in a new tab so your meal plan stays right here.",
+        gdFullBtn: "Watch Full Walkthrough (2m 34s · YouTube)",
+        gdShortsBtn: "Watch 50-Second Overview (YouTube Shorts)",
+        gdChanBtn: "Silver Guide YouTube Channel (Free Pack Codes)",
+        gdTipsHtml: "<strong>Quick Start</strong><br/>1. Choose <strong>Dinner Only</strong> or <strong>Leftover Lunch</strong> at the top.<br/>2. Click <strong>Choose</strong> on any meal to pick from the full searchable list.<br/>3. Click any dish name to see ingredients, steps, and cooking videos.<br/>4. Open <strong>Options &amp; Fridge</strong> whenever you want to enter leftover ingredients or adjust soup &amp; sides.",
         // Receipts
-        recUploadTitle: "📸 Upload Receipt Photo (100% Free OCR)",
-        recUploadDesc: "Upload any grocery receipt photo. Free in-browser OCR reads items &amp; dollar prices privately on your device — <strong>$0 cost</strong>.",
+        recUploadTitle: "Upload Receipt Photo (Free OCR)",
+        recUploadDesc: "Reads items and dollar prices privately in your browser at $0 cost. Photos never leave your device.",
         recDropLabel: "Choose a receipt photo (JPG/PNG)",
-        btnPickReceipt: "📷 Choose Receipt Photo",
-        btnSampleReceipt: "🧪 Try Sample Receipts",
-        lblRecStore: "🏪 Store Name", recStorePh: "e.g., Local Supermarket, Kroger, Walmart", defaultStoreName: "Local Supermarket",
-        lblRecDate: "📅 Shopping Date",
-        lblDraftTitle: "Detected Items & Prices (Edit or Add)",
-        btnAddRow: "+ Add Row", btnSaveReceipt: "💾 Save Receipt & Update Prices",
-        totalPrefix: "Total", lblHistTitle: "🗂️ Saved Receipts",
-        lblAnalyticsTitle: "📊 Weekly Grocery Spend & Store Breakdown",
-        lblKpiTotal: "Total Grocery Spend", lblKpiMeal: "Avg Cost / Meal", lblKpiPerson: "Cost / Person / Meal",
-        kpiReceipts: n => `${n} receipts saved`, kpiMealCount: n => `Across ${n} home meals`, kpiPersonSub: n => `For ${n} servings`,
-        lblPriceTitle: "🏆 Ingredient Price Comparison & Lowest Price",
-        lblPriceHint: "Tracks lowest price as you scan more receipts",
-        emptyReceipts: "No receipts yet. Click <strong>🧪 Try Sample Receipts</strong> on the left or upload your own receipt photo!",
+        btnPickReceipt: "Choose Photo",
+        btnSampleReceipt: "Try Sample Receipts",
+        lblRecStore: "Store Name",
+        recStorePh: "e.g., Local Supermarket",
+        defaultStoreName: "Local Supermarket",
+        lblRecDate: "Date",
+        lblDraftTitle: "Detected Items & Prices",
+        btnAddRow: "Add Row",
+        btnSaveReceipt: "Save Receipt",
+        totalPrefix: "Total",
+        lblHistTitle: "Saved Receipts",
+        lblAnalyticsTitle: "Weekly Spend Breakdown",
+        lblKpiTotal: "Total Spend",
+        lblKpiMeal: "Avg / Meal",
+        lblKpiPerson: "Per Person",
+        kpiReceipts: n => `${n} receipts`,
+        kpiMealCount: n => `Across ${n} meals`,
+        kpiPersonSub: n => `For ${n} servings`,
+        lblPriceTitle: "Lowest Price Tracker",
+        lblPriceHint: "Automatically compares prices across saved receipts",
+        emptyReceipts: "No receipts saved yet. Try sample receipts on the left or upload your own.",
         emptyHist: "No receipts saved yet.",
-        thItem: "Ingredient", thBest: "Best Price", thStore: "Cheapest Store", thAvg: "Avg & History",
-        delBtn: "Delete", cancelBtn: "Cancel", closeBtn: "Close", saveMealBtn: "Apply Menu",
-        cdTitle: "➕ Add Your Favorite Home Dish", cdLblType: "Category", cdLblTag: "Tag",
-        cdLblName: "Dish Name", cdLblIng: "Ingredients (for 2 servings)", cdBtnAddIng: "+ Add Ingredient",
-        cdLblSteps: "Quick Cooking Note (optional)", cdBtnSave: "Save Dish",
-        cdNamePh: "e.g., Grandma's Lasagna, Chili, Salmon Bowl", cdTagVal: "My Favorite",
-        cdTypes: [["main", "🍗 Main Dish"], ["soup", "🥣 Soup / Salad"], ["side", "🥦 Side Dish"], ["rice", "🌾 Base / Grain"]],
-        ingNamePh: "Ingredient", qtyPh: "Qty", unitPh: "Unit (lb/ea)",
-        reqIngLabel: "Ingredients:", reqStepLabel: "Quick Steps:",
-        recipeLinksTitle: "🔗 Full Step-by-Step Recipes & Cooking Videos",
-        recipeLinksNote: "Opens detailed photos or step-by-step cooking videos in a new tab. Your 7-day meal plan stays right here.",
-        btnYoutube: "📺 Watch on YouTube",
-        btnDetailRecipe: "📖 Allrecipes Step-by-Step",
-        btnGoogleRecipe: "🔍 Search Google Recipes",
-        footerTitle: "🍽️ 7-Day Home Meal Planner v3 · Up to 3-Month No-Repeat Rotation · Category Grocery List",
-        footerNote: "All meal plans, unlocked packs, custom dishes, and receipts stay privately on your device. (Free Web App by Silver Guide)",
-        footerGuideLink: "📺 Watch How-To Video Guide (Silver Guide YouTube)",
-        gdTitle: "📺 How-To Video Guide (Silver Guide)",
-        gdSub: "Videos open in a new tab so your 7-day meal plan and grocery list stay right where you left them.",
-        gdFullBtn: "🎬 Watch Full Walkthrough Video (2m 34s · YouTube)",
-        gdShortsBtn: "⚡ Watch 50-Second Quick Overview (YouTube Shorts)",
-        gdChanBtn: "🎁 Silver Guide YouTube Channel (Free 3-Month Pack Codes)",
-        gdTipsHtml: "<strong>💡 30-Second Quick Tips</strong><br/>1. Pick <strong>Dinner Only</strong> or <strong>Leftover Lunch</strong> in <em>Daily Meals</em>.<br/>2. Type ingredients in your fridge and click <em>Plan With Fridge</em> to use leftovers first.<br/>3. Click any dish for recipes &amp; cooking videos, or click <strong>[📋 Choose Menu]</strong> to swap from the full list."
+        thItem: "Item",
+        thBest: "Lowest",
+        thStore: "Store",
+        thAvg: "Avg & History",
+        delBtn: "Delete",
+        cancelBtn: "Cancel",
+        closeBtn: "Close",
+        saveMealBtn: "Apply",
+        cdTitle: "Add My Dish",
+        cdLblType: "Category",
+        cdLblTag: "Tag",
+        cdLblName: "Dish Name",
+        cdLblIng: "Ingredients (for 2 servings)",
+        cdBtnAddIng: "Add Ingredient",
+        cdLblSteps: "Quick Steps (optional)",
+        cdBtnSave: "Save Dish",
+        cdNamePh: "e.g., Grandma's Lasagna, Salmon Bowl",
+        cdTagVal: "Custom",
+        cdTypes: [["main", "Main Dish"], ["soup", "Soup / Salad"], ["side", "Side Dish"], ["rice", "Base / Grain"]],
+        ingNamePh: "Ingredient",
+        qtyPh: "Qty",
+        unitPh: "Unit",
+        reqIngLabel: "Ingredients",
+        reqStepLabel: "Quick Steps",
+        recipeLinksTitle: "Step-by-Step Recipes & Cooking Videos",
+        recipeLinksNote: "Opens in a new tab. Your 7-day meal plan stays here.",
+        btnYoutube: "YouTube Videos",
+        btnDetailRecipe: "Allrecipes",
+        btnGoogleRecipe: "Google Search",
+        footerNote: "All meal plans, unlocked packs, and receipts stay privately on your device. (Free Web App by Silver Guide)",
+        footerGuideLink: "Watch How-To Guide (YouTube)"
       }
     };
 
@@ -1315,7 +1925,6 @@
         const found = getAllDishesByType(t).find(d => d.id === id);
         if (found) return { ...found, type: t };
       }
-      // Fallback: check even locked packs in case of shared state
       for (const p of (T().mealPacks() || [])) {
         for (const t of ["rice", "soup", "main", "side"]) {
           const found = (p.dishes?.[t] || []).find(d => d.id === id);
@@ -1325,7 +1934,6 @@
       return null;
     }
 
-    // Prioritize: (1) Fridge matches if any, (2) Unseen / not recently eaten mains, (3) Oldest seen mains (LRU)
     function rankDishes(list, fridgeList, recentIds) {
       const recent = Array.isArray(recentIds) ? recentIds : [];
       const hasFridge = Array.isArray(fridgeList) && fridgeList.length > 0;
@@ -1337,7 +1945,6 @@
         }
         const aIdx = recent.indexOf(a.id);
         const bIdx = recent.indexOf(b.id);
-        // -1 (unseen) comes FIRST, then lower index (oldest eaten) comes before higher index (most recently eaten)
         if (aIdx === -1 && bIdx !== -1) return -1;
         if (aIdx !== -1 && bIdx === -1) return 1;
         if (aIdx !== -1 && bIdx !== -1) return aIdx - bIdx;
@@ -1350,7 +1957,6 @@
         const ok = list.filter(d => !dishMatchesExclude(d, excludes));
         return ok.length ? ok : list;
       };
-
       const rices = rankDishes(filterOk(getPoolForLang(lang, "rice", customDishes, unlockedPackIds)), fridgeList, []);
       const soups = rankDishes(filterOk(getPoolForLang(lang, "soup", customDishes, unlockedPackIds)), fridgeList, []);
       const mains = rankDishes(filterOk(getPoolForLang(lang, "main", customDishes, unlockedPackIds)), fridgeList, recentMainIds);
@@ -1358,20 +1964,17 @@
 
       const mainObj = mains[offsetIdx % mains.length];
       const riceObj = rices[offsetIdx % rices.length];
-
       let soupId = "";
       if (includeSoup && !isSoupyDish(mainObj)) {
         const soupObj = soups[offsetIdx % soups.length];
         soupId = soupObj ? soupObj.id : "";
       }
-
       const desiredSides = Math.max(0, Math.min(3, Number(sideCount ?? (lang === "en" ? 1 : 2))));
       const pickedSides = [];
       for (let k = 0; k < desiredSides && k < sides.length; k++) {
         const sObj = sides[(offsetIdx * 2 + k) % sides.length];
         if (sObj && !pickedSides.includes(sObj.id)) pickedSides.push(sObj.id);
       }
-
       return {
         skipped: false,
         leftover: false,
@@ -1439,19 +2042,16 @@
         } else if (mealMode === "leftover_lunch") {
           lunchSlot = { skipped: false, leftover: true, rice: "", soup: "", main: "", sides: [] };
         } else {
-          // dinner_only
           lunchSlot = { skipped: true, leftover: false, rice: "", soup: "", main: "", sides: [] };
         }
         const dinnerSlot = makeMeal(slotCounter++);
         week.push({ dayIndex: d, lunch: lunchSlot, dinner: dinnerSlot });
       }
 
-      // Update rolling recent history (LRU without duplicates, capped so full catalog cycles cleanly!)
       const nextRecent = (recentMainIds || []).filter(id => !usedMainsThisWeek.includes(id));
       nextRecent.push(...usedMainsThisWeek);
       const maxHistory = Math.max(mains.length, 14);
       const trimmedRecent = nextRecent.length > maxHistory ? nextRecent.slice(nextRecent.length - maxHistory) : nextRecent;
-
       return { week, nextRecent: trimmedRecent };
     }
 
@@ -1476,7 +2076,7 @@
         fridgeItems: [],
         includeSoup: true,
         defaultSides: defSides,
-        optionsCollapsed: false,
+        optionsCollapsed: true,
         groceryCollapsed: false,
         collapsedDays: {},
         collapsedCats: {},
@@ -1504,6 +2104,11 @@
       if (typeof merged.defaultSides !== "number") merged.defaultSides = def.defaultSides;
       if (!merged.collapsedDays || typeof merged.collapsedDays !== "object") merged.collapsedDays = {};
       if (!merged.collapsedCats || typeof merged.collapsedCats !== "object") merged.collapsedCats = {};
+      // Default options panel to clean collapsed state on upgrade to minimal UI
+      if (merged.minimalUiInit !== true) {
+        merged.optionsCollapsed = true;
+        merged.minimalUiInit = true;
+      }
       if (!Array.isArray(merged.week) || merged.week.length !== 7) {
         const built = buildBalancedWeek(lang, {
           customDishes: merged.customDishes,
@@ -1560,7 +2165,6 @@
             };
           }
         }
-        // Carry over custom dishes, receipts, fridge items & prefs from v6 / v5 / v4 / v3
         const prevRaw = localStorage.getItem("bilingual_weekly_meal_v6")
           || localStorage.getItem("bilingual_weekly_meal_v5")
           || localStorage.getItem("bilingual_weekly_meal_v4")
@@ -1580,6 +2184,7 @@
             });
             return {
               ...makeEmptyProfile(lang, []),
+              minimalUiInit: true,
               servings: oldP.servings || 2,
               excludes,
               fridgeItems,
@@ -1601,7 +2206,10 @@
       return {
         lang: detectDeviceLang(),
         unlockedPacks: [],
-        profiles: { ko: makeEmptyProfile("ko", []), en: makeEmptyProfile("en", []) }
+        profiles: {
+          ko: { ...makeEmptyProfile("ko", []), minimalUiInit: true },
+          en: { ...makeEmptyProfile("en", []), minimalUiInit: true }
+        }
       };
     }
 
@@ -1609,7 +2217,7 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(rootState)); } catch {}
     }
 
-    // === PACK UNLOCK ENGINE (Code + ?unlock= URL param) ===
+    // === PACK UNLOCK ENGINE ===
     function unlockPacksByTokens(rawInput) {
       const tokens = String(rawInput || "")
         .split(/[\s,]+/)
@@ -1617,7 +2225,7 @@
         .filter(Boolean);
       if (!tokens.length) return { newlyUnlocked: [], alreadyUnlocked: [], invalid: [] };
 
-      const allPacks = I18N.ko.mealPacks(); // Same pack IDs and codes across ko & en
+      const allPacks = I18N.ko.mealPacks();
       const unlocked = new Set(rootState.unlockedPacks || []);
       const newlyUnlocked = [];
       const alreadyUnlocked = [];
@@ -1639,14 +2247,9 @@
           p.id.toUpperCase() === tok ||
           (p.codes || []).some(c => c.toUpperCase() === tok)
         );
-        if (!match) {
-          invalid.push(tok);
-        } else if (!unlocked.has(match.id)) {
-          unlocked.add(match.id);
-          newlyUnlocked.push(match.id);
-        } else {
-          alreadyUnlocked.push(match.id);
-        }
+        if (!match) invalid.push(tok);
+        else if (!unlocked.has(match.id)) { unlocked.add(match.id); newlyUnlocked.push(match.id); }
+        else alreadyUnlocked.push(match.id);
       });
 
       rootState.unlockedPacks = Array.from(unlocked);
@@ -1660,7 +2263,6 @@
         const unlockParam = params.get("unlock") || params.get("pack") || params.get("code");
         if (!unlockParam) return;
         const res = unlockPacksByTokens(unlockParam);
-        // Clean unlock param from address bar while keeping ?lang= if present
         params.delete("unlock");
         params.delete("pack");
         params.delete("code");
@@ -1674,14 +2276,12 @@
           setTimeout(() => {
             openPackModal();
             showToast(rootState.lang === "ko"
-              ? `🎉 유튜브 식단 팩 해금 완료! (${titles})`
-              : `🎉 Meal pack unlocked from YouTube! (${titles})`);
+              ? `유튜브 식단 팩 해금 완료: ${titles}`
+              : `Meal pack unlocked: ${titles}`);
           }, 250);
         } else if (res.alreadyUnlocked.length) {
           setTimeout(() => {
-            showToast(rootState.lang === "ko"
-              ? "✅ 이미 해금되어 있는 식단 팩입니다!"
-              : "✅ This meal pack is already unlocked!");
+            showToast(rootState.lang === "ko" ? "이미 해금되어 있는 식단 팩입니다." : "This meal pack is already unlocked.");
           }, 250);
         }
       } catch {}
@@ -1691,27 +2291,26 @@
       const input = document.getElementById("packCodeInput");
       const val = (input.value || "").trim();
       if (!val) {
-        showToast(rootState.lang === "ko" ? "유튜브 영상 속 식단 팩 코드를 입력해 주세요!" : "Please enter a meal pack code from Silver Guide!");
+        showToast(rootState.lang === "ko" ? "유튜브 영상 속 코드를 입력해 주세요." : "Please enter a code from Silver Guide.");
         return;
       }
       const res = unlockPacksByTokens(val);
       if (res.newlyUnlocked.length) {
         input.value = "";
         applyStaticLabels();
-        renderCatalogStrip();
         renderPackModal();
         const packs = T().mealPacks().filter(p => res.newlyUnlocked.includes(p.id));
         const addedMains = packs.reduce((acc, p) => acc + p.dishes.main.length, 0);
         showToast(rootState.lang === "ko"
-          ? `🎉 ${packs.length}개 식단 팩 해금 완료! 새 메인 요리 +${addedMains}가지가 추가되었습니다!`
-          : `🎉 Unlocked ${packs.length} pack(s)! Added +${addedMains} new main dishes!`);
+          ? `${packs.length}개 팩 해금 완료 — 새 메인 요리 +${addedMains}가지 추가`
+          : `Unlocked ${packs.length} pack(s) — added +${addedMains} new mains`);
       } else if (res.alreadyUnlocked.length && !res.invalid.length) {
         input.value = "";
-        showToast(rootState.lang === "ko" ? "✅ 이미 해금된 식단 팩입니다!" : "✅ Already unlocked!");
+        showToast(rootState.lang === "ko" ? "이미 해금된 식단 팩입니다." : "Already unlocked.");
       } else {
         showToast(rootState.lang === "ko"
-          ? "⚠️ 코드를 다시 확인해 주세요. Silver Guide 유튜브 영상에서 무료 코드를 확인하실 수 있습니다."
-          : "⚠️ Code not recognized. Check Silver Guide on YouTube for active free codes.");
+          ? "코드를 다시 확인해 주세요. Silver Guide 유튜브 영상에서 확인할 수 있습니다."
+          : "Code not recognized. Check Silver Guide on YouTube for active free codes.");
       }
     }
 
@@ -1726,9 +2325,9 @@
       document.getElementById("gdTitle").textContent = t.gdTitle;
       document.getElementById("gdSub").textContent = t.gdSub;
       document.getElementById("gdLinksBox").innerHTML = `
-        <a class="recipe-ext-btn recipe-ext-yt" style="justify-content:center; padding:11px 16px;" href="${g.full}" target="_blank" rel="noopener noreferrer">${t.gdFullBtn}</a>
-        <a class="recipe-ext-btn recipe-ext-site" style="justify-content:center; padding:11px 16px;" href="${g.shorts}" target="_blank" rel="noopener noreferrer">${t.gdShortsBtn}</a>
-        <a class="recipe-ext-btn recipe-ext-web" style="justify-content:center; padding:11px 16px;" href="${YOUTUBE_CHANNEL_URL}" target="_blank" rel="noopener noreferrer">${t.gdChanBtn}</a>
+        <a class="ext-link-btn primary" href="${g.full}" target="_blank" rel="noopener noreferrer">${t.gdFullBtn}</a>
+        <a class="ext-link-btn" href="${g.shorts}" target="_blank" rel="noopener noreferrer">${t.gdShortsBtn}</a>
+        <a class="ext-link-btn" href="${YOUTUBE_CHANNEL_URL}" target="_blank" rel="noopener noreferrer">${t.gdChanBtn}</a>
       `;
       document.getElementById("gdQuickTips").innerHTML = t.gdTipsHtml;
       document.getElementById("gdBtnClose").textContent = t.closeBtn;
@@ -1739,7 +2338,7 @@
       S().recentMainIds = [];
       S().weekNumber = 1;
       saveRootState();
-      renderCatalogStrip();
+      renderCatalogMeta();
       renderPackModal();
       showToast(rootState.lang === "ko" ? "메뉴 순환 기록을 초기화했습니다." : "Meal rotation history reset.");
     }
@@ -1755,11 +2354,11 @@
 
       document.getElementById("pkTitle").textContent = t.pkTitle;
       document.getElementById("pkYtBanner").innerHTML = `
-        <div style="flex:1; min-width:220px;">
-          <strong style="font-size:15px;">${t.pkYtTitle}</strong>
+        <div style="flex:1; min-width:210px;">
+          <strong style="font-size:14px;">${t.pkYtTitle}</strong>
           <p>${t.pkYtDesc}</p>
         </div>
-        <a class="yt-cta-btn" href="${YOUTUBE_CHANNEL_URL}" target="_blank" rel="noopener noreferrer">${t.pkYtBtn}</a>
+        <a class="ext-link-btn primary" href="${YOUTUBE_CHANNEL_URL}" target="_blank" rel="noopener noreferrer">${t.pkYtBtn}</a>
       `;
 
       document.getElementById("pkProgressBox").innerHTML = `
@@ -1767,41 +2366,35 @@
           <span>${t.pkProgress(curMains, maxMains, unlocked.length, packs.length)}</span>
           <span>${pct}%</span>
         </div>
-        <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:var(--green);"></div></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
       `;
 
       document.getElementById("packCodeInput").placeholder = t.pkCodePh;
       document.getElementById("btnSubmitPackCode").textContent = t.pkCodeBtn;
 
-      const starterSamples = (t.mealData().main || []).slice(0, 4).map(d => d.name);
+      const starterSamples = (t.mealData().main || []).slice(0, 4).map(d => d.name).join(" · ");
       let cardsHtml = `
         <div class="pack-card unlocked">
           <div class="pack-card-top">
             <span class="pack-card-title">${t.pkStarterTitle}</span>
             <span class="pack-status open">${t.pkStatusBase}</span>
           </div>
-          <div style="font-size:13px; color:var(--muted);">${t.pkStarterDesc}</div>
-          <div class="pack-samples">
-            ${starterSamples.map(n => `<span class="pack-sample-pill">${escapeHtml(n)}</span>`).join("")}
-            <span class="pack-sample-pill">…</span>
-          </div>
+          <div style="font-size:12.5px; color:var(--muted);">${t.pkStarterDesc}</div>
+          <div class="pack-samples">${escapeHtml(starterSamples)}${rootState.lang === "ko" ? " 등" : " & more"}</div>
         </div>
       `;
 
       cardsHtml += packs.map(p => {
         const isOpen = unlocked.includes(p.id);
-        const samples = (p.dishes?.main || []).slice(0, 4).map(d => d.name);
+        const samples = (p.dishes?.main || []).slice(0, 4).map(d => d.name).join(" · ");
         return `
           <div class="pack-card ${isOpen ? "unlocked" : ""}">
             <div class="pack-card-top">
               <span class="pack-card-title">${escapeHtml(p.badge)} · ${escapeHtml(p.title)}</span>
               <span class="pack-status ${isOpen ? "open" : "locked"}">${isOpen ? t.pkStatusOpen : t.pkStatusLocked}</span>
             </div>
-            <div style="font-size:13px; color:var(--muted);">${escapeHtml(p.desc)} · <strong>${t.pkDishSummary(p)}</strong></div>
-            <div class="pack-samples">
-              ${samples.map(n => `<span class="pack-sample-pill">${escapeHtml(n)}</span>`).join("")}
-              <span class="pack-sample-pill">+${Math.max(0, p.dishes.main.length - 4)}</span>
-            </div>
+            <div style="font-size:12.5px; color:var(--muted);">${escapeHtml(p.desc)} (${t.pkDishSummary(p)})</div>
+            <div class="pack-samples">${escapeHtml(samples)} +${Math.max(0, p.dishes.main.length - 4)}</div>
           </div>
         `;
       }).join("");
@@ -1811,34 +2404,25 @@
       const seenCount = eligibleMains.filter(d => (s.recentMainIds || []).includes(d.id)).length;
       document.getElementById("packHistoryRow").innerHTML = `
         <span>${t.pkHistoryText(seenCount, eligibleMains.length)}</span>
-        <button type="button" class="btn-skip" onclick="resetRotationHistory()">${t.pkResetHistory}</button>
+        <button type="button" class="btn-ghost" onclick="resetRotationHistory()">${t.pkResetHistory}</button>
       `;
 
-      document.getElementById("packProBox").innerHTML = t.pkProNotice;
+      document.getElementById("packProBox").textContent = t.pkProNotice;
       document.getElementById("pkBtnReplan").textContent = t.pkBtnReplan;
       document.getElementById("pkBtnClose").textContent = t.closeBtn;
     }
 
-    function renderCatalogStrip() {
+    function renderCatalogMeta() {
       const t = T();
       const s = S();
       const eligibleMains = getAllDishesByType("main").filter(d => !dishMatchesExclude(d, s.excludes));
       const poolLen = eligibleMains.length || getAllDishesByType("main").length;
-      const mealsPerWeek = s.mealMode === "both" ? 14 : 7;
-      const weeksApprox = Math.max(1, Math.floor(poolLen / mealsPerWeek));
-      const unseenCount = eligibleMains.filter(d => !(s.recentMainIds || []).includes(d.id)).length;
       const maxMains = getMaxMainCount(rootState.lang);
       const allUnlocked = (rootState.unlockedPacks || []).length >= (t.mealPacks() || []).length;
 
-      document.getElementById("catalogStrip").innerHTML = `
-        <div class="catalog-strip-info">
-          <span class="week-badge">${t.weekBadge(s.weekNumber || 1)}</span>
-          <span>${t.catalogInfo(poolLen, weeksApprox, unseenCount)}</span>
-        </div>
-        <button type="button" class="catalog-cta" onclick="openPackModal()">
-          ${allUnlocked ? t.catalogFullBtn() : t.catalogExpandBtn(maxMains)}
-        </button>
-      `;
+      document.getElementById("catalogMeta").textContent = t.catalogMeta(s.weekNumber || 1, poolLen, maxMains);
+      const expBtn = document.getElementById("btnCatalogExpand");
+      expBtn.textContent = allUnlocked ? t.catalogFullBtn() : t.catalogExpandBtn(maxMains);
     }
 
     function setLang(lang) {
@@ -1849,15 +2433,14 @@
       renderAll();
       renderDraftItems();
       renderAnalytics();
-      showToast(lang === "ko" ? "한국어 · 한식 집밥 모드로 전환했습니다!" : "Switched to English · US Home Meals mode!");
+      showToast(lang === "ko" ? "한국어 · 한식 모드로 전환했습니다." : "Switched to English · US mode.");
     }
 
-    // === MEAL MODE (Dinner Only / Leftover Lunch / Both) ===
+    // === MEAL MODE ===
     function setMealMode(mode) {
       const s = S();
       if (s.mealMode === mode) return;
       s.mealMode = mode;
-      // Adapt current week smoothly without wiping dinners!
       s.week.forEach((day, idx) => {
         if (mode === "dinner_only") {
           day.lunch = { skipped: true, leftover: false, rice: "", soup: "", main: "", sides: [] };
@@ -1874,19 +2457,19 @@
       });
       saveRootState();
       renderOptionsPanel();
-      renderCatalogStrip();
+      renderCatalogMeta();
       renderAll();
       renderAnalytics();
       const msgKo = mode === "dinner_only"
-        ? "🌙 저녁만 계획 모드로 전환했습니다! (점심 제외 · 장보기 자동 반영)"
+        ? "저녁만 계획 모드로 전환했습니다."
         : mode === "leftover_lunch"
-        ? "🍱 점심 = 전날 저녁 활용 모드로 전환했습니다! (저녁만 요리하세요)"
-        : "☀️ 점심 + 저녁 모두 계획 모드로 전환했습니다!";
+        ? "점심 = 전날 저녁 활용 모드로 전환했습니다."
+        : "점심 + 저녁 모두 계획 모드로 전환했습니다.";
       const msgEn = mode === "dinner_only"
-        ? "🌙 Switched to Dinner Only (lunches hidden & excluded from groceries)."
+        ? "Switched to Dinner Only mode."
         : mode === "leftover_lunch"
-        ? "🍱 Switched to Leftover Lunch mode (cook dinner once, enjoy leftovers next day!)."
-        : "☀️ Switched to Lunch + Dinner mode!";
+        ? "Switched to Leftover Lunch mode."
+        : "Switched to Lunch + Dinner mode.";
       showToast(rootState.lang === "ko" ? msgKo : msgEn);
     }
 
@@ -1895,8 +2478,8 @@
       saveRootState();
       renderGrocery();
       showToast(rootState.lang === "ko"
-        ? `저녁 장보기 분량을 ×${S().leftoverScale}배로 맞췄습니다.`
-        : `Updated dinner grocery quantities to ${S().leftoverScale}× for leftovers.`);
+        ? `저녁 장보기 분량을 ${S().leftoverScale}배로 적용했습니다.`
+        : `Dinner batch size set to ${S().leftoverScale}×.`);
     }
 
     function makeLunchCustom(dIdx) {
@@ -1914,10 +2497,10 @@
       S().week[dIdx].lunch = { skipped: false, leftover: true, rice: "", soup: "", main: "", sides: [] };
       saveRootState();
       renderAll();
-      showToast(rootState.lang === "ko" ? "🍱 전날 저녁 활용으로 되돌렸습니다." : "🍱 Restored to leftover lunch.");
+      showToast(rootState.lang === "ko" ? "전날 저녁 활용으로 되돌렸습니다." : "Restored to leftover lunch.");
     }
 
-    // === COLLAPSIBLE UI & OPTIONS ===
+    // === COLLAPSIBLE UI ===
     function toggleOptionsPanel() {
       S().optionsCollapsed = !S().optionsCollapsed;
       saveRootState();
@@ -1977,8 +2560,8 @@
       renderAll();
       if (added > 0) {
         showToast(rootState.lang === "ko"
-          ? `냉장고 재료 ${added}개를 추가했습니다! [재료 우선 추천]을 누르면 식단에 바로 반영됩니다.`
-          : `Added ${added} fridge item(s)! Click "Plan With Fridge" to prioritize matching recipes.`);
+          ? `냉장고 재료 ${added}개 추가 — [재료 우선 추천]을 눌러 반영하세요.`
+          : `Added ${added} fridge item(s) — click "Plan With Fridge" to apply.`);
       }
     }
 
@@ -1994,7 +2577,7 @@
       saveRootState();
       renderOptionsPanel();
       renderAll();
-      showToast(rootState.lang === "ko" ? "냉장고 재료 목록을 비웠습니다." : "Cleared fridge ingredients.");
+      showToast(rootState.lang === "ko" ? "냉장고 재료 목록을 비웠습니다." : "Cleared fridge items.");
     }
 
     function checkAllFridgeGroceryItems() {
@@ -2010,11 +2593,11 @@
       saveRootState();
       renderGrocery();
       showToast(rootState.lang === "ko"
-        ? `냉장고에 있는 재료 ${count}개를 체크했습니다.`
-        : `Checked off ${count} item(s) already in your fridge.`);
+        ? `냉장고 보유 재료 ${count}개를 체크했습니다.`
+        : `Checked off ${count} fridge item(s).`);
     }
 
-    // === SOUP & SIDE COUNT PREFERENCES ===
+    // === SOUP, SIDES, EXCLUDES ===
     function setIncludeSoup(val) {
       S().includeSoup = !!val;
       const soups = rankDishes(
@@ -2038,8 +2621,8 @@
       renderOptionsPanel();
       renderAll();
       showToast(rootState.lang === "ko"
-        ? (val ? "국을 식단에 포함했습니다 (국물 메인 요리는 중복 제외)." : "모든 식단에서 국을 제외했습니다.")
-        : (val ? "Soup included (skipped when main is already a soup/stew)." : "Removed soup from your meal plan."));
+        ? (val ? "국을 포함했습니다." : "국을 제외했습니다.")
+        : (val ? "Soup included." : "Soup removed."));
     }
 
     function setDefaultSides(count) {
@@ -2073,8 +2656,8 @@
       renderOptionsPanel();
       renderAll();
       showToast(rootState.lang === "ko"
-        ? `기본 반찬 개수를 ${desired}개로 맞췄습니다.`
-        : `Updated meals to ${desired} side dish${desired === 1 ? "" : "es"}.`);
+        ? `기본 반찬을 ${desired}개로 변경했습니다.`
+        : `Updated to ${desired} side dish${desired === 1 ? "" : "es"}.`);
     }
 
     function toggleExclude(key) {
@@ -2096,41 +2679,39 @@
       s.checked = {};
       saveRootState();
       renderOptionsPanel();
-      renderCatalogStrip();
+      renderCatalogMeta();
       renderAll();
-      showToast(rootState.lang === "ko" ? "제외 조건에 맞춰 7일 식단을 새로 구성했습니다!" : "Updated 7-day plan for your food exclusions!");
+      showToast(rootState.lang === "ko" ? "제외 조건에 맞춰 식단을 업데이트했습니다." : "Updated meal plan for exclusions.");
     }
 
     function renderOptionsPanel() {
       const t = T();
       const s = S();
       const collapsed = !!s.optionsCollapsed;
-      document.getElementById("optionsTitle").textContent = t.optionsTitle;
-      document.getElementById("btnToggleOptions").textContent = collapsed ? t.expandTxt : t.collapseTxt;
+
+      document.getElementById("btnToggleOptions").textContent = collapsed ? t.optToggleClosed : t.optToggleOpen;
       document.getElementById("optionsBody").classList.toggle("hidden", collapsed);
 
-      // Compact summary pills always visible in header
-      const pills = [];
-      const modePill = s.mealMode === "dinner_only" ? t.modePillDinner : s.mealMode === "leftover_lunch" ? t.modePillLeftover : t.modePillBoth;
-      pills.push(`<span class="summary-pill active-amber">${modePill}</span>`);
-      if (s.fridgeItems.length) {
-        pills.push(`<span class="summary-pill active-blue">🧊 ${s.fridgeItems.length}</span>`);
-      }
-      pills.push(`<span class="summary-pill ${s.includeSoup ? "active-green" : ""}">${s.includeSoup ? t.soupOn : t.soupOff}</span>`);
-      pills.push(`<span class="summary-pill active-green">🥬 ${t.sideCountUnit(s.defaultSides)}</span>`);
-      if (s.excludes.length) {
-        pills.push(`<span class="summary-pill" style="background:var(--red-soft);color:var(--red);border-color:#F0C4BF;">🚫 ${s.excludes.length}</span>`);
-      }
-      document.getElementById("optionsSummaryPills").innerHTML = pills.join("");
-
-      // Meal Mode controls
-      document.getElementById("lblMealMode").textContent = t.lblMealMode;
+      // Meal Mode buttons (always visible in top bar)
       document.getElementById("btnModeDinner").textContent = t.modeDinner;
       document.getElementById("btnModeLeftover").textContent = t.modeLeftover;
       document.getElementById("btnModeBoth").textContent = t.modeBoth;
       document.getElementById("btnModeDinner").classList.toggle("active", s.mealMode === "dinner_only");
       document.getElementById("btnModeLeftover").classList.toggle("active", s.mealMode === "leftover_lunch");
       document.getElementById("btnModeBoth").classList.toggle("active", s.mealMode === "both");
+
+      // Clean plain-text summary
+      const parts = [
+        s.includeSoup ? t.soupOn : t.soupOff,
+        `${t.lblSideCount} ${t.sideCountUnit(s.defaultSides)}`
+      ];
+      if (s.fridgeItems.length) {
+        parts.unshift(rootState.lang === "ko" ? `냉장고 ${s.fridgeItems.length}개` : `Fridge ${s.fridgeItems.length}`);
+      }
+      if (s.excludes.length) {
+        parts.push(rootState.lang === "ko" ? `제외 ${s.excludes.length}` : `${s.excludes.length} excluded`);
+      }
+      document.getElementById("optionsSummaryText").textContent = parts.join(" · ");
 
       // Fridge controls
       document.getElementById("lblFridge").textContent = t.lblFridge;
@@ -2142,13 +2723,13 @@
       clearBtn.classList.toggle("hidden", !s.fridgeItems.length);
 
       document.getElementById("fridgeChips").innerHTML = s.fridgeItems.map((item, idx) => `
-        <span class="fridge-chip">
-          🧊 ${escapeHtml(item)}
-          <button type="button" onclick="removeFridgeIngredient(${idx})" title="Remove">✕</button>
+        <span class="chip">
+          ${escapeHtml(item)}
+          <button type="button" onclick="removeFridgeIngredient(${idx})" title="Remove">×</button>
         </span>
       `).join("");
 
-      // Soup & Sides controls
+      // Soup & Sides
       document.getElementById("lblMealPrefs").textContent = t.lblMealPrefs;
       document.getElementById("btnSoupOn").textContent = t.soupOn;
       document.getElementById("btnSoupOff").textContent = t.soupOff;
@@ -2162,11 +2743,11 @@
         btn.classList.toggle("active", s.defaultSides === n);
       });
 
-      // Exclusion chips & Pro coming-soon preview
+      // Excludes & Pro preview
       document.getElementById("filterLabel").textContent = t.filterLabel;
       document.getElementById("filterChips").innerHTML = t.filters.map(([key, label]) => `
         <button class="filter-chip ${s.excludes.includes(key) ? "active" : ""}" type="button" onclick="toggleExclude('${key}')">
-          ${s.excludes.includes(key) ? "✓ " : ""}${label}
+          ${label}
         </button>
       `).join("");
 
@@ -2182,7 +2763,6 @@
       document.getElementById("langEn").classList.toggle("active", rootState.lang === "en");
       document.getElementById("hdrTitle").textContent = t.hdrTitle;
       document.getElementById("hdrSub").textContent = t.hdrSub;
-      document.getElementById("lblServings").textContent = t.servingsLbl;
       document.getElementById("servingsSelect").innerHTML = [1,2,3,4,5,6].map(n =>
         `<option value="${n}" ${S().servings === n ? "selected" : ""}>${t.servingOpt(n)}</option>`
       ).join("");
@@ -2192,14 +2772,12 @@
       const maxBuiltMains = getMaxMainCount(rootState.lang);
       document.getElementById("btnPacks").textContent = t.btnPacks(curBuiltMains, maxBuiltMains);
       document.getElementById("btnGuide").textContent = t.btnGuide;
-
       document.getElementById("btnAddDish").textContent = t.btnAddDish;
       document.getElementById("btnCopy").textContent = t.btnCopy;
       document.getElementById("btnPrint").textContent = t.btnPrint;
       document.getElementById("tabPlanner").textContent = t.tabPlanner;
       document.getElementById("tabReceipts").textContent = t.tabReceipts;
       document.getElementById("weekHeading").textContent = t.weekHeading;
-      document.getElementById("weekHint").textContent = t.weekHint;
       document.getElementById("btnCollapseDays").textContent = t.collapseAll;
       document.getElementById("btnExpandDays").textContent = t.expandAll;
       document.getElementById("groceryHeading").textContent = t.groceryHeading;
@@ -2208,7 +2786,7 @@
       document.getElementById("vpFresh").textContent = t.vpFresh;
 
       document.getElementById("recUploadTitle").textContent = t.recUploadTitle;
-      document.getElementById("recUploadDesc").innerHTML = t.recUploadDesc;
+      document.getElementById("recUploadDesc").textContent = t.recUploadDesc;
       document.getElementById("recDropLabel").textContent = t.recDropLabel;
       document.getElementById("btnPickReceipt").textContent = t.btnPickReceipt;
       document.getElementById("btnSampleReceipt").textContent = t.btnSampleReceipt;
@@ -2225,11 +2803,8 @@
       document.getElementById("lblKpiPerson").textContent = t.lblKpiPerson;
       document.getElementById("lblPriceTitle").textContent = t.lblPriceTitle;
       document.getElementById("lblPriceHint").textContent = t.lblPriceHint;
-      document.getElementById("footerTitle").textContent = t.footerTitle;
       document.getElementById("footerNote").textContent = t.footerNote;
-      document.getElementById("footerLinks").innerHTML = `
-        <button type="button" class="btn-outline" style="font-size:12.5px;" onclick="openGuideModal()">${t.footerGuideLink}</button>
-      `;
+      document.getElementById("footerGuideBtn").textContent = t.footerGuideLink;
 
       document.getElementById("pickerSearch").placeholder = t.pickerSearchPh;
       document.getElementById("mBtnCancel").textContent = t.cancelBtn;
@@ -2249,7 +2824,7 @@
       document.getElementById("rcBtnClose").textContent = t.closeBtn;
 
       renderOptionsPanel();
-      renderCatalogStrip();
+      renderCatalogMeta();
       renderGroceryPanelState();
     }
 
@@ -2280,17 +2855,13 @@
       s.weekNumber = (s.weekNumber || 1) + 1;
       s.checked = {};
       saveRootState();
-      renderCatalogStrip();
+      renderCatalogMeta();
       renderAll();
       if (notify) {
         const hasFridge = s.fridgeItems && s.fridgeItems.length > 0;
         showToast(rootState.lang === "ko"
-          ? (hasFridge
-            ? `${s.weekNumber}주차: 냉장고 재료를 우선 반영해 안 먹은 메뉴로 새로 추천했습니다!`
-            : `${s.weekNumber}주차: 지난주와 겹치지 않는 새 7일 식단을 추천했습니다!`)
-          : (hasFridge
-            ? `Week ${s.weekNumber}: Fresh 7-day plan prioritizing your fridge items!`
-            : `Week ${s.weekNumber}: Fresh 7-day plan avoiding recent meals!`));
+          ? (hasFridge ? `${s.weekNumber}주차: 냉장고 재료를 우선 반영해 새로 추천했습니다.` : `${s.weekNumber}주차: 겹치지 않는 새 7일 식단을 추천했습니다.`)
+          : (hasFridge ? `Week ${s.weekNumber}: New 7-day plan prioritizing fridge items.` : `Week ${s.weekNumber}: Fresh 7-day meal plan ready.`));
       }
     }
 
@@ -2310,9 +2881,9 @@
       s.week[dIdx][slot] = next;
       if (next.main && !s.recentMainIds.includes(next.main)) s.recentMainIds.push(next.main);
       saveRootState();
-      renderCatalogStrip();
+      renderCatalogMeta();
       renderAll();
-      showToast(rootState.lang === "ko" ? "새로운 메뉴로 바꿨습니다!" : "Swapped to a fresh meal!");
+      showToast(rootState.lang === "ko" ? "새로운 메뉴로 바꿨습니다." : "Swapped to a fresh meal.");
     }
 
     function changeServings(val) { S().servings = Number(val) || 2; saveRootState(); renderGrocery(); renderAnalytics(); }
@@ -2393,20 +2964,19 @@
         let preview = "";
         if (isCollapsed) {
           if (isDinnerOnly) {
-            preview = `<span class="day-preview">${t.dinner}: ${escapeHtml(getMealPreviewName(day.dinner, false))}</span>`;
+            preview = `<span class="day-preview">${escapeHtml(getMealPreviewName(day.dinner, false))}</span>`;
           } else {
-            preview = `<span class="day-preview">${t.lunch}: ${escapeHtml(getMealPreviewName(day.lunch, day.lunch?.leftover))} · ${t.dinner}: ${escapeHtml(getMealPreviewName(day.dinner, false))}</span>`;
+            preview = `<span class="day-preview">${t.lunch} ${escapeHtml(getMealPreviewName(day.lunch, day.lunch?.leftover))} · ${t.dinner} ${escapeHtml(getMealPreviewName(day.dinner, false))}</span>`;
           }
         }
         return `
           <div class="day-card ${isCollapsed ? "collapsed" : ""}">
             <div class="day-header" onclick="toggleDayCollapse(${dIdx})">
               <div class="day-header-left">
-                <span class="day-chevron">${isCollapsed ? "▸" : "▾"}</span>
                 <span class="day-name">${t.days[dIdx]}</span>
                 ${preview}
               </div>
-              <span class="day-tip">${dIdx < 3 ? t.dayTips[0] : dIdx < 5 ? t.dayTips[1] : t.dayTips[2]}</span>
+              <span class="day-toggle">${isCollapsed ? t.expandTxt : t.collapseTxt}</span>
             </div>
             <div class="meals-grid ${isDinnerOnly ? "single-col" : ""} ${isCollapsed ? "hidden" : ""}">
               ${isDinnerOnly ? "" : renderMealBox(dIdx, "lunch", t.lunch, day.lunch)}
@@ -2434,13 +3004,11 @@
             <div class="meal-top">
               <span class="meal-label lunch">${label}</span>
               <div class="meal-actions">
-                <button class="btn-outline" onclick="makeLunchCustom(${dIdx})">${t.btnCustomLunch}</button>
+                <button class="meal-act-btn primary" onclick="makeLunchCustom(${dIdx})">${t.btnCustomLunch}</button>
               </div>
             </div>
-            <div class="leftover-body">
-              <div class="leftover-title">${escapeHtml(title)}</div>
-              <div class="leftover-sub">${escapeHtml(sub)}</div>
-            </div>
+            <div class="leftover-title">${escapeHtml(title)}</div>
+            <div class="leftover-sub">${escapeHtml(sub)}</div>
           </div>
         `;
       }
@@ -2451,14 +3019,15 @@
             <div class="meal-top">
               <span class="meal-label ${slot}">${label}</span>
               <div class="meal-actions">
-                ${slot === "lunch" && s.mealMode === "leftover_lunch" ? `<button class="btn-skip" onclick="restoreLeftoverLunch(${dIdx})">${t.btnUseLeftover}</button>` : ""}
-                <button class="btn-outline" onclick="toggleSkip(${dIdx}, '${slot}')">${t.restoreBtn}</button>
+                ${slot === "lunch" && s.mealMode === "leftover_lunch" ? `<button class="meal-act-btn" onclick="restoreLeftoverLunch(${dIdx})">${t.btnUseLeftover}</button>` : ""}
+                <button class="meal-act-btn primary" onclick="toggleSkip(${dIdx}, '${slot}')">${t.restoreBtn}</button>
               </div>
             </div>
-            <p style="margin:12px 0 4px; color:#6C6257; font-size:14px;">${t.skippedMsg}</p>
+            <div class="leftover-sub">${t.skippedMsg}</div>
           </div>
         `;
       }
+
       const data = t.mealData();
       const rice = getDishById(meal.rice);
       const soup = getDishById(meal.soup);
@@ -2467,7 +3036,7 @@
 
       const fridgeBadgeFor = (dish) => {
         const hits = getFridgeMatchesForDish(dish, fridge);
-        return hits.length ? `<span class="badge-fridge" title="${escapeHtml(hits.join(", "))}">${t.fridgeBadge}</span>` : "";
+        return hits.length ? `<span class="tag-quiet" title="${escapeHtml(hits.join(", "))}">${t.fridgeBadge}</span>` : "";
       };
 
       return `
@@ -2475,20 +3044,19 @@
           <div class="meal-top">
             <span class="meal-label ${slot}">${label}</span>
             <div class="meal-actions">
-              <button class="btn-outline" onclick="openEdit(${dIdx}, '${slot}')">${t.chooseMenuBtn}</button>
-              <button class="btn-skip" onclick="swapSingleMeal(${dIdx}, '${slot}')">${t.swapBtn}</button>
+              <button class="meal-act-btn primary" onclick="openEdit(${dIdx}, '${slot}')">${t.chooseMenuBtn}</button>
+              <button class="meal-act-btn" onclick="swapSingleMeal(${dIdx}, '${slot}')">${t.swapBtn}</button>
               ${slot === "lunch" && s.mealMode === "leftover_lunch"
-                ? `<button class="btn-skip" onclick="restoreLeftoverLunch(${dIdx})">${t.btnUseLeftover}</button>`
-                : `<button class="btn-skip" onclick="toggleSkip(${dIdx}, '${slot}')">${t.skipBtn}</button>`}
+                ? `<button class="meal-act-btn" onclick="restoreLeftoverLunch(${dIdx})">${t.btnUseLeftover}</button>`
+                : `<button class="meal-act-btn" onclick="toggleSkip(${dIdx}, '${slot}')">${t.skipBtn}</button>`}
             </div>
           </div>
-          ${rice ? `
           <div class="dish-row">
-            <span class="dish-role">${t.roles.rice}</span>
+            <span class="dish-role">${t.roles.main}</span>
             <div>
-              <button class="dish-link" onclick="openRecipe('${rice.id}')">${escapeHtml(rice.name)}</button>${fridgeBadgeFor(rice)}
+              <button class="dish-link dish-main" onclick="openRecipe('${main.id}')">${escapeHtml(main.name)}</button>${fridgeBadgeFor(main)}
             </div>
-          </div>` : ""}
+          </div>
           ${soup ? `
           <div class="dish-row">
             <span class="dish-role">${t.roles.soup}</span>
@@ -2496,22 +3064,20 @@
               <button class="dish-link" onclick="openRecipe('${soup.id}')">${escapeHtml(soup.name)}</button>${fridgeBadgeFor(soup)}
             </div>
           </div>` : ""}
+          ${rice ? `
           <div class="dish-row">
-            <span class="dish-role">${t.roles.main}</span>
+            <span class="dish-role">${t.roles.rice}</span>
             <div>
-              <button class="dish-link dish-main" onclick="openRecipe('${main.id}')">${escapeHtml(main.name)}</button>
-              <span class="badge ${main.custom ? "badge-custom" : ""}">${escapeHtml(main.tag)}</span>
-              ${main.packBadge ? `<span class="badge badge-pack">${escapeHtml(main.packBadge)}</span>` : ""}
-              ${fridgeBadgeFor(main)}
+              <button class="dish-link" onclick="openRecipe('${rice.id}')">${escapeHtml(rice.name)}</button>${fridgeBadgeFor(rice)}
             </div>
-          </div>
+          </div>` : ""}
           ${sides.length ? `
-          <div class="dish-row" style="align-items:flex-start; margin-top:7px;">
-            <span class="dish-role" style="padding-top:3px;">${t.roles.side}</span>
-            <div class="sides-wrap">
-              ${sides.map(sd => {
+          <div class="dish-row">
+            <span class="dish-role">${t.roles.side}</span>
+            <div class="sides-inline">
+              ${sides.map((sd, idx) => {
                 const hits = getFridgeMatchesForDish(sd, fridge);
-                return `<button class="side-pill ${hits.length ? "fridge-match" : ""}" onclick="openRecipe('${sd.id}')">${hits.length ? "🧊 " : ""}${escapeHtml(sd.name)}</button>`;
+                return `${idx > 0 ? '<span class="side-sep">·</span>' : ""}<button class="dish-link" onclick="openRecipe('${sd.id}')">${escapeHtml(sd.name)}</button>${hits.length ? `<span class="tag-quiet">${t.fridgeBadge}</span>` : ""}`;
               }).join("")}
             </div>
           </div>` : ""}
@@ -2529,7 +3095,6 @@
       document.getElementById("vpCat").classList.toggle("active", view === "cat");
       document.getElementById("vpFresh").classList.toggle("active", view === "fresh");
 
-      // Show leftover batch-size selector only in leftover_lunch mode
       const scaleBar = document.getElementById("leftoverScaleBar");
       if (s.mealMode === "leftover_lunch") {
         scaleBar.classList.remove("hidden");
@@ -2550,22 +3115,18 @@
         groups = t.catOrder.map(c => ({
           id: "cat_" + c,
           title: t.catIcons[c] || c,
-          color: "#3A6B47",
-          bg: "#F4F8F5",
           items: items.filter(i => i.cat === c)
         }));
         const extra = items.filter(i => !t.catOrder.includes(i.cat));
         if (extra.length) {
-          groups.push({ id: "cat_other", title: rootState.lang === "ko" ? "🧺 기타 재료" : "🧺 Other", color: "#6C6257", bg: "#F6F2EA", items: extra });
+          groups.push({ id: "cat_other", title: rootState.lang === "ko" ? "기타 재료" : "Other", items: extra });
         }
       } else {
         const fm = t.freshMeta();
         groups = ["early", "freeze", "keep"].map(f => ({
           id: "fresh_" + f,
-          title: `${fm[f].icon} ${fm[f].label}`,
+          title: fm[f].label,
           subtitle: fm[f].desc,
-          color: f === "early" ? "#B8421B" : f === "freeze" ? "#1C5D99" : "#3A6B47",
-          bg: f === "early" ? "#FFEFE7" : f === "freeze" ? "#EAF3FC" : "#F4F8F5",
           items: items.filter(i => i.freshness === f)
         }));
       }
@@ -2575,7 +3136,7 @@
       const fridgeActionBox = document.getElementById("fridgeGroceryAction");
       if (uncheckedFridgeCount > 0) {
         fridgeActionBox.classList.remove("hidden");
-        fridgeActionBox.innerHTML = `<button class="btn-outline" style="width:100%; border-color:var(--blue); color:var(--blue);" onclick="checkAllFridgeGroceryItems()">${t.btnCheckFridgeItems(uncheckedFridgeCount)}</button>`;
+        fridgeActionBox.innerHTML = `<button class="btn btn-secondary" style="width:100%;" onclick="checkAllFridgeGroceryItems()">${t.btnCheckFridgeItems(uncheckedFridgeCount)}</button>`;
       } else {
         fridgeActionBox.classList.add("hidden");
       }
@@ -2589,13 +3150,13 @@
           const isChecked = !!s.checked[item.key];
           const inFridge = ingredientMatchesFridge(item.name, fridge);
           const freshBadge = view !== "fresh" && item.freshness === "early"
-            ? `<span class="fresh-tag fresh-early">${t.earlyBadge}</span>`
+            ? `<span class="tag-muted">${t.earlyBadge}</span>`
             : view !== "fresh" && item.freshness === "freeze"
-            ? `<span class="fresh-tag fresh-freeze">${t.freezeBadge}</span>`
+            ? `<span class="tag-muted">${t.freezeBadge}</span>`
             : "";
-          const fridgeTag = inFridge ? `<span class="fridge-tag">${t.fridgeInList}</span>` : "";
+          const fridgeTag = inFridge ? `<span class="tag-quiet">${t.fridgeInList}</span>` : "";
           const bestPrice = findBestPriceHint(item.name, priceMap);
-          const priceTag = bestPrice ? `<span class="price-mini">${escapeHtml(bestPrice.store)} $${bestPrice.price.toFixed(2)}</span>` : "";
+          const priceTag = bestPrice ? `<span class="tag-muted">${escapeHtml(bestPrice.store)} $${bestPrice.price.toFixed(2)}</span>` : "";
           const safeKey = item.key.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
           return `
             <label class="g-item ${isChecked ? "checked" : ""}">
@@ -2611,11 +3172,11 @@
         const safeCatId = g.id.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
         return `
           <div class="cat-block">
-            <div class="cat-title" style="color:${g.color}; background:${g.bg};" onclick="toggleCatCollapse('${safeCatId}')">
-              <span>${isCatCollapsed ? "▸" : "▾"} ${g.title}</span>
-              <span>${t.itemSuffix(g.items.length)}</span>
+            <div class="cat-title" onclick="toggleCatCollapse('${safeCatId}')">
+              <span>${g.title}</span>
+              <span style="color:var(--muted); font-weight:600;">${t.itemSuffix(g.items.length)}</span>
             </div>
-            ${!isCatCollapsed && g.subtitle ? `<div style="font-size:12px; color:#6C6257; margin:0 0 6px 4px;">${g.subtitle}</div>` : ""}
+            ${!isCatCollapsed && g.subtitle ? `<div style="font-size:11.5px; color:var(--muted); margin:4px 0 4px 4px;">${g.subtitle}</div>` : ""}
             ${rows}
           </div>
         `;
@@ -2630,7 +3191,7 @@
     function toggleCheck(key) { S().checked[key] = !S().checked[key]; saveRootState(); renderGrocery(); }
     function clearChecked() { S().checked = {}; saveRootState(); renderGrocery(); showToast(rootState.lang === "ko" ? "체크를 초기화했습니다." : "Grocery checks reset."); }
 
-    // === VISUAL MENU PICKER MODAL ===
+    // === MENU PICKER MODAL ===
     function openEdit(dIdx, slot) {
       const t = T();
       editingTarget = { dIdx, slot };
@@ -2642,7 +3203,7 @@
         sides: (meal.sides || []).slice(0, 3)
       };
       pickerTab = "main";
-      document.getElementById("editModalTitle").textContent = `${t.days[dIdx]} ${slot === "lunch" ? t.lunch : t.dinner} — ${t.chooseMenuBtn}`;
+      document.getElementById("editModalTitle").textContent = `${t.days[dIdx]} ${slot === "lunch" ? t.lunch : t.dinner} · ${t.chooseMenuBtn}`;
       document.getElementById("pickerSearch").value = "";
       renderPickerModal();
       document.getElementById("editModal").classList.add("open");
@@ -2663,7 +3224,7 @@
           pickerDraft.soup = "";
           showToast(rootState.lang === "ko"
             ? "국물 메인 요리여서 국을 자동으로 제외했습니다."
-            : "Main is already a soup/stew — soup removed automatically.");
+            : "Main is already a soup/stew — soup omitted automatically.");
         }
       } else if (type === "soup") {
         pickerDraft.soup = id;
@@ -2676,8 +3237,8 @@
         } else {
           if (pickerDraft.sides.length >= 3) {
             showToast(rootState.lang === "ko"
-              ? "반찬은 최대 3개까지 선택할 수 있습니다. 기존 반찬을 눌러 해제해 주세요."
-              : "You can pick up to 3 sides. Click a selected side to remove it first.");
+              ? "반찬은 최대 3개까지 선택할 수 있습니다."
+              : "You can pick up to 3 sides.");
             return;
           }
           pickerDraft.sides.push(id);
@@ -2708,8 +3269,8 @@
       const sideObjs = (pickerDraft.sides || []).map(id => getDishById(id)).filter(Boolean);
 
       document.getElementById("pickerSummary").innerHTML = `
-        <div><strong>${t.roles.main}:</strong> ${mainObj ? escapeHtml(mainObj.name) : t.noneOpt} &nbsp;|&nbsp;
-             <strong>${t.roles.soup}:</strong> ${soupObj ? escapeHtml(soupObj.name) : t.noneOpt} &nbsp;|&nbsp;
+        <div><strong>${t.roles.main}:</strong> ${mainObj ? escapeHtml(mainObj.name) : t.noneOpt} ·
+             <strong>${t.roles.soup}:</strong> ${soupObj ? escapeHtml(soupObj.name) : t.noneOpt} ·
              <strong>${t.roles.rice}:</strong> ${riceObj ? escapeHtml(riceObj.name) : t.noneOpt}</div>
         <div><strong>${t.roles.side} (${sideObjs.length}):</strong> ${sideObjs.length ? sideObjs.map(x => escapeHtml(x.name)).join(", ") : t.noneOpt}</div>
       `;
@@ -2729,11 +3290,11 @@
         helperArea.innerHTML = `
           <div class="picker-helper">
             <span>${t.sidesHelper(sideObjs.length)}</span>
-            <div style="display:flex; gap:5px; flex-wrap:wrap;">
-              <button type="button" class="btn-skip" onclick="pickerPickRandomSides(0)">${t.sidesClear}</button>
-              <button type="button" class="btn-outline" onclick="pickerPickRandomSides(1)">${t.sidesRand(1)}</button>
-              <button type="button" class="btn-outline" onclick="pickerPickRandomSides(2)">${t.sidesRand(2)}</button>
-              <button type="button" class="btn-outline" onclick="pickerPickRandomSides(3)">${t.sidesRand(3)}</button>
+            <div style="display:flex; gap:4px; flex-wrap:wrap;">
+              <button type="button" class="btn-ghost" onclick="pickerPickRandomSides(0)">${t.sidesClear}</button>
+              <button type="button" class="btn-ghost" onclick="pickerPickRandomSides(1)">${t.sidesRand(1)}</button>
+              <button type="button" class="btn-ghost" onclick="pickerPickRandomSides(2)">${t.sidesRand(2)}</button>
+              <button type="button" class="btn-ghost" onclick="pickerPickRandomSides(3)">${t.sidesRand(3)}</button>
             </div>
           </div>
         `;
@@ -2765,12 +3326,13 @@
       dishes = dishes.slice().sort((a, b) => getFridgeMatchesForDish(b, fridge).length - getFridgeMatchesForDish(a, fridge).length);
 
       let html = "";
+      const selTxt = rootState.lang === "ko" ? "선택됨" : "Selected";
       if (pickerTab === "soup" && !q) {
         const isNone = !pickerDraft.soup;
         html += `
           <button type="button" class="picker-item none-item ${isNone ? "selected" : ""}" onclick="selectPickerDish('soup', '')">
             <div><div class="picker-item-name">${t.noSoupLabel}</div></div>
-            <span class="picker-check">${isNone ? "✓" : ""}</span>
+            <span class="picker-check">${isNone ? selTxt : ""}</span>
           </button>
         `;
       } else if (pickerTab === "rice" && !q) {
@@ -2778,7 +3340,7 @@
         html += `
           <button type="button" class="picker-item none-item ${isNone ? "selected" : ""}" onclick="selectPickerDish('rice', '')">
             <div><div class="picker-item-name">${t.noRiceLabel}</div></div>
-            <span class="picker-check">${isNone ? "✓" : ""}</span>
+            <span class="picker-check">${isNone ? selTxt : ""}</span>
           </button>
         `;
       }
@@ -2793,14 +3355,14 @@
           <button type="button" class="picker-item ${isSel ? "selected" : ""}" onclick="selectPickerDish('${pickerTab}', '${d.id}')">
             <div>
               <div class="picker-item-name">
-                ${d.custom ? "★ " : ""}${escapeHtml(d.name)}
-                <span class="badge ${d.custom ? "badge-custom" : ""}">${escapeHtml(d.tag)}</span>
-                ${d.packBadge ? `<span class="badge badge-pack">${escapeHtml(d.packBadge)}</span>` : ""}
-                ${hits.length ? `<span class="badge-fridge">🧊 ${escapeHtml(hits.join(", "))}</span>` : ""}
+                ${escapeHtml(d.name)}
+                <span class="tag-muted">${escapeHtml(d.tag)}</span>
+                ${d.packBadge ? `<span class="tag-muted">${escapeHtml(d.packBadge)}</span>` : ""}
+                ${hits.length ? `<span class="tag-quiet">${t.fridgeBadge}: ${escapeHtml(hits.join(", "))}</span>` : ""}
               </div>
               <div class="picker-item-sub">${escapeHtml(ingPreview)}</div>
             </div>
-            <span class="picker-check">${isSel ? "✓" : ""}</span>
+            <span class="picker-check">${isSel ? selTxt : ""}</span>
           </button>
         `;
       }).join("");
@@ -2822,7 +3384,7 @@
       saveRootState();
       closeModal("editModal");
       renderAll();
-      showToast(rootState.lang === "ko" ? "메뉴와 장보기 목록을 업데이트했습니다!" : "Meal & grocery list updated!");
+      showToast(rootState.lang === "ko" ? "메뉴와 장보기 목록을 업데이트했습니다." : "Meal & grocery list updated.");
     }
 
     // === CUSTOM DISHES ===
@@ -2858,7 +3420,7 @@
         <select class="ci-cat">
           ${t.catOrder.map(c => `<option value="${c}" ${defCat === c ? "selected" : ""}>${t.catIcons[c] || c}</option>`).join("")}
         </select>
-        <button type="button" class="btn-danger" onclick="this.parentElement.remove()">${t.delBtn}</button>
+        <button type="button" class="btn-danger-ghost" onclick="this.parentElement.remove()">${t.delBtn}</button>
       `;
       box.appendChild(row);
     }
@@ -2866,10 +3428,10 @@
     function saveNewDish() {
       const t = T();
       const name = document.getElementById("newDishName").value.trim();
-      if (!name) { showToast(rootState.lang === "ko" ? "요리 이름을 입력해 주세요!" : "Please enter a dish name!"); return; }
+      if (!name) { showToast(rootState.lang === "ko" ? "요리 이름을 입력해 주세요." : "Please enter a dish name."); return; }
       const type = document.getElementById("newDishType").value;
       const tag = document.getElementById("newDishTag").value.trim() || t.cdTagVal;
-      const steps = document.getElementById("newDishSteps").value.trim() || (rootState.lang === "ko" ? "우리 집만의 레시피로 맛있게 조리합니다." : "Cook according to your favorite family recipe.");
+      const steps = document.getElementById("newDishSteps").value.trim() || (rootState.lang === "ko" ? "우리 집만의 레시피로 조리합니다." : "Cook according to your family recipe.");
       const rows = Array.from(document.querySelectorAll("#customIngRows .ing-edit-row"));
       const ingredients = rows.map(r => {
         const n = r.querySelector(".ci-name").value.trim();
@@ -2879,13 +3441,13 @@
         if (!n) return null;
         return { name: n, qty: q, unit: u, cat: c };
       }).filter(Boolean);
-      if (!ingredients.length) { showToast(rootState.lang === "ko" ? "재료를 1가지 이상 입력해 주세요!" : "Add at least 1 ingredient!"); return; }
+      if (!ingredients.length) { showToast(rootState.lang === "ko" ? "재료를 1가지 이상 입력해 주세요." : "Add at least 1 ingredient."); return; }
       const newDish = { id: "custom_" + Date.now(), type, name, tag, custom: true, ingredients, steps };
       S().customDishes = [newDish, ...(S().customDishes || [])];
       saveRootState();
       renderMyCustomDishes();
-      renderCatalogStrip();
-      showToast(rootState.lang === "ko" ? `'${name}' 메뉴를 추가했습니다!` : `Added '${name}' to your dishes!`);
+      renderCatalogMeta();
+      showToast(rootState.lang === "ko" ? `'${name}' 메뉴를 추가했습니다.` : `Added '${name}'.`);
       document.getElementById("newDishName").value = "";
     }
 
@@ -2893,7 +3455,7 @@
       S().customDishes = (S().customDishes || []).filter(d => d.id !== id);
       saveRootState();
       renderMyCustomDishes();
-      renderCatalogStrip();
+      renderCatalogMeta();
       renderAll();
     }
 
@@ -2902,21 +3464,21 @@
       const list = S().customDishes || [];
       const box = document.getElementById("myCustomDishesBox");
       if (!list.length) {
-        box.innerHTML = `<div class="hint">${rootState.lang === "ko" ? "아직 직접 추가한 메뉴가 없습니다." : "No custom dishes added yet."}</div>`;
+        box.innerHTML = `<div class="hint">${rootState.lang === "ko" ? "직접 추가한 메뉴가 없습니다." : "No custom dishes added yet."}</div>`;
         return;
       }
       box.innerHTML = `
-        <div style="font-weight:800; font-size:14px; margin-bottom:8px; color:#5C32A8;">★ ${rootState.lang === "ko" ? `내가 추가한 메뉴 (${list.length}개)` : `My Custom Dishes (${list.length})`}</div>
+        <div style="font-weight:700; font-size:13px; margin-bottom:8px; color:var(--ink-2);">${rootState.lang === "ko" ? `내가 추가한 메뉴 (${list.length})` : `My Custom Dishes (${list.length})`}</div>
         ${list.map(d => `
-          <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #F1EAE0; font-size:14px;">
-            <span><strong>${escapeHtml(d.name)}</strong> <span class="badge badge-custom">${escapeHtml(d.tag)}</span></span>
-            <button class="btn-danger" onclick="deleteCustomDish('${d.id}')">${t.delBtn}</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border-soft); font-size:13.5px;">
+            <span><strong>${escapeHtml(d.name)}</strong> <span class="tag-muted">${escapeHtml(d.tag)}</span></span>
+            <button class="btn-danger-ghost" onclick="deleteCustomDish('${d.id}')">${t.delBtn}</button>
           </div>
         `).join("")}
       `;
     }
 
-    // === RECIPE DETAIL MODAL ===
+    // === RECIPE DETAIL ===
     function openRecipe(id) {
       const t = T();
       const s = S();
@@ -2926,7 +3488,7 @@
       const mult = (s.servings / 2) * sc;
       document.getElementById("recipeTitle").textContent = `${dish.name} (${t.servingsBadge(s.servings, sc)})`;
       document.getElementById("recipeIng").innerHTML =
-        `<strong>${t.reqIngLabel}</strong> ` +
+        `<strong>${t.reqIngLabel}:</strong> ` +
         dish.ingredients.map(i => `${escapeHtml(i.name)} ${formatQty(i.qty * mult)} ${escapeHtml(i.unit)}`).join(", ");
       document.getElementById("recipeSteps").innerHTML = `<strong>${t.reqStepLabel}</strong><br/>${escapeHtml(dish.steps)}`;
       const isKo = rootState.lang === "ko";
@@ -2942,9 +3504,9 @@
       document.getElementById("recipeLinks").innerHTML = `
         <div class="recipe-links-title">${t.recipeLinksTitle}</div>
         <div class="recipe-links-grid">
-          <a class="recipe-ext-btn recipe-ext-yt" href="${ytUrl}" target="_blank" rel="noopener noreferrer">${t.btnYoutube}</a>
-          <a class="recipe-ext-btn recipe-ext-site" href="${siteUrl}" target="_blank" rel="noopener noreferrer">${t.btnDetailRecipe}</a>
-          <a class="recipe-ext-btn recipe-ext-web" href="${webUrl}" target="_blank" rel="noopener noreferrer">${t.btnGoogleRecipe}</a>
+          <a class="ext-link-btn primary" href="${ytUrl}" target="_blank" rel="noopener noreferrer">${t.btnYoutube}</a>
+          <a class="ext-link-btn" href="${siteUrl}" target="_blank" rel="noopener noreferrer">${t.btnDetailRecipe}</a>
+          <a class="ext-link-btn" href="${webUrl}" target="_blank" rel="noopener noreferrer">${t.btnGoogleRecipe}</a>
         </div>
         <p class="recipe-links-note">${t.recipeLinksNote}</p>
       `;
@@ -2959,7 +3521,7 @@
       const items = computeGroceries().filter(i => !s.checked[i.key]);
       const sc = s.mealMode === "leftover_lunch" ? (s.leftoverScale || 1) : 1;
       const shareUrl = location.hostname.includes("github.io") ? location.href.split("?")[0] : "https://silvershinepark-rgb.github.io/weekly-meal-app/";
-      const lines = [rootState.lang === "ko" ? `🛒 7일 장보기 리스트 (${t.servingsBadge(s.servings, sc)})` : `🛒 7-Day Grocery List (${t.servingsBadge(s.servings, sc)})`];
+      const lines = [rootState.lang === "ko" ? `7일 장보기 리스트 (${t.servingsBadge(s.servings, sc)})` : `7-Day Grocery List (${t.servingsBadge(s.servings, sc)})`];
       t.catOrder.forEach(c => {
         const list = items.filter(i => i.cat === c);
         if (!list.length) return;
@@ -2968,12 +3530,12 @@
       });
       const extra = items.filter(i => !t.catOrder.includes(i.cat));
       if (extra.length) {
-        lines.push("", rootState.lang === "ko" ? "[🧺 기타]" : "[🧺 Other]");
+        lines.push("", rootState.lang === "ko" ? "[기타]" : "[Other]");
         extra.forEach(i => lines.push(`- ${i.name}: ${formatQty(i.qty)} ${i.unit}`));
       }
-      lines.push("", rootState.lang === "ko" ? `👉 무료 집밥 식단 앱: ${shareUrl}` : `👉 Made with Free 7-Day Meal Planner: ${shareUrl}`);
+      lines.push("", shareUrl);
       navigator.clipboard.writeText(lines.join("\n")).then(() => {
-        showToast(rootState.lang === "ko" ? "카테고리별 장보기 목록을 복사했습니다! 카톡·메모장에 붙여넣기 하세요." : "Category grocery list copied! Paste it into Notes or Messages.");
+        showToast(rootState.lang === "ko" ? "장보기 목록을 복사했습니다." : "Grocery list copied.");
       }).catch(() => showToast("Copy failed"));
     }
 
@@ -2984,7 +3546,7 @@
         <div class="edit-row">
           <input placeholder="${t.ingNamePh}" value="${escapeHtml(it.name || "")}" oninput="draftReceiptItems[${idx}].name=this.value" />
           <input type="number" step="0.01" placeholder="$ Price" value="${escapeHtml(it.price)}" oninput="draftReceiptItems[${idx}].price=this.value; updateDraftTotal();" />
-          <button class="btn-danger" onclick="draftReceiptItems.splice(${idx},1); renderDraftItems();">${t.delBtn}</button>
+          <button class="btn-danger-ghost" onclick="draftReceiptItems.splice(${idx},1); renderDraftItems();">${t.delBtn}</button>
         </div>
       `).join("");
       updateDraftTotal();
@@ -3001,14 +3563,14 @@
       if (!file) return;
       const status = document.getElementById("ocrStatus");
       status.classList.remove("hidden");
-      status.textContent = rootState.lang === "ko" ? "🔍 영수증 글자를 무료로 읽고 있습니다... (5~10초 소요)" : "🔍 Reading receipt privately in your browser (free OCR)...";
+      status.textContent = rootState.lang === "ko" ? "영수증을 읽고 있습니다... (5~10초 소요)" : "Reading receipt privately in your browser...";
       try {
-        if (!window.Tesseract) throw new Error("OCR still loading — please try again in a second.");
+        if (!window.Tesseract) throw new Error("OCR still loading — please try again.");
         const ocrLang = rootState.lang === "ko" ? "eng+kor" : "eng";
         const result = await window.Tesseract.recognize(file, ocrLang, {
           logger: m => {
             if (m.status === "recognizing text") {
-              status.textContent = `🔍 ${rootState.lang === "ko" ? "영수증 인식 중" : "Scanning receipt"}... ${Math.round((m.progress || 0) * 100)}%`;
+              status.textContent = `${rootState.lang === "ko" ? "영수증 인식 중" : "Scanning receipt"}... ${Math.round((m.progress || 0) * 100)}%`;
             }
           }
         });
@@ -3023,14 +3585,14 @@
           draftReceiptItems = parsed;
           renderDraftItems();
           status.textContent = rootState.lang === "ko"
-            ? `✅ ${parsed.length}개 품목과 가격을 찾았습니다! 아래에서 확인 후 저장을 누르세요.`
-            : `✅ Found ${parsed.length} items! Review below and click Save.`;
+            ? `${parsed.length}개 품목을 찾았습니다. 확인 후 저장을 누르세요.`
+            : `Found ${parsed.length} items. Review below and click Save.`;
         } else {
           status.textContent = rootState.lang === "ko"
-            ? "⚠️ 자동 인식이 어려운 사진입니다. 아래 칸에 직접 입력해 주세요."
-            : "⚠️ Could not parse prices clearly — please enter or adjust items below.";
+            ? "자동 인식이 어려운 사진입니다. 아래 칸에 직접 입력해 주세요."
+            : "Could not parse prices clearly — please enter items below.";
         }
-      } catch (err) { status.textContent = "⚠️ " + err.message; }
+      } catch (err) { status.textContent = err.message; }
       input.value = "";
     }
 
@@ -3054,7 +3616,7 @@
       const store = document.getElementById("recStore").value.trim() || T().defaultStoreName;
       const date = document.getElementById("recDate").value || new Date().toISOString().slice(0, 10);
       const items = draftReceiptItems.map(it => ({ name: (it.name || "").trim(), price: parseFloat(it.price) || 0 })).filter(it => it.name && it.price > 0);
-      if (!items.length) { showToast(rootState.lang === "ko" ? "품목명과 가격($)을 입력해 주세요!" : "Enter at least 1 item & price!"); return; }
+      if (!items.length) { showToast(rootState.lang === "ko" ? "품목명과 가격($)을 입력해 주세요." : "Enter at least 1 item & price."); return; }
       const total = items.reduce((s, i) => s + i.price, 0);
       S().receipts = [{ id: "rec_" + Date.now(), store, date, total, items }, ...(S().receipts || [])];
       saveRootState();
@@ -3062,7 +3624,7 @@
       renderDraftItems();
       renderAnalytics();
       renderGrocery();
-      showToast(`${store} ($${total.toFixed(2)}) saved!`);
+      showToast(`${store} ($${total.toFixed(2)}) saved.`);
     }
 
     function deleteReceipt(id) { S().receipts = (S().receipts || []).filter(r => r.id !== id); saveRootState(); renderAnalytics(); renderGrocery(); }
@@ -3095,7 +3657,7 @@
       saveRootState();
       renderAnalytics();
       renderGrocery();
-      showToast(rootState.lang === "ko" ? "샘플 영수증 2건을 불러왔습니다!" : "Loaded 2 sample grocery receipts!");
+      showToast(rootState.lang === "ko" ? "샘플 영수증 2건을 불러왔습니다." : "Loaded 2 sample receipts.");
     }
 
     function renderAnalytics() {
@@ -3128,14 +3690,13 @@
         storeTotals[key] = (storeTotals[key] || 0) + (Number(r.total) || 0);
       });
       const storeNames = Object.keys(storeTotals);
-      document.getElementById("storeBarsContainer").innerHTML = storeNames.length ? storeNames.map((name, idx) => {
+      document.getElementById("storeBarsContainer").innerHTML = storeNames.length ? storeNames.map(name => {
         const val = storeTotals[name] || 0;
         const pct = totalSpend > 0 ? Math.round((val / totalSpend) * 100) : 0;
-        const color = BAR_COLORS[idx % BAR_COLORS.length];
         return `
           <div class="bar-row">
-            <div class="bar-head"><span>🏪 ${escapeHtml(name)}</span><span>$${val.toFixed(2)} (${pct}%)</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${color};"></div></div>
+            <div class="bar-head"><span>${escapeHtml(name)}</span><span>$${val.toFixed(2)} (${pct}%)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
           </div>
         `;
       }).join("") : `<p class="hint" style="margin:0;">${t.emptyHist}</p>`;
@@ -3143,7 +3704,7 @@
       const priceMap = buildLatestPriceMap();
       const entries = Object.values(priceMap).sort((a, b) => a[0].label.localeCompare(b[0].label, rootState.lang));
       if (!entries.length) {
-        document.getElementById("priceTableContainer").innerHTML = `<p style="color:#6C6257; font-size:14.5px;">${t.emptyReceipts}</p>`;
+        document.getElementById("priceTableContainer").innerHTML = `<p class="hint">${t.emptyReceipts}</p>`;
       } else {
         document.getElementById("priceTableContainer").innerHTML = `
           <table>
@@ -3159,8 +3720,8 @@
                   <tr>
                     <td><strong>${escapeHtml(best.label)}</strong></td>
                     <td class="price-cell">$${best.price.toFixed(2)}</td>
-                    <td><span class="best-badge">🏆 ${escapeHtml(best.store)}</span></td>
-                    <td style="font-size:13px; color:#6C6257;">$${avg.toFixed(2)} · ${list.length}x${diff}</td>
+                    <td><span class="tag-quiet" style="margin-left:0;">${escapeHtml(best.store)}</span></td>
+                    <td style="font-size:12.5px; color:var(--muted);">$${avg.toFixed(2)} · ${list.length}x${diff}</td>
                   </tr>
                 `;
               }).join("")}
@@ -3174,11 +3735,11 @@
         histBox.innerHTML = `<p class="hint">${t.emptyHist}</p>`;
       } else {
         histBox.innerHTML = receipts.map(r => `
-          <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid #F1EAE0; font-size:14px;">
-            <div><strong>🧾 ${escapeHtml(r.store)}</strong> <span style="color:#6C6257; margin-left:6px;">${escapeHtml(r.date)} · ${r.items.length}</span></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border-soft); font-size:13.5px;">
+            <div><strong>${escapeHtml(r.store)}</strong> <span style="color:var(--muted); margin-left:6px;">${escapeHtml(r.date)} · ${r.items.length}</span></div>
             <div style="display:flex; align-items:center; gap:10px;">
-              <strong style="color:var(--amber);">$${Number(r.total).toFixed(2)}</strong>
-              <button class="btn-danger" onclick="deleteReceipt('${r.id}')">${t.delBtn}</button>
+              <strong>$${Number(r.total).toFixed(2)}</strong>
+              <button class="btn-danger-ghost" onclick="deleteReceipt('${r.id}')">${t.delBtn}</button>
             </div>
           </div>
         `).join("");
@@ -3190,7 +3751,7 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
     }
 
     function renderAll() { renderWeek(); renderGrocery(); }

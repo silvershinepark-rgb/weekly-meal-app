@@ -3,9 +3,9 @@
 // Organized by grocery category with anti-waste freshness tags. Quantities are for 2 servings.
 
 window.FRESHNESS_META_EN = {
-  "early": { icon: "🔥", label: "Cook Early (Days 1–3)", desc: "Delicate fish & greens stay freshest early in the plan" },
-  "freeze": { icon: "❄️", label: "Portion & Freeze", desc: "Divide meats & seafood into meal-sized freezer bags — zero waste" },
-  "keep": { icon: "📦", label: "Lasts All Week", desc: "Root veggies, grains & pantry staples stay fresh 7+ days" }
+  "early": { icon: "", label: "Cook Early (Days 1–3)", desc: "Delicate fish & greens stay freshest early in the plan" },
+  "freeze": { icon: "", label: "Portion & Freeze", desc: "Divide meats & seafood into meal-sized freezer bags" },
+  "keep": { icon: "", label: "Lasts All Week", desc: "Root veggies, grains & pantry staples stay fresh 7+ days" }
 };
 
 window.classifyIngredientEN = function(name, cat) {

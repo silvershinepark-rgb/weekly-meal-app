@@ -6,7 +6,7 @@ window.MEAL_PACKS_EN = [
   {
     id: "month2_home",
     codes: ["HOME2", "SILVER2", "MONTH2"],
-    badge: "🏠 Month 2",
+    badge: "Month 2",
     title: "Home Comfort Pack (Month 2)",
     desc: "14 timeless family-favorite dinners plus 10 hearty soups, sides & bases for Month 2.",
     dishes: {
@@ -254,7 +254,7 @@ window.MEAL_PACKS_EN = [
   {
     id: "quick15",
     codes: ["QUICK15", "FAST15", "EASY15"],
-    badge: "⚡ 15-Min Fast",
+    badge: "15-Min Fast",
     title: "15-Minute Weeknight Pack",
     desc: "14 ultra-fast one-pan dinners & bowls for busy evenings, plus 8 quick soups & sides.",
     dishes: {
@@ -476,7 +476,7 @@ window.MEAL_PACKS_EN = [
   {
     id: "seasonal_winter",
     codes: ["WINTER26", "WARM3", "COZY3"],
-    badge: "❄️ Month 3·Cozy",
+    badge: "Month 3",
     title: "Cozy Winter & Stew Pack (Month 3)",
     desc: "14 warming braises, roasts, and hearty skillets plus 9 comforting winter soups & sides.",
     dishes: {
@@ -715,7 +715,7 @@ window.MEAL_PACKS_EN = [
   {
     id: "global_fresh",
     codes: ["GLOBAL3", "WORLD3", "FRESH3"],
-    badge: "🌍 Global & Fresh",
+    badge: "Global & Fresh",
     title: "Global & Light Bowls Pack",
     desc: "14 vibrant Mediterranean, Asian & fresh bowl dinners plus 8 light soups & sides.",
     dishes: {

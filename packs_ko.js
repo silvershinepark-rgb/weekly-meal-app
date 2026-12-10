@@ -5,7 +5,7 @@ window.MEAL_PACKS_KO = [
   {
     id: "month2_home",
     codes: ["HOME2", "SILVER2", "MONTH2"],
-    badge: "🏠 2개월차",
+    badge: "2개월차",
     title: "따뜻한 집밥 확장 팩",
     desc: "매주 돌려 먹어도 질리지 않는 한국인 최애 집밥 메인 14종 + 국·반찬·밥 10종",
     dishes: {
@@ -255,7 +255,7 @@ window.MEAL_PACKS_KO = [
   {
     id: "quick15",
     codes: ["QUICK15", "FAST15", "EASY15"],
-    badge: "⚡ 15분 초간단",
+    badge: "15분 초간단",
     title: "평일 원팬·덮밥 팩",
     desc: "퇴근 후 설거지까지 줄여 주는 초스피드 덮밥·볶음·원팬 메인 14종 + 8종",
     dishes: {
@@ -484,7 +484,7 @@ window.MEAL_PACKS_KO = [
   {
     id: "seasonal_winter",
     codes: ["WINTER26", "WARM3", "COZY3"],
-    badge: "❄️ 3개월차",
+    badge: "3개월차",
     title: "겨울 따뜻한 전골 & 보양 팩",
     desc: "몸을 녹여 주는 전골·찜·수제 보양 메인 14종 + 깊은 국물·겨울 반찬 9종",
     dishes: {
@@ -726,7 +726,7 @@ window.MEAL_PACKS_KO = [
   {
     id: "global_fresh",
     codes: ["GLOBAL3", "WORLD3", "FRESH3"],
-    badge: "🌍 세계·건강",
+    badge: "세계·건강",
     title: "세계 가정식 & 가벼운 건강 팩",
     desc: "지중해·아시안·브런치 스타일의 색다른 집밥 메인 14종 + 8종",
     dishes: {
