@@ -574,6 +574,7 @@
           </div>
           <button id="btnAuto" class="btn btn-gold" onclick="generateWeek(true)"></button>
           <button id="btnPacks" class="btn btn-pack" onclick="openPackModal()"></button>
+          <button id="btnGuide" class="btn btn-white" onclick="openGuideModal()"></button>
           <button id="btnAddDish" class="btn btn-white" onclick="openAddDish()"></button>
           <button id="btnCopy" class="btn btn-white" onclick="copyGroceryList()"></button>
           <button id="btnPrint" class="btn btn-white" onclick="window.print()"></button>
@@ -781,6 +782,7 @@
   <footer>
     <div id="footerTitle" class="footer-title"></div>
     <div id="footerNote" class="footer-note"></div>
+    <div id="footerLinks" style="margin-top:6px;"></div>
   </footer>
 
   <!-- Modal 1: Menu Picker & Meal Customizer -->
@@ -857,14 +859,37 @@
     </div>
   </div>
 
+  <!-- Modal 5: YouTube How-To Guide -->
+  <div id="guideModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('guideModal')">
+    <div class="modal">
+      <h3 id="gdTitle"></h3>
+      <p id="gdSub" class="hint" style="margin:0 0 14px 0; font-size:14px;"></p>
+      <div id="gdLinksBox" style="display:flex; flex-direction:column; gap:9px; margin-bottom:16px;"></div>
+      <div id="gdQuickTips" style="background:#F8F4EC; border:1px solid var(--border); border-radius:12px; padding:12px 14px; font-size:13.5px; line-height:1.7;"></div>
+      <div class="modal-footer">
+        <button id="gdBtnClose" class="btn btn-gold" type="button" onclick="closeModal('guideModal')"></button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
-  <script src="./data.js"></script>
-  <script src="./packs_ko.js"></script>
-  <script src="./data_en.js"></script>
-  <script src="./packs_en.js"></script>
+  <script src="./data.js?v=3"></script>
+  <script src="./packs_ko.js?v=3"></script>
+  <script src="./data_en.js?v=3"></script>
+  <script src="./packs_en.js?v=3"></script>
   <script>
     const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@SilverGuideHub";
+    const YOUTUBE_GUIDES = {
+      ko: {
+        full: "https://youtu.be/VC2nkmVaWCc",
+        shorts: "https://youtube.com/shorts/6tA2qmgSI6M"
+      },
+      en: {
+        full: "https://youtu.be/GVl0zEf0vEk",
+        shorts: "https://youtube.com/shorts/oCHhWCB6Gow"
+      }
+    };
     const MASTER_UNLOCK_CODES = ["SILVER3M", "ALL3M", "SILVERALL"];
 
     const EXCLUDE_RULES = {
@@ -884,6 +909,7 @@
         servingOpt: n => `${n}인분`,
         btnAuto: "🎲 7일 새로 추천",
         btnPacks: (cur, max) => `🎁 식단 팩 (${cur}/${max})`,
+        btnGuide: "📺 사용법",
         btnAddDish: "➕ 내 메뉴 추가",
         btnCopy: "📋 장보기 복사",
         btnPrint: "🖨️ 인쇄",
@@ -1020,7 +1046,14 @@
         btnDetailRecipe: "📖 만개의레시피 자세히 보기",
         btnGoogleRecipe: "🔍 구글 사진 레시피 검색",
         footerTitle: "🍚 우리 집 7일 집밥 식단 v3 · 최대 3개월 중복 방지 · 카테고리별 장보기",
-        footerNote: "모든 식단·해금 팩·내 메뉴·영수증 기록은 내 기기에만 안전하게 저장됩니다. (Silver Guide 무료 웹앱)"
+        footerNote: "모든 식단·해금 팩·내 메뉴·영수증 기록은 내 기기에만 안전하게 저장됩니다. (Silver Guide 무료 웹앱)",
+        footerGuideLink: "📺 사용법 영상 다시 보기 (Silver Guide YouTube)",
+        gdTitle: "📺 7일 집밥 식단 웹앱 사용법 영상",
+        gdSub: "영상을 새 창에서 열어 보셔도 지금 작성 중인 식단과 장보기 리스트는 그대로 안전하게 유지됩니다.",
+        gdFullBtn: "🎬 상세 사용법 본 영상 보기 (2분 51초 · YouTube)",
+        gdShortsBtn: "⚡ 1분 핵심 요약 쇼츠 보기 (58초 · YouTube Shorts)",
+        gdChanBtn: "🎁 Silver Guide 유튜브 채널 (무료 2~3개월 식단 팩 코드)",
+        gdTipsHtml: "<strong>💡 30초 빠른 사용 팁</strong><br/>1. <strong>🍽️ 끼니 구성</strong>에서 <em>저녁만</em> 또는 <em>점심=전날 저녁 활용</em>을 고르세요.<br/>2. <strong>🧊 냉장고 재료</strong>를 입력하고 <em>재료 우선 추천</em>을 누르면 남은 재료 요리가 먼저 나옵니다.<br/>3. 요리 이름을 누르면 <strong>레시피·유튜브 요리 영상</strong>이 열리고, <strong>[📋 메뉴 선택]</strong>에서 원하는 요리로 바로 바꿀 수 있어요."
       },
       en: {
         hdrTitle: "🍽️ 7-Day Home Meal Planner · Grocery List & Price Tracker",
@@ -1029,6 +1062,7 @@
         servingOpt: n => `${n} ${n === 1 ? "person" : "people"}`,
         btnAuto: "🎲 Re-Plan 7 Days",
         btnPacks: (cur, max) => `🎁 Meal Packs (${cur}/${max})`,
+        btnGuide: "📺 Guide",
         btnAddDish: "➕ Add My Dish",
         btnCopy: "📋 Copy Grocery List",
         btnPrint: "🖨️ Print",
@@ -1165,7 +1199,14 @@
         btnDetailRecipe: "📖 Allrecipes Step-by-Step",
         btnGoogleRecipe: "🔍 Search Google Recipes",
         footerTitle: "🍽️ 7-Day Home Meal Planner v3 · Up to 3-Month No-Repeat Rotation · Category Grocery List",
-        footerNote: "All meal plans, unlocked packs, custom dishes, and receipts stay privately on your device. (Free Web App by Silver Guide)"
+        footerNote: "All meal plans, unlocked packs, custom dishes, and receipts stay privately on your device. (Free Web App by Silver Guide)",
+        footerGuideLink: "📺 Watch How-To Video Guide (Silver Guide YouTube)",
+        gdTitle: "📺 How-To Video Guide (Silver Guide)",
+        gdSub: "Videos open in a new tab so your 7-day meal plan and grocery list stay right where you left them.",
+        gdFullBtn: "🎬 Watch Full Walkthrough Video (2m 34s · YouTube)",
+        gdShortsBtn: "⚡ Watch 50-Second Quick Overview (YouTube Shorts)",
+        gdChanBtn: "🎁 Silver Guide YouTube Channel (Free 3-Month Pack Codes)",
+        gdTipsHtml: "<strong>💡 30-Second Quick Tips</strong><br/>1. Pick <strong>Dinner Only</strong> or <strong>Leftover Lunch</strong> in <em>Daily Meals</em>.<br/>2. Type ingredients in your fridge and click <em>Plan With Fridge</em> to use leftovers first.<br/>3. Click any dish for recipes &amp; cooking videos, or click <strong>[📋 Choose Menu]</strong> to swap from the full list."
       }
     };
 
@@ -1679,6 +1720,21 @@
       document.getElementById("packModal").classList.add("open");
     }
 
+    function openGuideModal() {
+      const t = T();
+      const g = YOUTUBE_GUIDES[rootState.lang] || YOUTUBE_GUIDES.en;
+      document.getElementById("gdTitle").textContent = t.gdTitle;
+      document.getElementById("gdSub").textContent = t.gdSub;
+      document.getElementById("gdLinksBox").innerHTML = `
+        <a class="recipe-ext-btn recipe-ext-yt" style="justify-content:center; padding:11px 16px;" href="${g.full}" target="_blank" rel="noopener noreferrer">${t.gdFullBtn}</a>
+        <a class="recipe-ext-btn recipe-ext-site" style="justify-content:center; padding:11px 16px;" href="${g.shorts}" target="_blank" rel="noopener noreferrer">${t.gdShortsBtn}</a>
+        <a class="recipe-ext-btn recipe-ext-web" style="justify-content:center; padding:11px 16px;" href="${YOUTUBE_CHANNEL_URL}" target="_blank" rel="noopener noreferrer">${t.gdChanBtn}</a>
+      `;
+      document.getElementById("gdQuickTips").innerHTML = t.gdTipsHtml;
+      document.getElementById("gdBtnClose").textContent = t.closeBtn;
+      document.getElementById("guideModal").classList.add("open");
+    }
+
     function resetRotationHistory() {
       S().recentMainIds = [];
       S().weekNumber = 1;
@@ -2135,6 +2191,7 @@
       const curBuiltMains = getPoolForLang(rootState.lang, "main", [], rootState.unlockedPacks).length;
       const maxBuiltMains = getMaxMainCount(rootState.lang);
       document.getElementById("btnPacks").textContent = t.btnPacks(curBuiltMains, maxBuiltMains);
+      document.getElementById("btnGuide").textContent = t.btnGuide;
 
       document.getElementById("btnAddDish").textContent = t.btnAddDish;
       document.getElementById("btnCopy").textContent = t.btnCopy;
@@ -2170,6 +2227,9 @@
       document.getElementById("lblPriceHint").textContent = t.lblPriceHint;
       document.getElementById("footerTitle").textContent = t.footerTitle;
       document.getElementById("footerNote").textContent = t.footerNote;
+      document.getElementById("footerLinks").innerHTML = `
+        <button type="button" class="btn-outline" style="font-size:12.5px;" onclick="openGuideModal()">${t.footerGuideLink}</button>
+      `;
 
       document.getElementById("pickerSearch").placeholder = t.pickerSearchPh;
       document.getElementById("mBtnCancel").textContent = t.cancelBtn;
