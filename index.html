@@ -440,13 +440,21 @@
       color: var(--ink);
     }
     .day-preview {
-      font-size: 13px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+    .day-preview-sub {
+      font-size: 12.5px;
+      font-weight: 500;
       color: var(--muted);
+      margin-left: 6px;
     }
     .day-toggle {
       font-size: 12px;
-      color: var(--muted);
+      color: var(--accent);
       font-weight: 600;
+      white-space: nowrap;
     }
 
     .meals-grid {
@@ -1252,10 +1260,10 @@
         <div class="grocery-head">
           <h2 id="groceryHeading"></h2>
           <div class="section-actions">
+            <button id="btnExpandCats" class="btn-ghost" onclick="toggleAllCats()"></button>
             <button id="btnCopy" class="btn-ghost" onclick="copyGroceryList()"></button>
             <button id="btnPrint" class="btn-ghost" onclick="window.print()"></button>
             <button id="btnResetCheck" class="btn-ghost" onclick="clearChecked()"></button>
-            <button id="btnToggleGrocery" class="btn-ghost" onclick="toggleGroceryPanel()"></button>
           </div>
         </div>
         <div id="groceryBody">
@@ -1491,7 +1499,7 @@
         optToggleOpen: "상세 설정 닫기",
         optToggleClosed: "상세 설정",
         collapseTxt: "접기",
-        expandTxt: "펼치기",
+        expandTxt: "자세히 보기",
         collapseAll: "모두 접기",
         expandAll: "모두 펼치기",
         modeDinner: "저녁만",
@@ -1662,7 +1670,7 @@
         optToggleOpen: "Hide Options",
         optToggleClosed: "Options & Fridge",
         collapseTxt: "Hide",
-        expandTxt: "Show",
+        expandTxt: "Details",
         collapseAll: "Collapse All",
         expandAll: "Expand All",
         modeDinner: "Dinner Only",
@@ -2055,6 +2063,16 @@
       return { week, nextRecent: trimmedRecent };
     }
 
+    function makeDefaultCollapsedDays() {
+      return { 0: true, 1: true, 2: true, 3: true, 4: true, 5: true, 6: true };
+    }
+
+    function makeDefaultCollapsedCats(lang) {
+      const map = { cat_other: true, fresh_early: true, fresh_freeze: true, fresh_keep: true };
+      (I18N[lang].catOrder || []).forEach(c => { map["cat_" + c] = true; });
+      return map;
+    }
+
     function makeEmptyProfile(lang, unlockedPacks = []) {
       const defSides = lang === "en" ? 1 : 2;
       const built = buildBalancedWeek(lang, {
@@ -2078,8 +2096,9 @@
         defaultSides: defSides,
         optionsCollapsed: true,
         groceryCollapsed: false,
-        collapsedDays: {},
-        collapsedCats: {},
+        collapsedDays: makeDefaultCollapsedDays(),
+        collapsedCats: makeDefaultCollapsedCats(lang),
+        defaultCollapsedInit: true,
         checked: {},
         customDishes: [],
         receipts: [],
@@ -2102,12 +2121,15 @@
       if (typeof merged.weekNumber !== "number" || merged.weekNumber < 1) merged.weekNumber = 1;
       if (typeof merged.includeSoup !== "boolean") merged.includeSoup = true;
       if (typeof merged.defaultSides !== "number") merged.defaultSides = def.defaultSides;
-      if (!merged.collapsedDays || typeof merged.collapsedDays !== "object") merged.collapsedDays = {};
-      if (!merged.collapsedCats || typeof merged.collapsedCats !== "object") merged.collapsedCats = {};
-      // Default options panel to clean collapsed state on upgrade to minimal UI
-      if (merged.minimalUiInit !== true) {
+      if (!merged.collapsedDays || typeof merged.collapsedDays !== "object") merged.collapsedDays = makeDefaultCollapsedDays();
+      if (!merged.collapsedCats || typeof merged.collapsedCats !== "object") merged.collapsedCats = makeDefaultCollapsedCats(lang);
+      // Start clean & collapsed on initial open of v3.3
+      if (merged.defaultCollapsedInit !== true) {
         merged.optionsCollapsed = true;
-        merged.minimalUiInit = true;
+        merged.groceryCollapsed = false;
+        merged.collapsedDays = makeDefaultCollapsedDays();
+        merged.collapsedCats = makeDefaultCollapsedCats(lang);
+        merged.defaultCollapsedInit = true;
       }
       if (!Array.isArray(merged.week) || merged.week.length !== 7) {
         const built = buildBalancedWeek(lang, {
@@ -2531,12 +2553,31 @@
       renderGrocery();
     }
 
+    function getActiveGroceryGroupIds() {
+      const t = T();
+      const s = S();
+      if (s.groceryView === "fresh") return ["fresh_early", "fresh_freeze", "fresh_keep"];
+      return [...t.catOrder.map(c => "cat_" + c), "cat_other"];
+    }
+
+    function areAllCatsCollapsed() {
+      const s = S();
+      const ids = getActiveGroceryGroupIds();
+      return ids.every(id => !!s.collapsedCats[id]);
+    }
+
+    function toggleAllCats() {
+      const s = S();
+      const expand = areAllCatsCollapsed();
+      getActiveGroceryGroupIds().forEach(id => { s.collapsedCats[id] = !expand; });
+      saveRootState();
+      renderGrocery();
+    }
+
     function renderGroceryPanelState() {
       const t = T();
-      const collapsed = !!S().groceryCollapsed;
-      document.getElementById("groceryPanel").classList.toggle("collapsed", collapsed);
-      document.getElementById("groceryBody").classList.toggle("hidden", collapsed);
-      document.getElementById("btnToggleGrocery").textContent = collapsed ? t.expandTxt : t.collapseTxt;
+      const btn = document.getElementById("btnExpandCats");
+      if (btn) btn.textContent = areAllCatsCollapsed() ? t.expandAll : t.collapseAll;
     }
 
     // === FRIDGE INGREDIENTS ===
@@ -2963,10 +3004,14 @@
         const isCollapsed = !!s.collapsedDays[dIdx];
         let preview = "";
         if (isCollapsed) {
-          if (isDinnerOnly) {
-            preview = `<span class="day-preview">${escapeHtml(getMealPreviewName(day.dinner, false))}</span>`;
+          const dinnerName = getMealPreviewName(day.dinner, false);
+          if (isDinnerOnly || (s.mealMode === "leftover_lunch" && day.lunch?.leftover)) {
+            const subNote = s.mealMode === "leftover_lunch" && dIdx > 0
+              ? `<span class="day-preview-sub">${rootState.lang === "ko" ? "(점심: 전날 활용)" : "(Lunch: leftovers)"}</span>`
+              : "";
+            preview = `<span class="day-preview">${escapeHtml(dinnerName)}${subNote}</span>`;
           } else {
-            preview = `<span class="day-preview">${t.lunch} ${escapeHtml(getMealPreviewName(day.lunch, day.lunch?.leftover))} · ${t.dinner} ${escapeHtml(getMealPreviewName(day.dinner, false))}</span>`;
+            preview = `<span class="day-preview">${t.lunch} ${escapeHtml(getMealPreviewName(day.lunch, day.lunch?.leftover))} · ${t.dinner} ${escapeHtml(dinnerName)}</span>`;
           }
         }
         return `
@@ -3173,8 +3218,8 @@
         return `
           <div class="cat-block">
             <div class="cat-title" onclick="toggleCatCollapse('${safeCatId}')">
-              <span>${g.title}</span>
-              <span style="color:var(--muted); font-weight:600;">${t.itemSuffix(g.items.length)}</span>
+              <span>${g.title} <span style="color:var(--muted); font-weight:500; margin-left:4px;">(${t.itemSuffix(g.items.length)})</span></span>
+              <span style="color:var(--accent); font-size:12px; font-weight:600;">${isCatCollapsed ? t.expandTxt : t.collapseTxt}</span>
             </div>
             ${!isCatCollapsed && g.subtitle ? `<div style="font-size:11.5px; color:var(--muted); margin:4px 0 4px 4px;">${g.subtitle}</div>` : ""}
             ${rows}
@@ -3186,6 +3231,7 @@
       document.getElementById("groceryContainer").innerHTML = html || `<p class="hint">-</p>`;
       document.getElementById("groceryCount").textContent = t.groceryCount(remaining, total);
       document.getElementById("servingsBadge").textContent = t.servingsBadge(s.servings, activeScale);
+      renderGroceryPanelState();
     }
 
     function toggleCheck(key) { S().checked[key] = !S().checked[key]; saveRootState(); renderGrocery(); }
