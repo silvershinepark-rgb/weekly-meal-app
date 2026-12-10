@@ -4,7 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>7-Day Home Meal Planner &amp; Grocery List · 7일 집밥 식단 &amp; 장보기</title>
-  <meta name="description" content="Plan 7 days of Korean or American home-cooked meals using ingredients in your fridge, customize soup and side dishes freely, shop with a clean category-grouped grocery list, and track receipt prices for free." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%233A6B47'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='36'>🍚</text></svg>" />
+  <meta name="description" content="Plan up to 3 months of zero-repeat Korean or American home-cooked meals with Dinner-Only or Leftover-Lunch mode, fridge ingredients, category grocery list, and free receipt OCR." />
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
   <style>
     :root {
@@ -45,36 +46,36 @@
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 14px; padding-bottom: 14px;
     }
-    header h1 { margin: 0 0 4px 0; font-size: 23px; letter-spacing: -0.3px; }
+    header h1 { margin: 0 0 4px 0; font-size: 22.5px; letter-spacing: -0.3px; }
     header p { margin: 0; font-size: 14px; color: #DCE9DF; }
     .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .lang-switch {
       display: inline-flex; background: rgba(0,0,0,0.22); border-radius: 999px; padding: 3px;
     }
     .lang-btn {
-      border: none; border-radius: 999px; padding: 7px 14px; font-size: 13.5px; font-weight: 800;
+      border: none; border-radius: 999px; padding: 7px 13px; font-size: 13px; font-weight: 800;
       cursor: pointer; font-family: inherit; background: transparent; color: #E4EFE6;
     }
     .lang-btn.active { background: #F0C466; color: #231C10; }
     .servings-box {
       display: flex; align-items: center; gap: 7px;
       background: rgba(255,255,255,0.14); padding: 7px 12px; border-radius: 11px;
-      font-size: 14px; font-weight: 700;
+      font-size: 13.5px; font-weight: 700;
     }
     .servings-box select {
-      font-size: 14px; font-weight: 700; padding: 3px 8px; border-radius: 7px;
+      font-size: 13.5px; font-weight: 700; padding: 3px 8px; border-radius: 7px;
       border: none; background: #FFFDF8; color: var(--ink); cursor: pointer;
     }
-    .nav-tabs { display: flex; gap: 6px; margin-top: 4px; }
+    .nav-tabs { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
     .nav-tab {
-      border: none; border-radius: 14px 14px 0 0; padding: 11px 20px;
-      font-size: 15px; font-weight: 800; cursor: pointer; font-family: inherit;
+      border: none; border-radius: 14px 14px 0 0; padding: 11px 18px;
+      font-size: 14.5px; font-weight: 800; cursor: pointer; font-family: inherit;
       background: rgba(255,255,255,0.14); color: #E4EFE6;
     }
     .nav-tab.active { background: var(--bg); color: var(--green); }
 
     .btn {
-      border: none; border-radius: 11px; padding: 9px 14px;
+      border: none; border-radius: 11px; padding: 9px 13px;
       font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: inherit;
       transition: transform 0.12s ease, opacity 0.15s ease;
     }
@@ -82,6 +83,9 @@
     .btn-gold { background: #F0C466; color: #231C10; }
     .btn-green { background: var(--green); color: #FFF; }
     .btn-white { background: #FFFDF8; color: #274832; }
+    .btn-pack {
+      background: #FFF6DD; color: #6B4400; border: 1.5px solid #E8B852;
+    }
     .btn-outline {
       background: #FFF; color: var(--green); border: 1.5px solid var(--green);
       padding: 5px 10px; font-size: 12.5px; border-radius: 8px; cursor: pointer; font-weight: 700; font-family: inherit;
@@ -100,10 +104,10 @@
     .page-wrap { max-width: 1400px; margin: 18px auto 48px; padding: 0 20px; }
     .hidden { display: none !important; }
 
-    /* Collapsible Control Center (Fridge + Meal Structure + Exclusions) */
+    /* Collapsible Control Center */
     .options-card {
       background: var(--card); border: 1.5px solid var(--border); border-radius: 16px;
-      margin-bottom: 18px; box-shadow: var(--shadow); overflow: hidden;
+      margin-bottom: 16px; box-shadow: var(--shadow); overflow: hidden;
     }
     .options-header {
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
@@ -118,6 +122,7 @@
     }
     .summary-pill.active-green { background: var(--green-soft); border-color: #B9D8C1; color: var(--green); }
     .summary-pill.active-blue { background: var(--blue-soft); border-color: #B8D5EE; color: var(--blue); }
+    .summary-pill.active-amber { background: var(--amber-soft); border-color: #ECC5A8; color: #8F451A; }
     .collapse-btn {
       background: #FFF; border: 1px solid var(--border); color: var(--muted);
       border-radius: 999px; padding: 4px 11px; font-size: 12.5px; font-weight: 700;
@@ -125,13 +130,13 @@
     }
     .options-body {
       padding: 14px 16px 16px; border-top: 1px solid #EFE7DA;
-      display: flex; flex-direction: column; gap: 14px;
+      display: flex; flex-direction: column; gap: 13px;
     }
     .opt-row {
       display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
     }
     .opt-label {
-      font-size: 13.5px; font-weight: 800; color: var(--ink); min-width: 148px;
+      font-size: 13.5px; font-weight: 800; color: var(--ink); min-width: 152px;
     }
     .fridge-input-group {
       display: flex; flex-wrap: wrap; gap: 7px; flex: 1; min-width: 240px; align-items: center;
@@ -153,7 +158,7 @@
       cursor: pointer; padding: 0; font-size: 13px; line-height: 1;
     }
     .seg-group {
-      display: inline-flex; background: #F4EFE5; border: 1px solid var(--border);
+      display: inline-flex; flex-wrap: wrap; background: #F4EFE5; border: 1px solid var(--border);
       border-radius: 10px; padding: 3px; gap: 3px;
     }
     .seg-btn {
@@ -180,6 +185,25 @@
       font-size: 11px; font-weight: 800; color: var(--purple); background: #E9DFFF;
       padding: 2px 7px; border-radius: 999px;
     }
+
+    /* Compact Catalog / Rotation Status Bar */
+    .catalog-strip {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      background: linear-gradient(90deg, #FFFBF0 0%, #F4F9F5 100%);
+      border: 1.5px solid #E5D7B5; border-radius: 13px; padding: 9px 14px;
+      margin-bottom: 14px; font-size: 13.5px;
+    }
+    .catalog-strip-info { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: var(--ink); font-weight: 700; }
+    .week-badge {
+      background: var(--green); color: #FFF; border-radius: 999px;
+      padding: 2px 10px; font-size: 12px; font-weight: 800;
+    }
+    .catalog-cta {
+      border: 1.5px solid #D9A234; background: #FFF3D1; color: #6E4700;
+      border-radius: 999px; padding: 5px 12px; font-size: 12.5px; font-weight: 800;
+      cursor: pointer; font-family: inherit; transition: all 0.14s;
+    }
+    .catalog-cta:hover { background: #F7E1A3; }
 
     .planner-grid {
       display: grid; grid-template-columns: minmax(0, 1.68fr) minmax(340px, 1.02fr);
@@ -216,17 +240,26 @@
     .day-preview { font-size: 13.5px; color: var(--muted); font-weight: 600; }
     .day-tip { font-size: 12px; color: var(--amber); font-weight: 700; }
     .meals-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .meals-grid.single-col { grid-template-columns: 1fr; }
     @media (max-width: 720px) { .meals-grid { grid-template-columns: 1fr; } }
 
     .meal-box {
       background: #FCF9F3; border: 1px solid #EAE1D1; border-radius: 13px; padding: 11px 13px;
     }
     .meal-box.skipped { background: #F4F1EB; opacity: 0.72; }
+    .meal-box.leftover {
+      background: #FBF6EC; border: 1.5px dashed #DFC9A3;
+    }
     .meal-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 9px; flex-wrap: wrap; }
     .meal-label { font-size: 13.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
     .meal-label.lunch { background: #FFF2D8; color: #8A5A00; }
     .meal-label.dinner { background: #E9F3EC; color: #2B5937; }
     .meal-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+    .leftover-body {
+      padding: 6px 2px 4px; font-size: 14px; color: #5C492C;
+    }
+    .leftover-title { font-weight: 800; font-size: 14.5px; color: #7C4E12; margin-bottom: 4px; }
+    .leftover-sub { font-size: 12.5px; color: var(--muted); }
 
     .dish-row { display: flex; align-items: baseline; gap: 8px; margin: 5px 0; font-size: 14.5px; }
     .dish-role { flex: 0 0 54px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
@@ -241,6 +274,7 @@
       border-radius: 999px; margin-left: 5px; background: var(--amber-soft); color: var(--amber); vertical-align: middle;
     }
     .badge-custom { background: var(--purple-soft); color: var(--purple); }
+    .badge-pack { background: #FFF3D1; color: #7C5200; }
     .badge-fridge {
       display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px;
       border-radius: 999px; margin-left: 4px; background: var(--blue-soft); color: var(--blue); vertical-align: middle;
@@ -268,10 +302,24 @@
     }
     .view-pill.active { background: var(--green); color: #FFF; border-color: var(--green); }
     .grocery-summary {
-      background: var(--green-soft); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px;
+      background: var(--green-soft); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px;
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
       font-size: 13.5px; color: #25482E; font-weight: 800;
     }
+    .leftover-scale-bar {
+      background: #FFF9EC; border: 1px solid #EBD7AE; border-radius: 10px;
+      padding: 8px 10px; margin-bottom: 10px; font-size: 12.5px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+      color: #6B4915; font-weight: 700;
+    }
+    .scale-mini-group { display: inline-flex; gap: 4px; }
+    .scale-mini-btn {
+      border: 1px solid #DFC797; background: #FFF; color: #6B4915;
+      border-radius: 7px; padding: 3px 8px; font-size: 12px; font-weight: 800;
+      cursor: pointer; font-family: inherit;
+    }
+    .scale-mini-btn.active { background: var(--amber); color: #FFF; border-color: var(--amber); }
+
     .cat-block { margin-bottom: 12px; }
     .cat-title {
       font-size: 13.5px; font-weight: 800; padding: 7px 11px; border-radius: 10px;
@@ -345,6 +393,63 @@
     .picker-item-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .picker-check { font-size: 15px; font-weight: 900; color: var(--green); flex-shrink: 0; }
 
+    /* Pack Unlock Modal */
+    .yt-banner {
+      background: linear-gradient(135deg, #274832 0%, #3A6B47 100%);
+      color: #FFFDF8; border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    .yt-banner p { margin: 4px 0 0; font-size: 13px; color: #DCE9DF; line-height: 1.5; }
+    .yt-cta-btn {
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+      background: #E53935; color: #FFF; padding: 9px 14px; border-radius: 10px;
+      font-size: 13.5px; font-weight: 800; white-space: nowrap;
+    }
+    .yt-cta-btn:hover { opacity: 0.92; }
+    .pack-progress-box {
+      background: #FCF9F2; border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 14px; margin-bottom: 14px;
+    }
+    .pack-progress-head {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      font-size: 13.5px; font-weight: 800; margin-bottom: 6px; color: var(--green);
+    }
+    .pack-code-row {
+      display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap;
+    }
+    .pack-code-input {
+      flex: 1; min-width: 190px; padding: 10px 13px; font-size: 14.5px; font-weight: 700;
+      border-radius: 10px; border: 1.5px solid var(--green); background: #FFF;
+      font-family: inherit; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .pack-card {
+      border: 1.5px solid var(--border); border-radius: 13px; padding: 12px 14px;
+      margin-bottom: 10px; background: #FFF;
+    }
+    .pack-card.unlocked { border-color: #9CC7A8; background: #F5FBF6; }
+    .pack-card-top {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 5px;
+    }
+    .pack-card-title { font-size: 15px; font-weight: 800; color: var(--ink); }
+    .pack-status {
+      font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px;
+    }
+    .pack-status.open { background: var(--green-soft); color: var(--green); }
+    .pack-status.locked { background: #FFF3D1; color: #7C5200; }
+    .pack-samples {
+      display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px;
+    }
+    .pack-sample-pill {
+      font-size: 12px; padding: 2px 8px; border-radius: 999px;
+      background: #F6F2EA; color: var(--muted); border: 1px solid #E7DEC9;
+    }
+    .pack-card.unlocked .pack-sample-pill { background: #FFF; border-color: #CBE0D1; color: #2D5338; }
+    .pack-pro-box {
+      margin-top: 12px; padding: 11px 14px; border-radius: 12px;
+      background: var(--purple-soft); border: 1px dashed #C7B2EA; font-size: 13px; color: var(--purple);
+    }
+
     /* Analytics / Receipts */
     .analytics-grid {
       display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.2fr); gap: 22px; align-items: start;
@@ -398,13 +503,13 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: #FFFDF9; border-radius: 20px; max-width: 640px; width: 100%;
+      background: #FFFDF9; border-radius: 20px; max-width: 660px; width: 100%;
       padding: 22px 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.28); max-height: 90vh; overflow-y: auto;
     }
     .modal h3 { margin: 0 0 12px 0; font-size: 19.5px; color: var(--green); }
     .form-group { margin-bottom: 13px; }
     .form-group label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 5px; color: var(--muted); }
-    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
     .recipe-ing { background: #F8F4EC; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-size: 15px; }
     .recipe-steps { font-size: 15.5px; line-height: 1.65; }
     .recipe-links-box {
@@ -437,11 +542,12 @@
     .toast {
       position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
       background: #231F1A; color: #FFF; padding: 12px 22px; border-radius: 999px;
-      font-size: 14.5px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 200;
+      font-size: 14px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.25s;
+      z-index: 200; max-width: 92vw; text-align: center;
     }
     .toast.show { opacity: 1; }
     @media print {
-      header .toolbar, .nav-tabs, .options-card, .meal-actions, .section-actions, .hint, .view-pills, .collapse-btn, footer { display: none !important; }
+      header .toolbar, .nav-tabs, .options-card, .catalog-strip, .meal-actions, .section-actions, .hint, .view-pills, .collapse-btn, .leftover-scale-bar, footer { display: none !important; }
       .planner-grid { display: block; }
       .day-card .meals-grid { display: grid !important; }
       .grocery-panel { position: static; max-height: none; page-break-before: always; }
@@ -467,6 +573,7 @@
             <select id="servingsSelect" onchange="changeServings(this.value)"></select>
           </div>
           <button id="btnAuto" class="btn btn-gold" onclick="generateWeek(true)"></button>
+          <button id="btnPacks" class="btn btn-pack" onclick="openPackModal()"></button>
           <button id="btnAddDish" class="btn btn-white" onclick="openAddDish()"></button>
           <button id="btnCopy" class="btn btn-white" onclick="copyGroceryList()"></button>
           <button id="btnPrint" class="btn btn-white" onclick="window.print()"></button>
@@ -481,7 +588,7 @@
 
   <!-- TAB 1: PLANNER -->
   <div id="viewPlanner" class="page-wrap">
-    <!-- Collapsible Control Bar: Fridge Ingredients + Soup/Side Controls + Exclusions -->
+    <!-- Collapsible Control Bar: Meal Mode + Fridge + Soup/Side + Exclusions -->
     <div id="optionsCard" class="options-card">
       <div class="options-header" onclick="toggleOptionsPanel()">
         <div class="options-title-wrap">
@@ -491,7 +598,17 @@
         <button id="btnToggleOptions" class="collapse-btn" type="button"></button>
       </div>
       <div id="optionsBody" class="options-body">
-        <!-- Row 1: Fridge Ingredients -->
+        <!-- Row 1: Meal Mode (Dinner Only / Leftover Lunch / Both) -->
+        <div class="opt-row">
+          <span id="lblMealMode" class="opt-label"></span>
+          <div class="seg-group" id="mealModeGroup">
+            <button id="btnModeDinner" class="seg-btn" type="button" onclick="setMealMode('dinner_only')"></button>
+            <button id="btnModeLeftover" class="seg-btn" type="button" onclick="setMealMode('leftover_lunch')"></button>
+            <button id="btnModeBoth" class="seg-btn" type="button" onclick="setMealMode('both')"></button>
+          </div>
+        </div>
+
+        <!-- Row 2: Fridge Ingredients -->
         <div class="opt-row" style="align-items:flex-start;">
           <span id="lblFridge" class="opt-label" style="padding-top:7px;"></span>
           <div class="fridge-input-group">
@@ -503,7 +620,7 @@
           </div>
         </div>
 
-        <!-- Row 2: Soup Toggle & Side Dish Count (0, 1, 2, 3) -->
+        <!-- Row 3: Soup Toggle & Side Dish Count (0, 1, 2, 3) -->
         <div class="opt-row">
           <span id="lblMealPrefs" class="opt-label"></span>
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
@@ -523,7 +640,7 @@
           </div>
         </div>
 
-        <!-- Row 3: Exclude Foods + Future Pro Dietary Preview -->
+        <!-- Row 4: Exclude Foods + Future Pro Dietary Preview -->
         <div class="opt-row">
           <span id="filterLabel" class="opt-label"></span>
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:7px;">
@@ -535,6 +652,9 @@
         </div>
       </div>
     </div>
+
+    <!-- Compact Multi-Week Rotation & 3-Month Pack Strip -->
+    <div id="catalogStrip" class="catalog-strip"></div>
 
     <div class="planner-grid">
       <section>
@@ -568,6 +688,7 @@
             <span id="groceryCount"></span>
             <span id="servingsBadge"></span>
           </div>
+          <div id="leftoverScaleBar" class="leftover-scale-bar hidden"></div>
           <div id="fridgeGroceryAction" class="hidden" style="margin-bottom:10px;"></div>
           <div id="groceryContainer"></div>
         </div>
@@ -716,16 +837,41 @@
     </div>
   </div>
 
+  <!-- Modal 4: Silver Guide YouTube 3-Month Meal Packs -->
+  <div id="packModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('packModal')">
+    <div class="modal">
+      <h3 id="pkTitle"></h3>
+      <div id="pkYtBanner" class="yt-banner"></div>
+      <div id="pkProgressBox" class="pack-progress-box"></div>
+      <div class="pack-code-row">
+        <input id="packCodeInput" class="pack-code-input" onkeydown="if(event.key==='Enter'){event.preventDefault();submitPackCode();}" />
+        <button id="btnSubmitPackCode" class="btn btn-green" type="button" onclick="submitPackCode()"></button>
+      </div>
+      <div id="packCardsContainer"></div>
+      <div id="packHistoryRow" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:12px; padding-top:10px; border-top:1px dashed var(--border); font-size:13px; color:var(--muted);"></div>
+      <div id="packProBox" class="pack-pro-box"></div>
+      <div class="modal-footer">
+        <button id="pkBtnReplan" class="btn btn-green" type="button" onclick="closeModal('packModal'); generateWeek(true);"></button>
+        <button id="pkBtnClose" class="btn btn-gold" type="button" onclick="closeModal('packModal')"></button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script src="./data.js"></script>
+  <script src="./packs_ko.js"></script>
   <script src="./data_en.js"></script>
+  <script src="./packs_en.js"></script>
   <script>
+    const YOUTUBE_CHANNEL_URL = "https://www.youtube.com/@SilverGuideHub";
+    const MASTER_UNLOCK_CODES = ["SILVER3M", "ALL3M", "SILVERALL"];
+
     const EXCLUDE_RULES = {
-      pork: /돼지|pork/i,
-      beef: /소고기|beef/i,
-      seafood: /고등어|삼치|연어|오징어|새우|황태|멸치|진미채|salmon|shrimp|cod|seafood|fish/i,
-      spicy: /매콤|얼큰|고추장|고춧가루|제육|닭갈비|순두부|김치|spicy|chili|fajita|salsa/i
+      pork: /돼지|삼겹|목살|등갈비|돈까스|제육|스팸|베이컨|소시지|햄|pork|bacon|ham/i,
+      beef: /소고기|차돌박이|양지|LA갈비|소갈비|채끝|beef|steak|sirloin|chuck|bolognese|stroganoff|shepherd|goulash/i,
+      seafood: /고등어|삼치|연어|오징어|새우|황태|멸치|진미채|갈치|조기|굴비|바지락|홍합|쭈꾸미|낙지|동태|대구|코다리|명태|참치|게맛살|salmon|shrimp|cod|tilapia|tuna|clam|seafood|fish/i,
+      spicy: /매콤|얼큰|칼칼|고추장|고춧가루|제육|닭갈비|순두부|김치|오삼|쭈꾸미|낙지|부대찌개|육개장|spicy|chili|fajita|salsa|shakshuka/i
     };
 
     const BAR_COLORS = ["#3A6B47", "#1C5D99", "#C46B38", "#5C32A8", "#B83B2E", "#2C7A7B"];
@@ -733,10 +879,11 @@
     const I18N = {
       ko: {
         hdrTitle: "🍚 우리 집 7일 집밥 식단 · 장보기 · 식비 분석",
-        hdrSub: "냉장고 재료와 취향에 맞춰 7일 식단을 추천받고, 카테고리별 장보기 리스트를 한 번에 완성하세요.",
+        hdrSub: "저녁 중심·전날 저녁 점심 활용부터 최대 3개월치(86가지 메인) 중복 없는 집밥 식단을 한 번에 완성하세요.",
         servingsLbl: "인원",
         servingOpt: n => `${n}인분`,
         btnAuto: "🎲 7일 새로 추천",
+        btnPacks: (cur, max) => `🎁 식단 팩 (${cur}/${max})`,
         btnAddDish: "➕ 내 메뉴 추가",
         btnCopy: "📋 장보기 복사",
         btnPrint: "🖨️ 인쇄",
@@ -747,6 +894,13 @@
         expandTxt: "펼치기 ▸",
         collapseAll: "모두 접기",
         expandAll: "모두 펼치기",
+        lblMealMode: "🍽️ 끼니 구성:",
+        modeDinner: "🌙 저녁만 (점심 제외)",
+        modeLeftover: "🍱 점심=전날 저녁 (추천)",
+        modeBoth: "☀️ 점심 + 저녁 모두",
+        modePillDinner: "🌙 저녁만",
+        modePillLeftover: "🍱 점심=전날 저녁",
+        modePillBoth: "☀️ 점심+저녁",
         lblFridge: "🧊 냉장고 재료 활용:",
         fridgePh: "예: 두부, 양파, 시금치 (쉼표로 구분)",
         btnAddFridge: "+ 추가",
@@ -755,7 +909,7 @@
         fridgeBadge: "🧊 냉장고",
         fridgeInList: "🧊 보유 중",
         btnCheckFridgeItems: n => `🧊 냉장고 보유 재료 ${n}개 한 번에 체크`,
-        lblMealPrefs: "🍽️ 국 · 사이드 구성:",
+        lblMealPrefs: "🍲 국 · 사이드 구성:",
         soupOn: "🍲 국 포함",
         soupOff: "🚫 국 제외",
         lblSideCount: "기본 반찬 수:",
@@ -769,7 +923,7 @@
         ],
         proTagLabel: "🔒 Pro 예정",
         proFilters: ["글루텐 프리", "유제품 프리", "채식"],
-        proToast: "글루텐 프리 · 유제품 프리 · 채식 필터는 추후 Pro 유료 기능으로 제공될 예정입니다.",
+        proToast: "글루텐 프리 · 유제품 프리 · 채식 필터는 추후 Silver Guide 멤버십 Pro 기능으로 제공될 예정입니다.",
         weekHeading: "📅 7일 식단표",
         weekHint: "마음에 안 드는 메뉴는 [메뉴 선택]에서 리스트로 고르세요 · 날짜 클릭 = 접기/펼치기 · 요리 클릭 = 레시피",
         groceryHeading: "🛒 장보기 리스트",
@@ -784,6 +938,14 @@
         skipBtn: "외식/쉬기",
         restoreBtn: "집밥 다시 켜기",
         skippedMsg: "외식 또는 쉬는 날 (장보기 재료 제외됨)",
+        leftoverTitle: prevName => `🍱 전날 저녁 남은 음식 활용`,
+        leftoverFrom: (prevDay, prevName) => `← ${prevDay} 저녁 [${prevName}] 넉넉히 만들어 점심으로 드세요`,
+        leftoverDay1Title: "🍱 간편 점심 / 냉장고 밑반찬",
+        leftoverDay1Sub: "1일차 점심은 전날 저녁이 없어 장보기 재료에서 제외됩니다.",
+        btnCustomLunch: "🍳 이날만 따로 정하기",
+        btnUseLeftover: "🍱 전날 저녁 활용",
+        leftoverScaleLbl: "🍱 전날 저녁 활용 장보기 분량:",
+        leftoverScales: [[1, "기본 ×1"], [1.5, "넉넉히 ×1.5"], [2, "점심포함 ×2"]],
         roles: { rice: "🍚 밥", soup: "🍲 국", main: "🍖 메인", side: "🥬 반찬" },
         noneOpt: "없음",
         noSoupLabel: "🚫 국 없음 (국을 원치 않을 때)",
@@ -794,14 +956,38 @@
         sidesClear: "0개(모두 해제)",
         sidesRand: n => `${n}개 랜덤`,
         groceryCount: (rem, tot) => `살 재료 ${rem}가지 (전체 ${tot}가지)`,
-        servingsBadge: n => `${n}인분 기준`,
+        servingsBadge: (n, sc) => sc > 1 ? `${n}인분 ×${sc}배` : `${n}인분 기준`,
         itemSuffix: n => `${n}가지`,
         earlyBadge: "초반소진", freezeBadge: "냉동소분",
         catOrder: ["채소·과일", "고기·생선", "두부·계란·냉장", "쌀·양념·건어물"],
         catIcons: { "채소·과일": "🥬 채소 · 과일", "고기·생선": "🥩 고기 · 생선", "두부·계란·냉장": "🥚 두부 · 계란 · 냉장", "쌀·양념·건어물": "🌾 쌀 · 양념 · 건어물" },
         freshMeta: () => window.FRESHNESS_META,
         mealData: () => window.MEAL_DATA,
+        mealPacks: () => window.MEAL_PACKS_KO || [],
         classify: (n, c) => window.classifyIngredient(n, c),
+        // Catalog & Pack Modal
+        weekBadge: n => `📆 ${n}주차`,
+        catalogInfo: (curMain, weeks, unseen) => `사용 가능 메인 <strong>${curMain}가지</strong> (약 ${weeks}주치 · 중복 방지 ON · 새 메뉴 ${unseen}가지 남음)`,
+        catalogExpandBtn: (maxMain) => `🎁 3개월치(${maxMain}가지)로 확장하기 →`,
+        catalogFullBtn: () => `✨ 3개월치 전체 해금 완료 (팩 보기)`,
+        pkTitle: "🎁 Silver Guide 무료 식단 팩 (1개월 → 3개월 확장)",
+        pkYtTitle: "📺 Silver Guide 유튜브에서 새 식단 팩 무료로 받기",
+        pkYtDesc: "영상 속 <strong>무료 팩 코드</strong>를 아래에 입력하거나, 유튜브 영상 설명란의 <strong>원클릭 링크</strong>를 누르면 새 메뉴가 영구 추가됩니다!",
+        pkYtBtn: "📺 Silver Guide 유튜브 가기",
+        pkCodePh: "유튜브 영상 속 코드 입력 (예: SG2026)",
+        pkCodeBtn: "🔓 코드 적용",
+        pkProgress: (cur, max, unlockedCount, totalPacks) => `현재 메인 요리 ${cur} / ${max}가지 (약 ${Math.floor(cur / 7)}주치 · 해금 팩 ${unlockedCount}/${totalPacks})`,
+        pkStarterTitle: "🍚 기본 무료 팩 (1개월치 포함)",
+        pkStarterDesc: "처음 접속하자마자 4주 동안 저녁 메인이 겹치지 않는 한식·집밥 기본 80가지",
+        pkStatusBase: "✅ 기본 포함",
+        pkStatusOpen: "✅ 해금 완료",
+        pkStatusLocked: "🔒 유튜브 무료 코드",
+        pkDishSummary: p => `메인 +${p.dishes.main.length} · 국 +${p.dishes.soup.length} · 반찬 +${p.dishes.side.length} · 밥 +${p.dishes.rice.length}`,
+        pkHistoryText: (seen, total) => `🔄 최근 추천 기록: ${seen} / ${total}가지 (안 먹은 메뉴부터 자동 우선 추천)`,
+        pkResetHistory: "추천 기록 초기화",
+        pkProNotice: "🔒 <strong>추후 Pro 멤버십 식단 팩 예정:</strong> 혈당관리·당뇨 3개월 팩, 고단백 다이어트 팩, 글루텐프리·채식 팩이 Silver Guide 유튜브 멤버십으로 준비될 예정입니다.",
+        pkBtnReplan: "🎲 새 메뉴 포함해 7일 추천받기",
+        // Receipts
         recUploadTitle: "📸 영수증 사진 올리기 (무료 자동 인식)",
         recUploadDesc: "마트 영수증 사진을 올리면 브라우저 안에서 <strong>비용 0원(무료)</strong>으로 품목과 가격($)을 자동으로 읽어옵니다. 사진은 외부 서버로 나가지 않습니다.",
         recDropLabel: "영수증 사진(JPG/PNG)을 선택해 주세요",
@@ -833,15 +1019,16 @@
         btnYoutube: "📺 유튜브 요리 영상 보기",
         btnDetailRecipe: "📖 만개의레시피 자세히 보기",
         btnGoogleRecipe: "🔍 구글 사진 레시피 검색",
-        footerTitle: "🍚 우리 집 7일 집밥 식단 · 카테고리별 장보기 · 영수증 가격 분석",
-        footerNote: "모든 식단·내 메뉴·영수증 기록은 내 기기에만 안전하게 저장됩니다. (무료 웹앱)"
+        footerTitle: "🍚 우리 집 7일 집밥 식단 v3 · 최대 3개월 중복 방지 · 카테고리별 장보기",
+        footerNote: "모든 식단·해금 팩·내 메뉴·영수증 기록은 내 기기에만 안전하게 저장됩니다. (Silver Guide 무료 웹앱)"
       },
       en: {
         hdrTitle: "🍽️ 7-Day Home Meal Planner · Grocery List & Price Tracker",
-        hdrSub: "Plan 7 days of home meals using ingredients in your fridge, customize soup & sides, and shop with one category-sorted list.",
+        hdrSub: "Plan dinners only or reuse leftovers for lunch — with up to 3 months (86 unique mains) of zero-repeat meals.",
         servingsLbl: "Servings",
         servingOpt: n => `${n} ${n === 1 ? "person" : "people"}`,
         btnAuto: "🎲 Re-Plan 7 Days",
+        btnPacks: (cur, max) => `🎁 Meal Packs (${cur}/${max})`,
         btnAddDish: "➕ Add My Dish",
         btnCopy: "📋 Copy Grocery List",
         btnPrint: "🖨️ Print",
@@ -852,6 +1039,13 @@
         expandTxt: "Expand ▸",
         collapseAll: "Collapse All",
         expandAll: "Expand All",
+        lblMealMode: "🍽️ Daily Meals:",
+        modeDinner: "🌙 Dinner Only (No Lunch)",
+        modeLeftover: "🍱 Leftover Lunch (Recommended)",
+        modeBoth: "☀️ Lunch + Dinner",
+        modePillDinner: "🌙 Dinner Only",
+        modePillLeftover: "🍱 Leftover Lunch",
+        modePillBoth: "☀️ Lunch + Dinner",
         lblFridge: "🧊 Fridge Ingredients:",
         fridgePh: "e.g., chicken, spinach, onion (comma-separated)",
         btnAddFridge: "+ Add",
@@ -860,7 +1054,7 @@
         fridgeBadge: "🧊 Fridge",
         fridgeInList: "🧊 In Fridge",
         btnCheckFridgeItems: n => `🧊 Mark ${n} fridge item${n > 1 ? "s" : ""} as checked`,
-        lblMealPrefs: "🍽️ Soup & Sides:",
+        lblMealPrefs: "🥣 Soup & Sides:",
         soupOn: "🥣 Include Soup",
         soupOff: "🚫 No Soup",
         lblSideCount: "Default Sides:",
@@ -874,7 +1068,7 @@
         ],
         proTagLabel: "🔒 Pro Soon",
         proFilters: ["Gluten-Free", "Dairy-Free", "Vegetarian"],
-        proToast: "Dietary filters (Gluten-Free, Dairy-Free, Vegetarian) are coming soon in the Pro plan.",
+        proToast: "Dietary filters (Gluten-Free, Dairy-Free, Vegetarian) are coming soon via Silver Guide Pro packs.",
         weekHeading: "📅 7-Day Meal Plan",
         weekHint: "Click [Choose Menu] to pick from the full dish list · Click a Day header to minimize · Click a dish for recipe",
         groceryHeading: "🛒 Grocery List",
@@ -889,6 +1083,14 @@
         skipBtn: "Eat Out",
         restoreBtn: "Restore",
         skippedMsg: "Eating out / Day off (excluded from grocery list)",
+        leftoverTitle: () => `🍱 Leftovers From Previous Dinner`,
+        leftoverFrom: (prevDay, prevName) => `← Cook extra on ${prevDay} Dinner [${prevName}] for an easy zero-prep lunch`,
+        leftoverDay1Title: "🍱 Quick Fridge Lunch",
+        leftoverDay1Sub: "No previous dinner yet — excluded from your grocery list.",
+        btnCustomLunch: "🍳 Plan Separate Lunch",
+        btnUseLeftover: "🍱 Use Leftovers",
+        leftoverScaleLbl: "🍱 Dinner batch size for leftovers:",
+        leftoverScales: [[1, "1× Regular"], [1.5, "1.5× Extra"], [2, "2× Double"]],
         roles: { rice: "🌾 Base", soup: "🥣 Soup", main: "🍗 Main", side: "🥦 Side" },
         noneOpt: "None",
         noSoupLabel: "🚫 No Soup (skip soup for this meal)",
@@ -899,14 +1101,38 @@
         sidesClear: "Clear (0)",
         sidesRand: n => `Pick ${n}`,
         groceryCount: (rem, tot) => `${rem} to buy (${tot} total)`,
-        servingsBadge: n => `For ${n} ${n === 1 ? "person" : "people"}`,
+        servingsBadge: (n, sc) => sc > 1 ? `${n} ${n === 1 ? "person" : "people"} ×${sc}` : `For ${n} ${n === 1 ? "person" : "people"}`,
         itemSuffix: n => `${n} items`,
         earlyBadge: "Cook Early", freezeBadge: "Freeze OK",
         catOrder: ["Produce", "Meat & Seafood", "Dairy & Eggs", "Pantry & Grains"],
         catIcons: { "Produce": "🥬 Produce", "Meat & Seafood": "🥩 Meat & Seafood", "Dairy & Eggs": "🥚 Dairy & Eggs", "Pantry & Grains": "🌾 Pantry & Grains" },
         freshMeta: () => window.FRESHNESS_META_EN,
         mealData: () => window.MEAL_DATA_EN,
+        mealPacks: () => window.MEAL_PACKS_EN || [],
         classify: (n, c) => window.classifyIngredientEN(n, c),
+        // Catalog & Pack Modal
+        weekBadge: n => `📆 Week ${n}`,
+        catalogInfo: (curMain, weeks, unseen) => `Active Mains: <strong>${curMain}</strong> (~${weeks} weeks · No-Repeat ON · ${unseen} fresh left)`,
+        catalogExpandBtn: (maxMain) => `🎁 Expand to 3 Months (${maxMain} Mains) →`,
+        catalogFullBtn: () => `✨ Full 3-Month Catalog Unlocked`,
+        pkTitle: "🎁 Silver Guide Free Meal Packs (1 Month → 3 Months)",
+        pkYtTitle: "📺 Unlock Free Monthly Packs on Silver Guide YouTube",
+        pkYtDesc: "Enter a <strong>free pack code</strong> from a Silver Guide video below, or click the <strong>1-click link</strong> in the video description to unlock new dishes forever!",
+        pkYtBtn: "📺 Visit Silver Guide YouTube",
+        pkCodePh: "Enter code from YouTube video (e.g. SG2026)",
+        pkCodeBtn: "🔓 Unlock",
+        pkProgress: (cur, max, unlockedCount, totalPacks) => `Active Main Dishes: ${cur} / ${max} (~${Math.floor(cur / 7)} weeks · ${unlockedCount}/${totalPacks} packs unlocked)`,
+        pkStarterTitle: "🍽️ Built-In Starter Pack (Month 1 Included)",
+        pkStarterDesc: "72 home-cooked dishes (30 unique mains) ready right away for 4+ weeks of zero-repeat dinners.",
+        pkStatusBase: "✅ Included Free",
+        pkStatusOpen: "✅ Unlocked",
+        pkStatusLocked: "🔒 Free YouTube Code",
+        pkDishSummary: p => `+${p.dishes.main.length} Mains · +${p.dishes.soup.length} Soups · +${p.dishes.side.length} Sides · +${p.dishes.rice.length} Base`,
+        pkHistoryText: (seen, total) => `🔄 Recent History: ${seen} / ${total} mains cycled (unseen dishes prioritized automatically)`,
+        pkResetHistory: "Reset History",
+        pkProNotice: "🔒 <strong>Upcoming Pro Membership Packs:</strong> Low-Glycemic 3-Month Pack, High-Protein Pack, and Gluten-Free/Vegetarian Pack coming soon via Silver Guide YouTube Membership.",
+        pkBtnReplan: "🎲 Re-Plan 7 Days With New Packs",
+        // Receipts
         recUploadTitle: "📸 Upload Receipt Photo (100% Free OCR)",
         recUploadDesc: "Upload any grocery receipt photo. Free in-browser OCR reads items &amp; dollar prices privately on your device — <strong>$0 cost</strong>.",
         recDropLabel: "Choose a receipt photo (JPG/PNG)",
@@ -938,12 +1164,12 @@
         btnYoutube: "📺 Watch on YouTube",
         btnDetailRecipe: "📖 Allrecipes Step-by-Step",
         btnGoogleRecipe: "🔍 Search Google Recipes",
-        footerTitle: "🍽️ 7-Day Home Meal Planner · Category Grocery List & Receipt Price Tracker",
-        footerNote: "All meal plans, custom recipes, and receipt prices stay privately on your device. (100% Free)"
+        footerTitle: "🍽️ 7-Day Home Meal Planner v3 · Up to 3-Month No-Repeat Rotation · Category Grocery List",
+        footerNote: "All meal plans, unlocked packs, custom dishes, and receipts stay privately on your device. (Free Web App by Silver Guide)"
       }
     };
 
-    const STORAGE_KEY = "bilingual_weekly_meal_v6";
+    const STORAGE_KEY = "bilingual_weekly_meal_v7";
     let rootState = loadRootState();
     let editingTarget = null;
     let pickerDraft = null;
@@ -970,7 +1196,7 @@
       if (!dish) return false;
       if (dish.isSoupy) return true;
       const text = (dish.name || "") + " " + (dish.tag || "");
-      return /\b(soup|stew|chowder|chili|broth|ramen|pho|gumbo|bisque|minestrone)\b|국$|찌개|탕$|전골|수프|스튜/i.test(text);
+      return /\b(soup|stew|chowder|chili|broth|ramen|pho|gumbo|bisque|minestrone)\b|국$|찌개|탕$|전골|수프|스튜|칼국수|육개장|나베|김치찜/i.test(text);
     }
 
     function dishMatchesExclude(dish, excludes) {
@@ -1012,29 +1238,86 @@
       return copy;
     }
 
-    function prioritizeByFridge(list, fridgeList) {
-      const shuffled = pickShuffle(list);
-      if (!fridgeList || !fridgeList.length) return shuffled;
-      return shuffled.sort((a, b) => getFridgeMatchesForDish(b, fridgeList).length - getFridgeMatchesForDish(a, fridgeList).length);
+    // === MULTI-PACK CATALOG HELPERS ===
+    function getUnlockedPackIds(stateRef) {
+      const st = stateRef || rootState;
+      return Array.isArray(st?.unlockedPacks) ? st.unlockedPacks : [];
     }
 
-    function buildMealSlot(lang, customDishes, excludes, fridgeList, includeSoup, sideCount, offsetIdx) {
-      const data = I18N[lang].mealData();
-      const customOf = t => (customDishes || []).filter(d => d.type === t);
+    function getPoolForLang(lang, type, customDishes, unlockedPackIds) {
+      const base = I18N[lang].mealData()[type] || [];
+      const custom = (customDishes || []).filter(d => d.type === type);
+      const packs = I18N[lang].mealPacks() || [];
+      const unlocked = Array.isArray(unlockedPackIds) ? unlockedPackIds : getUnlockedPackIds();
+      const fromPacks = [];
+      packs.forEach(p => {
+        if (unlocked.includes(p.id) && p.dishes && Array.isArray(p.dishes[type])) {
+          p.dishes[type].forEach(d => fromPacks.push({ ...d, packId: p.id, packBadge: p.badge }));
+        }
+      });
+      return [...custom, ...base, ...fromPacks];
+    }
+
+    function getMaxMainCount(lang) {
+      const baseCount = (I18N[lang].mealData().main || []).length;
+      const packCount = (I18N[lang].mealPacks() || []).reduce((acc, p) => acc + ((p.dishes?.main || []).length), 0);
+      return baseCount + packCount;
+    }
+
+    function getAllDishesByType(type) {
+      return getPoolForLang(rootState.lang, type, S().customDishes, rootState.unlockedPacks);
+    }
+
+    function getDishById(id) {
+      if (!id) return null;
+      for (const t of ["rice", "soup", "main", "side"]) {
+        const found = getAllDishesByType(t).find(d => d.id === id);
+        if (found) return { ...found, type: t };
+      }
+      // Fallback: check even locked packs in case of shared state
+      for (const p of (T().mealPacks() || [])) {
+        for (const t of ["rice", "soup", "main", "side"]) {
+          const found = (p.dishes?.[t] || []).find(d => d.id === id);
+          if (found) return { ...found, type: t, packId: p.id, packBadge: p.badge };
+        }
+      }
+      return null;
+    }
+
+    // Prioritize: (1) Fridge matches if any, (2) Unseen / not recently eaten mains, (3) Oldest seen mains (LRU)
+    function rankDishes(list, fridgeList, recentIds) {
+      const recent = Array.isArray(recentIds) ? recentIds : [];
+      const hasFridge = Array.isArray(fridgeList) && fridgeList.length > 0;
+      const shuffled = pickShuffle(list);
+      return shuffled.sort((a, b) => {
+        if (hasFridge) {
+          const fDiff = getFridgeMatchesForDish(b, fridgeList).length - getFridgeMatchesForDish(a, fridgeList).length;
+          if (fDiff !== 0) return fDiff;
+        }
+        const aIdx = recent.indexOf(a.id);
+        const bIdx = recent.indexOf(b.id);
+        // -1 (unseen) comes FIRST, then lower index (oldest eaten) comes before higher index (most recently eaten)
+        if (aIdx === -1 && bIdx !== -1) return -1;
+        if (aIdx !== -1 && bIdx === -1) return 1;
+        if (aIdx !== -1 && bIdx !== -1) return aIdx - bIdx;
+        return 0;
+      });
+    }
+
+    function buildMealSlot(lang, customDishes, excludes, fridgeList, includeSoup, sideCount, offsetIdx, unlockedPackIds, recentMainIds) {
       const filterOk = list => {
         const ok = list.filter(d => !dishMatchesExclude(d, excludes));
         return ok.length ? ok : list;
       };
 
-      const rices = prioritizeByFridge(filterOk([...customOf("rice"), ...data.rice]), fridgeList);
-      const soups = prioritizeByFridge(filterOk([...customOf("soup"), ...data.soup]), fridgeList);
-      const mains = prioritizeByFridge(filterOk([...customOf("main"), ...data.main]), fridgeList);
-      const sides = prioritizeByFridge(filterOk([...customOf("side"), ...data.side]), fridgeList);
+      const rices = rankDishes(filterOk(getPoolForLang(lang, "rice", customDishes, unlockedPackIds)), fridgeList, []);
+      const soups = rankDishes(filterOk(getPoolForLang(lang, "soup", customDishes, unlockedPackIds)), fridgeList, []);
+      const mains = rankDishes(filterOk(getPoolForLang(lang, "main", customDishes, unlockedPackIds)), fridgeList, recentMainIds);
+      const sides = rankDishes(filterOk(getPoolForLang(lang, "side", customDishes, unlockedPackIds)), fridgeList, []);
 
       const mainObj = mains[offsetIdx % mains.length];
       const riceObj = rices[offsetIdx % rices.length];
 
-      // Never pair a soup with a main dish that is already a soup/stew, or when user disables soup
       let soupId = "";
       if (includeSoup && !isSoupyDish(mainObj)) {
         const soupObj = soups[offsetIdx % soups.length];
@@ -1050,6 +1333,7 @@
 
       return {
         skipped: false,
+        leftover: false,
         rice: riceObj ? riceObj.id : "",
         soup: soupId,
         main: mainObj ? mainObj.id : "",
@@ -1057,22 +1341,32 @@
       };
     }
 
-    function buildBalancedWeek(lang, customDishes, excludes = [], fridgeList = [], includeSoup = true, sideCount = null) {
-      const defaultSides = sideCount !== null ? sideCount : (lang === "en" ? 1 : 2);
-      const data = I18N[lang].mealData();
-      const customOf = t => (customDishes || []).filter(d => d.type === t);
+    function buildBalancedWeek(lang, opts) {
+      const {
+        customDishes = [],
+        excludes = [],
+        fridgeItems = [],
+        includeSoup = true,
+        defaultSides = (lang === "en" ? 1 : 2),
+        mealMode = "leftover_lunch",
+        unlockedPacks = [],
+        recentMainIds = []
+      } = opts || {};
+
       const filterOk = list => {
         const ok = list.filter(d => !dishMatchesExclude(d, excludes));
         return ok.length ? ok : list;
       };
 
-      const rices = prioritizeByFridge(filterOk([...customOf("rice"), ...data.rice]), fridgeList);
-      const soups = prioritizeByFridge(filterOk([...customOf("soup"), ...data.soup]), fridgeList);
-      const mains = prioritizeByFridge(filterOk([...customOf("main"), ...data.main]), fridgeList);
-      const sides = prioritizeByFridge(filterOk([...customOf("side"), ...data.side]), fridgeList);
+      const rices = rankDishes(filterOk(getPoolForLang(lang, "rice", customDishes, unlockedPacks)), fridgeItems, []);
+      const soups = rankDishes(filterOk(getPoolForLang(lang, "soup", customDishes, unlockedPacks)), fridgeItems, []);
+      const mains = rankDishes(filterOk(getPoolForLang(lang, "main", customDishes, unlockedPacks)), fridgeItems, recentMainIds);
+      const sides = rankDishes(filterOk(getPoolForLang(lang, "side", customDishes, unlockedPacks)), fridgeItems, []);
 
+      const usedMainsThisWeek = [];
       const makeMeal = (slotIndex) => {
         const mainObj = mains[slotIndex % mains.length];
+        if (mainObj) usedMainsThisWeek.push(mainObj.id);
         const riceObj = rices[slotIndex % rices.length];
         let soupId = "";
         if (includeSoup && !isSoupyDish(mainObj)) {
@@ -1087,6 +1381,7 @@
         }
         return {
           skipped: false,
+          leftover: false,
           rice: riceObj ? riceObj.id : "",
           soup: soupId,
           main: mainObj ? mainObj.id : "",
@@ -1095,20 +1390,46 @@
       };
 
       const week = [];
+      let slotCounter = 0;
       for (let d = 0; d < 7; d++) {
-        week.push({
-          dayIndex: d,
-          lunch: makeMeal(d * 2),
-          dinner: makeMeal(d * 2 + 1)
-        });
+        let lunchSlot;
+        if (mealMode === "both") {
+          lunchSlot = makeMeal(slotCounter++);
+        } else if (mealMode === "leftover_lunch") {
+          lunchSlot = { skipped: false, leftover: true, rice: "", soup: "", main: "", sides: [] };
+        } else {
+          // dinner_only
+          lunchSlot = { skipped: true, leftover: false, rice: "", soup: "", main: "", sides: [] };
+        }
+        const dinnerSlot = makeMeal(slotCounter++);
+        week.push({ dayIndex: d, lunch: lunchSlot, dinner: dinnerSlot });
       }
-      return week;
+
+      // Update rolling recent history (LRU without duplicates, capped so full catalog cycles cleanly!)
+      const nextRecent = (recentMainIds || []).filter(id => !usedMainsThisWeek.includes(id));
+      nextRecent.push(...usedMainsThisWeek);
+      const maxHistory = Math.max(mains.length, 14);
+      const trimmedRecent = nextRecent.length > maxHistory ? nextRecent.slice(nextRecent.length - maxHistory) : nextRecent;
+
+      return { week, nextRecent: trimmedRecent };
     }
 
-    function makeEmptyProfile(lang) {
+    function makeEmptyProfile(lang, unlockedPacks = []) {
       const defSides = lang === "en" ? 1 : 2;
+      const built = buildBalancedWeek(lang, {
+        customDishes: [],
+        excludes: [],
+        fridgeItems: [],
+        includeSoup: true,
+        defaultSides: defSides,
+        mealMode: "leftover_lunch",
+        unlockedPacks,
+        recentMainIds: []
+      });
       return {
         servings: 2,
+        mealMode: "leftover_lunch",
+        leftoverScale: 1,
         groceryView: "cat",
         excludes: [],
         fridgeItems: [],
@@ -1121,34 +1442,55 @@
         checked: {},
         customDishes: [],
         receipts: [],
-        week: buildBalancedWeek(lang, [], [], [], true, defSides)
+        weekNumber: 1,
+        recentMainIds: built.nextRecent,
+        week: built.week
       };
     }
 
-    function normalizeProfile(p, lang) {
-      const def = makeEmptyProfile(lang);
+    function normalizeProfile(p, lang, unlockedPacks = []) {
+      const def = makeEmptyProfile(lang, unlockedPacks);
       const merged = { ...def, ...p };
+      if (!["dinner_only", "leftover_lunch", "both"].includes(merged.mealMode)) merged.mealMode = "leftover_lunch";
+      if (![1, 1.5, 2].includes(Number(merged.leftoverScale))) merged.leftoverScale = 1;
+      merged.leftoverScale = Number(merged.leftoverScale);
       if (merged.groceryView !== "cat" && merged.groceryView !== "fresh") merged.groceryView = "cat";
       if (!Array.isArray(merged.fridgeItems)) merged.fridgeItems = [];
       if (!Array.isArray(merged.excludes)) merged.excludes = [];
+      if (!Array.isArray(merged.recentMainIds)) merged.recentMainIds = [];
+      if (typeof merged.weekNumber !== "number" || merged.weekNumber < 1) merged.weekNumber = 1;
       if (typeof merged.includeSoup !== "boolean") merged.includeSoup = true;
       if (typeof merged.defaultSides !== "number") merged.defaultSides = def.defaultSides;
       if (!merged.collapsedDays || typeof merged.collapsedDays !== "object") merged.collapsedDays = {};
       if (!merged.collapsedCats || typeof merged.collapsedCats !== "object") merged.collapsedCats = {};
       if (!Array.isArray(merged.week) || merged.week.length !== 7) {
-        merged.week = buildBalancedWeek(lang, merged.customDishes, merged.excludes, merged.fridgeItems, merged.includeSoup, merged.defaultSides);
+        const built = buildBalancedWeek(lang, {
+          customDishes: merged.customDishes,
+          excludes: merged.excludes,
+          fridgeItems: merged.fridgeItems,
+          includeSoup: merged.includeSoup,
+          defaultSides: merged.defaultSides,
+          mealMode: merged.mealMode,
+          unlockedPacks,
+          recentMainIds: merged.recentMainIds
+        });
+        merged.week = built.week;
+        merged.recentMainIds = built.nextRecent;
       } else {
-        // Normalize any legacy meal structure that used options[]
         merged.week = merged.week.map((day, idx) => {
-          const normSlot = (m) => {
-            if (!m) return buildMealSlot(lang, merged.customDishes, merged.excludes, merged.fridgeItems, merged.includeSoup, merged.defaultSides, idx);
+          const normSlot = (m, isLunch) => {
+            if (!m) {
+              if (isLunch && merged.mealMode === "leftover_lunch") return { skipped: false, leftover: true, rice: "", soup: "", main: "", sides: [] };
+              if (isLunch && merged.mealMode === "dinner_only") return { skipped: true, leftover: false, rice: "", soup: "", main: "", sides: [] };
+              return buildMealSlot(lang, merged.customDishes, merged.excludes, merged.fridgeItems, merged.includeSoup, merged.defaultSides, idx, unlockedPacks, merged.recentMainIds);
+            }
             if (Array.isArray(m.options)) {
               const active = m.options[m.selected || 0] || m.options[0] || {};
-              return { skipped: !!m.skipped, rice: active.rice || "", soup: active.soup || "", main: active.main || "", sides: active.sides || [] };
+              return { skipped: !!m.skipped, leftover: false, rice: active.rice || "", soup: active.soup || "", main: active.main || "", sides: active.sides || [] };
             }
-            return { skipped: !!m.skipped, rice: m.rice || "", soup: m.soup || "", main: m.main || "", sides: Array.isArray(m.sides) ? m.sides : [] };
+            return { skipped: !!m.skipped, leftover: !!m.leftover, rice: m.rice || "", soup: m.soup || "", main: m.main || "", sides: Array.isArray(m.sides) ? m.sides : [] };
           };
-          return { dayIndex: idx, lunch: normSlot(day.lunch), dinner: normSlot(day.dinner) };
+          return { dayIndex: idx, lunch: normSlot(day.lunch, true), dinner: normSlot(day.dinner, false) };
         });
       }
       return merged;
@@ -1166,42 +1508,59 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && parsed.profiles && parsed.profiles.ko && parsed.profiles.en) {
+            const unlockedPacks = Array.isArray(parsed.unlockedPacks) ? parsed.unlockedPacks : [];
             return {
               lang: urlParamLang || parsed.lang || detectDeviceLang(),
+              unlockedPacks,
               profiles: {
-                ko: normalizeProfile(parsed.profiles.ko, "ko"),
-                en: normalizeProfile(parsed.profiles.en, "en")
+                ko: normalizeProfile(parsed.profiles.ko, "ko", unlockedPacks),
+                en: normalizeProfile(parsed.profiles.en, "en", unlockedPacks)
               }
             };
           }
         }
-        // Carry over custom dishes, receipts & servings from previous versions cleanly
-        const prevRaw = localStorage.getItem("bilingual_weekly_meal_v5") || localStorage.getItem("bilingual_weekly_meal_v4") || localStorage.getItem("bilingual_weekly_meal_v3");
+        // Carry over custom dishes, receipts, fridge items & prefs from v6 / v5 / v4 / v3
+        const prevRaw = localStorage.getItem("bilingual_weekly_meal_v6")
+          || localStorage.getItem("bilingual_weekly_meal_v5")
+          || localStorage.getItem("bilingual_weekly_meal_v4")
+          || localStorage.getItem("bilingual_weekly_meal_v3");
         if (prevRaw) {
           const prev = JSON.parse(prevRaw);
           const carry = (lang) => {
             const oldP = prev.profiles?.[lang] || {};
-            const defSides = lang === "en" ? 1 : 2;
+            const defSides = typeof oldP.defaultSides === "number" ? oldP.defaultSides : (lang === "en" ? 1 : 2);
+            const includeSoup = typeof oldP.includeSoup === "boolean" ? oldP.includeSoup : true;
             const customDishes = oldP.customDishes || [];
             const excludes = oldP.excludes || [];
+            const fridgeItems = oldP.fridgeItems || [];
+            const built = buildBalancedWeek(lang, {
+              customDishes, excludes, fridgeItems, includeSoup, defaultSides: defSides,
+              mealMode: "leftover_lunch", unlockedPacks: [], recentMainIds: []
+            });
             return {
-              ...makeEmptyProfile(lang),
+              ...makeEmptyProfile(lang, []),
               servings: oldP.servings || 2,
               excludes,
+              fridgeItems,
+              includeSoup,
+              defaultSides: defSides,
               customDishes,
               receipts: oldP.receipts || [],
-              week: buildBalancedWeek(lang, customDishes, excludes, [], true, defSides)
+              week: built.week,
+              recentMainIds: built.nextRecent
             };
           };
           return {
             lang: urlParamLang || prev.lang || detectDeviceLang(),
+            unlockedPacks: [],
             profiles: { ko: carry("ko"), en: carry("en") }
           };
         }
       } catch {}
       return {
         lang: detectDeviceLang(),
-        profiles: { ko: makeEmptyProfile("ko"), en: makeEmptyProfile("en") }
+        unlockedPacks: [],
+        profiles: { ko: makeEmptyProfile("ko", []), en: makeEmptyProfile("en", []) }
       };
     }
 
@@ -1209,19 +1568,221 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(rootState)); } catch {}
     }
 
-    function getAllDishesByType(type) {
-      const base = T().mealData()[type] || [];
-      const custom = (S().customDishes || []).filter(d => d.type === type);
-      return [...custom, ...base];
+    // === PACK UNLOCK ENGINE (Code + ?unlock= URL param) ===
+    function unlockPacksByTokens(rawInput) {
+      const tokens = String(rawInput || "")
+        .split(/[\s,]+/)
+        .map(x => x.trim().toUpperCase())
+        .filter(Boolean);
+      if (!tokens.length) return { newlyUnlocked: [], alreadyUnlocked: [], invalid: [] };
+
+      const allPacks = I18N.ko.mealPacks(); // Same pack IDs and codes across ko & en
+      const unlocked = new Set(rootState.unlockedPacks || []);
+      const newlyUnlocked = [];
+      const alreadyUnlocked = [];
+      const invalid = [];
+
+      tokens.forEach(tok => {
+        if (MASTER_UNLOCK_CODES.includes(tok)) {
+          allPacks.forEach(p => {
+            if (!unlocked.has(p.id)) {
+              unlocked.add(p.id);
+              newlyUnlocked.push(p.id);
+            } else if (!alreadyUnlocked.includes(p.id)) {
+              alreadyUnlocked.push(p.id);
+            }
+          });
+          return;
+        }
+        const match = allPacks.find(p =>
+          p.id.toUpperCase() === tok ||
+          (p.codes || []).some(c => c.toUpperCase() === tok)
+        );
+        if (!match) {
+          invalid.push(tok);
+        } else if (!unlocked.has(match.id)) {
+          unlocked.add(match.id);
+          newlyUnlocked.push(match.id);
+        } else {
+          alreadyUnlocked.push(match.id);
+        }
+      });
+
+      rootState.unlockedPacks = Array.from(unlocked);
+      if (newlyUnlocked.length) saveRootState();
+      return { newlyUnlocked, alreadyUnlocked, invalid };
     }
 
-    function getDishById(id) {
-      if (!id) return null;
-      for (const t of ["rice", "soup", "main", "side"]) {
-        const found = getAllDishesByType(t).find(d => d.id === id);
-        if (found) return { ...found, type: t };
+    function checkUrlAutoUnlock() {
+      try {
+        const params = new URLSearchParams(location.search);
+        const unlockParam = params.get("unlock") || params.get("pack") || params.get("code");
+        if (!unlockParam) return;
+        const res = unlockPacksByTokens(unlockParam);
+        // Clean unlock param from address bar while keeping ?lang= if present
+        params.delete("unlock");
+        params.delete("pack");
+        params.delete("code");
+        const newQs = params.toString();
+        const cleanUrl = location.pathname + (newQs ? "?" + newQs : "") + location.hash;
+        try { history.replaceState(null, "", cleanUrl); } catch {}
+
+        if (res.newlyUnlocked.length) {
+          const packs = T().mealPacks().filter(p => res.newlyUnlocked.includes(p.id));
+          const titles = packs.map(p => p.title).join(", ");
+          setTimeout(() => {
+            openPackModal();
+            showToast(rootState.lang === "ko"
+              ? `🎉 유튜브 식단 팩 해금 완료! (${titles})`
+              : `🎉 Meal pack unlocked from YouTube! (${titles})`);
+          }, 250);
+        } else if (res.alreadyUnlocked.length) {
+          setTimeout(() => {
+            showToast(rootState.lang === "ko"
+              ? "✅ 이미 해금되어 있는 식단 팩입니다!"
+              : "✅ This meal pack is already unlocked!");
+          }, 250);
+        }
+      } catch {}
+    }
+
+    function submitPackCode() {
+      const input = document.getElementById("packCodeInput");
+      const val = (input.value || "").trim();
+      if (!val) {
+        showToast(rootState.lang === "ko" ? "유튜브 영상 속 식단 팩 코드를 입력해 주세요!" : "Please enter a meal pack code from Silver Guide!");
+        return;
       }
-      return null;
+      const res = unlockPacksByTokens(val);
+      if (res.newlyUnlocked.length) {
+        input.value = "";
+        applyStaticLabels();
+        renderCatalogStrip();
+        renderPackModal();
+        const packs = T().mealPacks().filter(p => res.newlyUnlocked.includes(p.id));
+        const addedMains = packs.reduce((acc, p) => acc + p.dishes.main.length, 0);
+        showToast(rootState.lang === "ko"
+          ? `🎉 ${packs.length}개 식단 팩 해금 완료! 새 메인 요리 +${addedMains}가지가 추가되었습니다!`
+          : `🎉 Unlocked ${packs.length} pack(s)! Added +${addedMains} new main dishes!`);
+      } else if (res.alreadyUnlocked.length && !res.invalid.length) {
+        input.value = "";
+        showToast(rootState.lang === "ko" ? "✅ 이미 해금된 식단 팩입니다!" : "✅ Already unlocked!");
+      } else {
+        showToast(rootState.lang === "ko"
+          ? "⚠️ 코드를 다시 확인해 주세요. Silver Guide 유튜브 영상에서 무료 코드를 확인하실 수 있습니다."
+          : "⚠️ Code not recognized. Check Silver Guide on YouTube for active free codes.");
+      }
+    }
+
+    function openPackModal() {
+      renderPackModal();
+      document.getElementById("packModal").classList.add("open");
+    }
+
+    function resetRotationHistory() {
+      S().recentMainIds = [];
+      S().weekNumber = 1;
+      saveRootState();
+      renderCatalogStrip();
+      renderPackModal();
+      showToast(rootState.lang === "ko" ? "메뉴 순환 기록을 초기화했습니다." : "Meal rotation history reset.");
+    }
+
+    function renderPackModal() {
+      const t = T();
+      const s = S();
+      const packs = t.mealPacks();
+      const unlocked = rootState.unlockedPacks || [];
+      const curMains = getAllDishesByType("main").length;
+      const maxMains = getMaxMainCount(rootState.lang) + (s.customDishes || []).filter(d => d.type === "main").length;
+      const pct = Math.min(100, Math.round((curMains / Math.max(1, maxMains)) * 100));
+
+      document.getElementById("pkTitle").textContent = t.pkTitle;
+      document.getElementById("pkYtBanner").innerHTML = `
+        <div style="flex:1; min-width:220px;">
+          <strong style="font-size:15px;">${t.pkYtTitle}</strong>
+          <p>${t.pkYtDesc}</p>
+        </div>
+        <a class="yt-cta-btn" href="${YOUTUBE_CHANNEL_URL}" target="_blank" rel="noopener noreferrer">${t.pkYtBtn}</a>
+      `;
+
+      document.getElementById("pkProgressBox").innerHTML = `
+        <div class="pack-progress-head">
+          <span>${t.pkProgress(curMains, maxMains, unlocked.length, packs.length)}</span>
+          <span>${pct}%</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:var(--green);"></div></div>
+      `;
+
+      document.getElementById("packCodeInput").placeholder = t.pkCodePh;
+      document.getElementById("btnSubmitPackCode").textContent = t.pkCodeBtn;
+
+      const starterSamples = (t.mealData().main || []).slice(0, 4).map(d => d.name);
+      let cardsHtml = `
+        <div class="pack-card unlocked">
+          <div class="pack-card-top">
+            <span class="pack-card-title">${t.pkStarterTitle}</span>
+            <span class="pack-status open">${t.pkStatusBase}</span>
+          </div>
+          <div style="font-size:13px; color:var(--muted);">${t.pkStarterDesc}</div>
+          <div class="pack-samples">
+            ${starterSamples.map(n => `<span class="pack-sample-pill">${escapeHtml(n)}</span>`).join("")}
+            <span class="pack-sample-pill">…</span>
+          </div>
+        </div>
+      `;
+
+      cardsHtml += packs.map(p => {
+        const isOpen = unlocked.includes(p.id);
+        const samples = (p.dishes?.main || []).slice(0, 4).map(d => d.name);
+        return `
+          <div class="pack-card ${isOpen ? "unlocked" : ""}">
+            <div class="pack-card-top">
+              <span class="pack-card-title">${escapeHtml(p.badge)} · ${escapeHtml(p.title)}</span>
+              <span class="pack-status ${isOpen ? "open" : "locked"}">${isOpen ? t.pkStatusOpen : t.pkStatusLocked}</span>
+            </div>
+            <div style="font-size:13px; color:var(--muted);">${escapeHtml(p.desc)} · <strong>${t.pkDishSummary(p)}</strong></div>
+            <div class="pack-samples">
+              ${samples.map(n => `<span class="pack-sample-pill">${escapeHtml(n)}</span>`).join("")}
+              <span class="pack-sample-pill">+${Math.max(0, p.dishes.main.length - 4)}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("packCardsContainer").innerHTML = cardsHtml;
+
+      const eligibleMains = getAllDishesByType("main").filter(d => !dishMatchesExclude(d, s.excludes));
+      const seenCount = eligibleMains.filter(d => (s.recentMainIds || []).includes(d.id)).length;
+      document.getElementById("packHistoryRow").innerHTML = `
+        <span>${t.pkHistoryText(seenCount, eligibleMains.length)}</span>
+        <button type="button" class="btn-skip" onclick="resetRotationHistory()">${t.pkResetHistory}</button>
+      `;
+
+      document.getElementById("packProBox").innerHTML = t.pkProNotice;
+      document.getElementById("pkBtnReplan").textContent = t.pkBtnReplan;
+      document.getElementById("pkBtnClose").textContent = t.closeBtn;
+    }
+
+    function renderCatalogStrip() {
+      const t = T();
+      const s = S();
+      const eligibleMains = getAllDishesByType("main").filter(d => !dishMatchesExclude(d, s.excludes));
+      const poolLen = eligibleMains.length || getAllDishesByType("main").length;
+      const mealsPerWeek = s.mealMode === "both" ? 14 : 7;
+      const weeksApprox = Math.max(1, Math.floor(poolLen / mealsPerWeek));
+      const unseenCount = eligibleMains.filter(d => !(s.recentMainIds || []).includes(d.id)).length;
+      const maxMains = getMaxMainCount(rootState.lang);
+      const allUnlocked = (rootState.unlockedPacks || []).length >= (t.mealPacks() || []).length;
+
+      document.getElementById("catalogStrip").innerHTML = `
+        <div class="catalog-strip-info">
+          <span class="week-badge">${t.weekBadge(s.weekNumber || 1)}</span>
+          <span>${t.catalogInfo(poolLen, weeksApprox, unseenCount)}</span>
+        </div>
+        <button type="button" class="catalog-cta" onclick="openPackModal()">
+          ${allUnlocked ? t.catalogFullBtn() : t.catalogExpandBtn(maxMains)}
+        </button>
+      `;
     }
 
     function setLang(lang) {
@@ -1233,6 +1794,71 @@
       renderDraftItems();
       renderAnalytics();
       showToast(lang === "ko" ? "한국어 · 한식 집밥 모드로 전환했습니다!" : "Switched to English · US Home Meals mode!");
+    }
+
+    // === MEAL MODE (Dinner Only / Leftover Lunch / Both) ===
+    function setMealMode(mode) {
+      const s = S();
+      if (s.mealMode === mode) return;
+      s.mealMode = mode;
+      // Adapt current week smoothly without wiping dinners!
+      s.week.forEach((day, idx) => {
+        if (mode === "dinner_only") {
+          day.lunch = { skipped: true, leftover: false, rice: "", soup: "", main: "", sides: [] };
+        } else if (mode === "leftover_lunch") {
+          day.lunch = { skipped: false, leftover: true, rice: "", soup: "", main: "", sides: [] };
+        } else if (mode === "both") {
+          if (!day.lunch || day.lunch.skipped || day.lunch.leftover || !day.lunch.main) {
+            day.lunch = buildMealSlot(
+              rootState.lang, s.customDishes, s.excludes, s.fridgeItems, s.includeSoup,
+              s.defaultSides, idx + 7, rootState.unlockedPacks, s.recentMainIds
+            );
+          }
+        }
+      });
+      saveRootState();
+      renderOptionsPanel();
+      renderCatalogStrip();
+      renderAll();
+      renderAnalytics();
+      const msgKo = mode === "dinner_only"
+        ? "🌙 저녁만 계획 모드로 전환했습니다! (점심 제외 · 장보기 자동 반영)"
+        : mode === "leftover_lunch"
+        ? "🍱 점심 = 전날 저녁 활용 모드로 전환했습니다! (저녁만 요리하세요)"
+        : "☀️ 점심 + 저녁 모두 계획 모드로 전환했습니다!";
+      const msgEn = mode === "dinner_only"
+        ? "🌙 Switched to Dinner Only (lunches hidden & excluded from groceries)."
+        : mode === "leftover_lunch"
+        ? "🍱 Switched to Leftover Lunch mode (cook dinner once, enjoy leftovers next day!)."
+        : "☀️ Switched to Lunch + Dinner mode!";
+      showToast(rootState.lang === "ko" ? msgKo : msgEn);
+    }
+
+    function setLeftoverScale(scale) {
+      S().leftoverScale = Number(scale) || 1;
+      saveRootState();
+      renderGrocery();
+      showToast(rootState.lang === "ko"
+        ? `저녁 장보기 분량을 ×${S().leftoverScale}배로 맞췄습니다.`
+        : `Updated dinner grocery quantities to ${S().leftoverScale}× for leftovers.`);
+    }
+
+    function makeLunchCustom(dIdx) {
+      const s = S();
+      s.week[dIdx].lunch = buildMealSlot(
+        rootState.lang, s.customDishes, s.excludes, s.fridgeItems, s.includeSoup,
+        s.defaultSides, dIdx + 3, rootState.unlockedPacks, s.recentMainIds
+      );
+      saveRootState();
+      renderAll();
+      openEdit(dIdx, "lunch");
+    }
+
+    function restoreLeftoverLunch(dIdx) {
+      S().week[dIdx].lunch = { skipped: false, leftover: true, rice: "", soup: "", main: "", sides: [] };
+      saveRootState();
+      renderAll();
+      showToast(rootState.lang === "ko" ? "🍱 전날 저녁 활용으로 되돌렸습니다." : "🍱 Restored to leftover lunch.");
     }
 
     // === COLLAPSIBLE UI & OPTIONS ===
@@ -1335,15 +1961,15 @@
     // === SOUP & SIDE COUNT PREFERENCES ===
     function setIncludeSoup(val) {
       S().includeSoup = !!val;
-      const data = T().mealData();
-      const soups = prioritizeByFridge(
-        [...(S().customDishes || []).filter(d => d.type === "soup"), ...data.soup].filter(d => !dishMatchesExclude(d, S().excludes)),
-        S().fridgeItems
+      const soups = rankDishes(
+        getAllDishesByType("soup").filter(d => !dishMatchesExclude(d, S().excludes)),
+        S().fridgeItems, []
       );
       let sIdx = 0;
       S().week.forEach(day => {
         ["lunch", "dinner"].forEach(slot => {
           const meal = day[slot];
+          if (!meal || meal.skipped || meal.leftover) return;
           const mainDish = getDishById(meal.main);
           if (!S().includeSoup || isSoupyDish(mainDish)) {
             meal.soup = "";
@@ -1363,15 +1989,15 @@
     function setDefaultSides(count) {
       const desired = Math.max(0, Math.min(3, Number(count)));
       S().defaultSides = desired;
-      const data = T().mealData();
-      const allSides = prioritizeByFridge(
-        [...(S().customDishes || []).filter(d => d.type === "side"), ...data.side].filter(d => !dishMatchesExclude(d, S().excludes)),
-        S().fridgeItems
+      const allSides = rankDishes(
+        getAllDishesByType("side").filter(d => !dishMatchesExclude(d, S().excludes)),
+        S().fridgeItems, []
       );
       let idx = 0;
       S().week.forEach(day => {
         ["lunch", "dinner"].forEach(slot => {
           const meal = day[slot];
+          if (!meal || meal.skipped || meal.leftover) return;
           const cur = (meal.sides || []).filter(Boolean);
           if (cur.length > desired) {
             meal.sides = cur.slice(0, desired);
@@ -1396,12 +2022,25 @@
     }
 
     function toggleExclude(key) {
-      const list = S().excludes || [];
-      S().excludes = list.includes(key) ? list.filter(x => x !== key) : [...list, key];
-      S().week = buildBalancedWeek(rootState.lang, S().customDishes, S().excludes, S().fridgeItems, S().includeSoup, S().defaultSides);
-      S().checked = {};
+      const s = S();
+      const list = s.excludes || [];
+      s.excludes = list.includes(key) ? list.filter(x => x !== key) : [...list, key];
+      const built = buildBalancedWeek(rootState.lang, {
+        customDishes: s.customDishes,
+        excludes: s.excludes,
+        fridgeItems: s.fridgeItems,
+        includeSoup: s.includeSoup,
+        defaultSides: s.defaultSides,
+        mealMode: s.mealMode,
+        unlockedPacks: rootState.unlockedPacks,
+        recentMainIds: s.recentMainIds
+      });
+      s.week = built.week;
+      s.recentMainIds = built.nextRecent;
+      s.checked = {};
       saveRootState();
       renderOptionsPanel();
+      renderCatalogStrip();
       renderAll();
       showToast(rootState.lang === "ko" ? "제외 조건에 맞춰 7일 식단을 새로 구성했습니다!" : "Updated 7-day plan for your food exclusions!");
     }
@@ -1416,6 +2055,8 @@
 
       // Compact summary pills always visible in header
       const pills = [];
+      const modePill = s.mealMode === "dinner_only" ? t.modePillDinner : s.mealMode === "leftover_lunch" ? t.modePillLeftover : t.modePillBoth;
+      pills.push(`<span class="summary-pill active-amber">${modePill}</span>`);
       if (s.fridgeItems.length) {
         pills.push(`<span class="summary-pill active-blue">🧊 ${s.fridgeItems.length}</span>`);
       }
@@ -1425,6 +2066,15 @@
         pills.push(`<span class="summary-pill" style="background:var(--red-soft);color:var(--red);border-color:#F0C4BF;">🚫 ${s.excludes.length}</span>`);
       }
       document.getElementById("optionsSummaryPills").innerHTML = pills.join("");
+
+      // Meal Mode controls
+      document.getElementById("lblMealMode").textContent = t.lblMealMode;
+      document.getElementById("btnModeDinner").textContent = t.modeDinner;
+      document.getElementById("btnModeLeftover").textContent = t.modeLeftover;
+      document.getElementById("btnModeBoth").textContent = t.modeBoth;
+      document.getElementById("btnModeDinner").classList.toggle("active", s.mealMode === "dinner_only");
+      document.getElementById("btnModeLeftover").classList.toggle("active", s.mealMode === "leftover_lunch");
+      document.getElementById("btnModeBoth").classList.toggle("active", s.mealMode === "both");
 
       // Fridge controls
       document.getElementById("lblFridge").textContent = t.lblFridge;
@@ -1481,6 +2131,11 @@
         `<option value="${n}" ${S().servings === n ? "selected" : ""}>${t.servingOpt(n)}</option>`
       ).join("");
       document.getElementById("btnAuto").textContent = t.btnAuto;
+
+      const curBuiltMains = getPoolForLang(rootState.lang, "main", [], rootState.unlockedPacks).length;
+      const maxBuiltMains = getMaxMainCount(rootState.lang);
+      document.getElementById("btnPacks").textContent = t.btnPacks(curBuiltMains, maxBuiltMains);
+
       document.getElementById("btnAddDish").textContent = t.btnAddDish;
       document.getElementById("btnCopy").textContent = t.btnCopy;
       document.getElementById("btnPrint").textContent = t.btnPrint;
@@ -1534,6 +2189,7 @@
       document.getElementById("rcBtnClose").textContent = t.closeBtn;
 
       renderOptionsPanel();
+      renderCatalogStrip();
       renderGroceryPanelState();
     }
 
@@ -1549,27 +2205,52 @@
 
     function generateWeek(notify) {
       const s = S();
-      s.week = buildBalancedWeek(rootState.lang, s.customDishes, s.excludes, s.fridgeItems, s.includeSoup, s.defaultSides);
+      const built = buildBalancedWeek(rootState.lang, {
+        customDishes: s.customDishes,
+        excludes: s.excludes,
+        fridgeItems: s.fridgeItems,
+        includeSoup: s.includeSoup,
+        defaultSides: s.defaultSides,
+        mealMode: s.mealMode,
+        unlockedPacks: rootState.unlockedPacks,
+        recentMainIds: s.recentMainIds
+      });
+      s.week = built.week;
+      s.recentMainIds = built.nextRecent;
+      s.weekNumber = (s.weekNumber || 1) + 1;
       s.checked = {};
       saveRootState();
+      renderCatalogStrip();
       renderAll();
       if (notify) {
         const hasFridge = s.fridgeItems && s.fridgeItems.length > 0;
         showToast(rootState.lang === "ko"
-          ? (hasFridge ? "냉장고 재료를 우선 반영해 7일 식단을 새로 추천했습니다!" : "7일 식단을 새로 추천했습니다!")
-          : (hasFridge ? "Generated a fresh 7-day plan prioritizing your fridge items!" : "Generated a fresh 7-day meal plan!"));
+          ? (hasFridge
+            ? `${s.weekNumber}주차: 냉장고 재료를 우선 반영해 안 먹은 메뉴로 새로 추천했습니다!`
+            : `${s.weekNumber}주차: 지난주와 겹치지 않는 새 7일 식단을 추천했습니다!`)
+          : (hasFridge
+            ? `Week ${s.weekNumber}: Fresh 7-day plan prioritizing your fridge items!`
+            : `Week ${s.weekNumber}: Fresh 7-day plan avoiding recent meals!`));
       }
     }
 
     function swapSingleMeal(dIdx, slot) {
       const s = S();
       const prevMain = s.week[dIdx][slot]?.main;
-      let next = buildMealSlot(rootState.lang, s.customDishes, s.excludes, s.fridgeItems, s.includeSoup, s.defaultSides, Math.floor(Math.random() * 20));
+      const currentWeekMains = [];
+      s.week.forEach(d => {
+        if (d.lunch && !d.lunch.skipped && !d.lunch.leftover && d.lunch.main) currentWeekMains.push(d.lunch.main);
+        if (d.dinner && !d.dinner.skipped && d.dinner.main) currentWeekMains.push(d.dinner.main);
+      });
+      const avoid = [...(s.recentMainIds || []), ...currentWeekMains];
+      let next = buildMealSlot(rootState.lang, s.customDishes, s.excludes, s.fridgeItems, s.includeSoup, s.defaultSides, 0, rootState.unlockedPacks, avoid);
       if (next.main === prevMain) {
-        next = buildMealSlot(rootState.lang, s.customDishes, s.excludes, s.fridgeItems, s.includeSoup, s.defaultSides, Math.floor(Math.random() * 20) + 1);
+        next = buildMealSlot(rootState.lang, s.customDishes, s.excludes, s.fridgeItems, s.includeSoup, s.defaultSides, 1, rootState.unlockedPacks, avoid);
       }
       s.week[dIdx][slot] = next;
+      if (next.main && !s.recentMainIds.includes(next.main)) s.recentMainIds.push(next.main);
       saveRootState();
+      renderCatalogStrip();
       renderAll();
       showToast(rootState.lang === "ko" ? "새로운 메뉴로 바꿨습니다!" : "Swapped to a fresh meal!");
     }
@@ -1607,12 +2288,16 @@
 
     function computeGroceries() {
       const t = T();
-      const mult = S().servings / 2;
+      const s = S();
+      const baseMult = s.servings / 2;
+      const dinnerScale = s.mealMode === "leftover_lunch" ? (s.leftoverScale || 1) : 1;
       const merged = {};
-      S().week.forEach(day => {
-        ["lunch", "dinner"].forEach(slot => {
+      s.week.forEach(day => {
+        const slots = s.mealMode === "dinner_only" ? ["dinner"] : ["lunch", "dinner"];
+        slots.forEach(slot => {
           const meal = day[slot];
-          if (!meal || meal.skipped) return;
+          if (!meal || meal.skipped || meal.leftover) return;
+          const mult = slot === "dinner" ? baseMult * dinnerScale : baseMult;
           [meal.rice, meal.soup, meal.main, ...(meal.sides || [])].filter(Boolean).forEach(id => {
             const dish = getDishById(id);
             if (!dish) return;
@@ -1632,7 +2317,8 @@
       return Object.values(merged).sort((a, b) => a.name.localeCompare(b.name, rootState.lang));
     }
 
-    function getMealPreviewName(meal) {
+    function getMealPreviewName(meal, isLeftover) {
+      if (isLeftover) return rootState.lang === "ko" ? "전날 활용" : "Leftovers";
       if (!meal || meal.skipped) return T().skipBtn;
       const main = getDishById(meal.main);
       return main ? main.name : "-";
@@ -1641,11 +2327,17 @@
     function renderWeek() {
       const t = T();
       const s = S();
+      const isDinnerOnly = s.mealMode === "dinner_only";
       document.getElementById("weekContainer").innerHTML = s.week.map((day, dIdx) => {
         const isCollapsed = !!s.collapsedDays[dIdx];
-        const preview = isCollapsed
-          ? `<span class="day-preview">${t.lunch}: ${escapeHtml(getMealPreviewName(day.lunch))} · ${t.dinner}: ${escapeHtml(getMealPreviewName(day.dinner))}</span>`
-          : "";
+        let preview = "";
+        if (isCollapsed) {
+          if (isDinnerOnly) {
+            preview = `<span class="day-preview">${t.dinner}: ${escapeHtml(getMealPreviewName(day.dinner, false))}</span>`;
+          } else {
+            preview = `<span class="day-preview">${t.lunch}: ${escapeHtml(getMealPreviewName(day.lunch, day.lunch?.leftover))} · ${t.dinner}: ${escapeHtml(getMealPreviewName(day.dinner, false))}</span>`;
+          }
+        }
         return `
           <div class="day-card ${isCollapsed ? "collapsed" : ""}">
             <div class="day-header" onclick="toggleDayCollapse(${dIdx})">
@@ -1656,8 +2348,8 @@
               </div>
               <span class="day-tip">${dIdx < 3 ? t.dayTips[0] : dIdx < 5 ? t.dayTips[1] : t.dayTips[2]}</span>
             </div>
-            <div class="meals-grid ${isCollapsed ? "hidden" : ""}">
-              ${renderMealBox(dIdx, "lunch", t.lunch, day.lunch)}
+            <div class="meals-grid ${isDinnerOnly ? "single-col" : ""} ${isCollapsed ? "hidden" : ""}">
+              ${isDinnerOnly ? "" : renderMealBox(dIdx, "lunch", t.lunch, day.lunch)}
               ${renderMealBox(dIdx, "dinner", t.dinner, day.dinner)}
             </div>
           </div>
@@ -1667,13 +2359,41 @@
 
     function renderMealBox(dIdx, slot, label, meal) {
       const t = T();
-      const fridge = S().fridgeItems || [];
+      const s = S();
+      const fridge = s.fridgeItems || [];
+
+      if (slot === "lunch" && meal && meal.leftover && s.mealMode === "leftover_lunch") {
+        const prevDay = dIdx > 0 ? s.week[dIdx - 1] : null;
+        const prevDinner = prevDay && prevDay.dinner && !prevDay.dinner.skipped ? getDishById(prevDay.dinner.main) : null;
+        const title = prevDinner ? t.leftoverTitle(prevDinner.name) : t.leftoverDay1Title;
+        const sub = prevDinner
+          ? t.leftoverFrom(t.days[dIdx - 1], prevDinner.name)
+          : t.leftoverDay1Sub;
+        return `
+          <div class="meal-box leftover">
+            <div class="meal-top">
+              <span class="meal-label lunch">${label}</span>
+              <div class="meal-actions">
+                <button class="btn-outline" onclick="makeLunchCustom(${dIdx})">${t.btnCustomLunch}</button>
+              </div>
+            </div>
+            <div class="leftover-body">
+              <div class="leftover-title">${escapeHtml(title)}</div>
+              <div class="leftover-sub">${escapeHtml(sub)}</div>
+            </div>
+          </div>
+        `;
+      }
+
       if (meal.skipped) {
         return `
           <div class="meal-box skipped">
             <div class="meal-top">
               <span class="meal-label ${slot}">${label}</span>
-              <button class="btn-outline" onclick="toggleSkip(${dIdx}, '${slot}')">${t.restoreBtn}</button>
+              <div class="meal-actions">
+                ${slot === "lunch" && s.mealMode === "leftover_lunch" ? `<button class="btn-skip" onclick="restoreLeftoverLunch(${dIdx})">${t.btnUseLeftover}</button>` : ""}
+                <button class="btn-outline" onclick="toggleSkip(${dIdx}, '${slot}')">${t.restoreBtn}</button>
+              </div>
             </div>
             <p style="margin:12px 0 4px; color:#6C6257; font-size:14px;">${t.skippedMsg}</p>
           </div>
@@ -1697,7 +2417,9 @@
             <div class="meal-actions">
               <button class="btn-outline" onclick="openEdit(${dIdx}, '${slot}')">${t.chooseMenuBtn}</button>
               <button class="btn-skip" onclick="swapSingleMeal(${dIdx}, '${slot}')">${t.swapBtn}</button>
-              <button class="btn-skip" onclick="toggleSkip(${dIdx}, '${slot}')">${t.skipBtn}</button>
+              ${slot === "lunch" && s.mealMode === "leftover_lunch"
+                ? `<button class="btn-skip" onclick="restoreLeftoverLunch(${dIdx})">${t.btnUseLeftover}</button>`
+                : `<button class="btn-skip" onclick="toggleSkip(${dIdx}, '${slot}')">${t.skipBtn}</button>`}
             </div>
           </div>
           ${rice ? `
@@ -1718,7 +2440,9 @@
             <span class="dish-role">${t.roles.main}</span>
             <div>
               <button class="dish-link dish-main" onclick="openRecipe('${main.id}')">${escapeHtml(main.name)}</button>
-              <span class="badge ${main.custom ? "badge-custom" : ""}">${escapeHtml(main.tag)}</span>${fridgeBadgeFor(main)}
+              <span class="badge ${main.custom ? "badge-custom" : ""}">${escapeHtml(main.tag)}</span>
+              ${main.packBadge ? `<span class="badge badge-pack">${escapeHtml(main.packBadge)}</span>` : ""}
+              ${fridgeBadgeFor(main)}
             </div>
           </div>
           ${sides.length ? `
@@ -1744,6 +2468,22 @@
 
       document.getElementById("vpCat").classList.toggle("active", view === "cat");
       document.getElementById("vpFresh").classList.toggle("active", view === "fresh");
+
+      // Show leftover batch-size selector only in leftover_lunch mode
+      const scaleBar = document.getElementById("leftoverScaleBar");
+      if (s.mealMode === "leftover_lunch") {
+        scaleBar.classList.remove("hidden");
+        scaleBar.innerHTML = `
+          <span>${t.leftoverScaleLbl}</span>
+          <div class="scale-mini-group">
+            ${t.leftoverScales.map(([val, lbl]) => `
+              <button type="button" class="scale-mini-btn ${s.leftoverScale === val ? "active" : ""}" onclick="setLeftoverScale(${val})">${lbl}</button>
+            `).join("")}
+          </div>
+        `;
+      } else {
+        scaleBar.classList.add("hidden");
+      }
 
       let groups = [];
       if (view === "cat") {
@@ -1821,15 +2561,16 @@
         `;
       }).join("");
 
+      const activeScale = s.mealMode === "leftover_lunch" ? (s.leftoverScale || 1) : 1;
       document.getElementById("groceryContainer").innerHTML = html || `<p class="hint">-</p>`;
       document.getElementById("groceryCount").textContent = t.groceryCount(remaining, total);
-      document.getElementById("servingsBadge").textContent = t.servingsBadge(s.servings);
+      document.getElementById("servingsBadge").textContent = t.servingsBadge(s.servings, activeScale);
     }
 
     function toggleCheck(key) { S().checked[key] = !S().checked[key]; saveRootState(); renderGrocery(); }
     function clearChecked() { S().checked = {}; saveRootState(); renderGrocery(); showToast(rootState.lang === "ko" ? "체크를 초기화했습니다." : "Grocery checks reset."); }
 
-    // === VISUAL MENU PICKER MODAL (Replaces 후보1/후보2 + allows soup off & 0-3 sides) ===
+    // === VISUAL MENU PICKER MODAL ===
     function openEdit(dIdx, slot) {
       const t = T();
       editingTarget = { dIdx, slot };
@@ -1890,9 +2631,9 @@
       if (n === 0) {
         pickerDraft.sides = [];
       } else {
-        const list = prioritizeByFridge(
+        const list = rankDishes(
           getAllDishesByType("side").filter(d => !dishMatchesExclude(d, S().excludes)),
-          S().fridgeItems
+          S().fridgeItems, []
         );
         pickerDraft.sides = list.slice(0, n).map(d => d.id);
       }
@@ -1914,10 +2655,10 @@
       `;
 
       const tabs = [
-        ["main", t.roles.main],
-        ["soup", t.roles.soup],
+        ["main", `${t.roles.main} (${getAllDishesByType("main").length})`],
+        ["soup", `${t.roles.soup} (${getAllDishesByType("soup").length})`],
         ["side", `${t.roles.side} (${sideObjs.length})`],
-        ["rice", t.roles.rice]
+        ["rice", `${t.roles.rice} (${getAllDishesByType("rice").length})`]
       ];
       document.getElementById("pickerTabs").innerHTML = tabs.map(([key, lbl]) => `
         <button type="button" class="picker-tab ${pickerTab === key ? "active" : ""}" onclick="setPickerTab('${key}')">${lbl}</button>
@@ -1956,12 +2697,11 @@
 
       if (q) {
         dishes = dishes.filter(d => {
-          const hay = (d.name + " " + (d.tag || "") + " " + (d.ingredients || []).map(i => i.name).join(" ")).toLowerCase();
+          const hay = (d.name + " " + (d.tag || "") + " " + (d.packBadge || "") + " " + (d.ingredients || []).map(i => i.name).join(" ")).toLowerCase();
           return hay.includes(q);
         });
       }
 
-      // Float fridge-matching dishes to the top!
       dishes = dishes.slice().sort((a, b) => getFridgeMatchesForDish(b, fridge).length - getFridgeMatchesForDish(a, fridge).length);
 
       let html = "";
@@ -1995,6 +2735,7 @@
               <div class="picker-item-name">
                 ${d.custom ? "★ " : ""}${escapeHtml(d.name)}
                 <span class="badge ${d.custom ? "badge-custom" : ""}">${escapeHtml(d.tag)}</span>
+                ${d.packBadge ? `<span class="badge badge-pack">${escapeHtml(d.packBadge)}</span>` : ""}
                 ${hits.length ? `<span class="badge-fridge">🧊 ${escapeHtml(hits.join(", "))}</span>` : ""}
               </div>
               <div class="picker-item-sub">${escapeHtml(ingPreview)}</div>
@@ -2012,6 +2753,7 @@
       const { dIdx, slot } = editingTarget;
       S().week[dIdx][slot] = {
         skipped: false,
+        leftover: false,
         rice: pickerDraft.rice || "",
         soup: pickerDraft.soup || "",
         main: pickerDraft.main || T().mealData().main[0].id,
@@ -2023,7 +2765,7 @@
       showToast(rootState.lang === "ko" ? "메뉴와 장보기 목록을 업데이트했습니다!" : "Meal & grocery list updated!");
     }
 
-    // === CUSTOM DISHES (Category-based, no store names) ===
+    // === CUSTOM DISHES ===
     function openAddDish() {
       const t = T();
       document.getElementById("newDishName").value = "";
@@ -2082,6 +2824,7 @@
       S().customDishes = [newDish, ...(S().customDishes || [])];
       saveRootState();
       renderMyCustomDishes();
+      renderCatalogStrip();
       showToast(rootState.lang === "ko" ? `'${name}' 메뉴를 추가했습니다!` : `Added '${name}' to your dishes!`);
       document.getElementById("newDishName").value = "";
     }
@@ -2090,6 +2833,7 @@
       S().customDishes = (S().customDishes || []).filter(d => d.id !== id);
       saveRootState();
       renderMyCustomDishes();
+      renderCatalogStrip();
       renderAll();
     }
 
@@ -2115,10 +2859,12 @@
     // === RECIPE DETAIL MODAL ===
     function openRecipe(id) {
       const t = T();
+      const s = S();
       const dish = getDishById(id);
       if (!dish) return;
-      const mult = S().servings / 2;
-      document.getElementById("recipeTitle").textContent = `${dish.name} (${t.servingsBadge(S().servings)})`;
+      const sc = s.mealMode === "leftover_lunch" ? (s.leftoverScale || 1) : 1;
+      const mult = (s.servings / 2) * sc;
+      document.getElementById("recipeTitle").textContent = `${dish.name} (${t.servingsBadge(s.servings, sc)})`;
       document.getElementById("recipeIng").innerHTML =
         `<strong>${t.reqIngLabel}</strong> ` +
         dish.ingredients.map(i => `${escapeHtml(i.name)} ${formatQty(i.qty * mult)} ${escapeHtml(i.unit)}`).join(", ");
@@ -2149,9 +2895,11 @@
 
     function copyGroceryList() {
       const t = T();
-      const items = computeGroceries().filter(i => !S().checked[i.key]);
+      const s = S();
+      const items = computeGroceries().filter(i => !s.checked[i.key]);
+      const sc = s.mealMode === "leftover_lunch" ? (s.leftoverScale || 1) : 1;
       const shareUrl = location.hostname.includes("github.io") ? location.href.split("?")[0] : "https://silvershinepark-rgb.github.io/weekly-meal-app/";
-      const lines = [rootState.lang === "ko" ? `🛒 7일 장보기 리스트 (${t.servingsBadge(S().servings)})` : `🛒 7-Day Grocery List (${t.servingsBadge(S().servings)})`];
+      const lines = [rootState.lang === "ko" ? `🛒 7일 장보기 리스트 (${t.servingsBadge(s.servings, sc)})` : `🛒 7-Day Grocery List (${t.servingsBadge(s.servings, sc)})`];
       t.catOrder.forEach(c => {
         const list = items.filter(i => i.cat === c);
         if (!list.length) return;
@@ -2169,7 +2917,7 @@
       }).catch(() => showToast("Copy failed"));
     }
 
-    // === RECEIPT OCR & ANALYTICS (Store-agnostic) ===
+    // === RECEIPT OCR & ANALYTICS ===
     function renderDraftItems() {
       const t = T();
       document.getElementById("draftItemsContainer").innerHTML = draftReceiptItems.map((it, idx) => `
@@ -2292,19 +3040,27 @@
 
     function renderAnalytics() {
       const t = T();
-      const receipts = S().receipts || [];
-      const totalSpend = receipts.reduce((s, r) => s + (Number(r.total) || 0), 0);
+      const s = S();
+      const receipts = s.receipts || [];
+      const totalSpend = receipts.reduce((acc, r) => acc + (Number(r.total) || 0), 0);
       let activeMeals = 0;
-      S().week.forEach(d => { if (!d.lunch.skipped) activeMeals++; if (!d.dinner.skipped) activeMeals++; });
+      s.week.forEach((d, idx) => {
+        if (!d.dinner.skipped) activeMeals++;
+        if (s.mealMode === "both" && !d.lunch.skipped) activeMeals++;
+        else if (s.mealMode === "leftover_lunch" && !d.lunch.skipped) {
+          if (!d.lunch.leftover) activeMeals++;
+          else if (idx > 0 && !s.week[idx - 1].dinner.skipped) activeMeals++;
+        }
+      });
       const perMeal = activeMeals > 0 ? totalSpend / activeMeals : 0;
-      const perPerson = S().servings > 0 ? perMeal / S().servings : 0;
+      const perPerson = s.servings > 0 ? perMeal / s.servings : 0;
 
       document.getElementById("kpiTotal").textContent = `$${totalSpend.toFixed(2)}`;
       document.getElementById("kpiReceipts").textContent = t.kpiReceipts(receipts.length);
       document.getElementById("kpiPerMeal").textContent = `$${perMeal.toFixed(2)}`;
       document.getElementById("kpiMealCount").textContent = t.kpiMealCount(activeMeals);
       document.getElementById("kpiPerPerson").textContent = `$${perPerson.toFixed(2)}`;
-      document.getElementById("kpiPersonSub").textContent = t.kpiPersonSub(S().servings);
+      document.getElementById("kpiPersonSub").textContent = t.kpiPersonSub(s.servings);
 
       const storeTotals = {};
       receipts.forEach(r => {
@@ -2336,7 +3092,7 @@
               ${entries.map(list => {
                 const sorted = list.slice().sort((a, b) => a.price - b.price);
                 const best = sorted[0];
-                const avg = list.reduce((s, x) => s + x.price, 0) / list.length;
+                const avg = list.reduce((sum, x) => sum + x.price, 0) / list.length;
                 const diff = sorted.length > 1 && sorted[sorted.length - 1].price > best.price
                   ? ` (-$${(sorted[sorted.length - 1].price - best.price).toFixed(2)})` : "";
                 return `
@@ -2374,12 +3130,14 @@
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
     }
 
     function renderAll() { renderWeek(); renderGrocery(); }
 
+    document.documentElement.lang = rootState.lang;
     document.getElementById("recDate").value = new Date().toISOString().slice(0, 10);
+    checkUrlAutoUnlock();
     applyStaticLabels();
     renderDraftItems();
     renderAll();

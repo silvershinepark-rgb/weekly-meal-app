@@ -1,4 +1,5 @@
-// 100% original copyright-safe US Home Meals database (Grains/Base 6 · Soups/Salads 10 · Mains 14 · Sides 14 = 44 dishes)
+// 100% original copyright-safe US Home Meals database v3 — Built-In Month 1 Free Pack
+// (Grains/Base 8 · Soups/Salads 14 · Mains 30 · Sides 20 = 72 dishes; unlocks to 163 dishes / 86 mains with packs_en.js!)
 // Organized by grocery category with anti-waste freshness tags. Quantities are for 2 servings.
 
 window.FRESHNESS_META_EN = {
@@ -11,11 +12,11 @@ window.classifyIngredientEN = function(name, cat) {
   const n = String(name || "").toLowerCase();
   let resolvedCat = cat || "";
   if (!resolvedCat) {
-    if (/salmon|chicken|beef|pork|turkey|shrimp|cod|fish|meat/.test(n)) {
+    if (/salmon|chicken|beef|pork|turkey|shrimp|cod|fish|meat|tilapia|halibut|tuna|steak|sausage|bacon|ham|lamb|scallop|mussel|clam|crab/.test(n)) {
       resolvedCat = "Meat & Seafood";
-    } else if (/egg|butter|cheese|feta|parmesan|cheddar|tofu|milk|cream|yogurt|hummus/.test(n)) {
+    } else if (/egg|butter|cheese|feta|parmesan|cheddar|mozzarella|ricotta|tofu|milk|cream|yogurt|hummus|sour cream|tzatziki/.test(n)) {
       resolvedCat = "Dairy & Eggs";
-    } else if (/rice|quinoa|farro|bread|oil|sauce|pesto|marinara|miso|lentil|chickpea|bean|salsa|tortilla|nuts|tomatoes|curry/.test(n)) {
+    } else if (/rice|quinoa|farro|couscous|barley|pasta|spaghetti|noodle|orzo|bread|pita|bun|roll|oil|sauce|pesto|marinara|miso|lentil|chickpea|bean|salsa|tortilla|nuts|tomatoes|curry|broth|stock|coconut milk|vinegar|honey|mustard|flour|crumb|oats|corn/.test(n)) {
       resolvedCat = "Pantry & Grains";
     } else {
       resolvedCat = "Produce";
@@ -23,9 +24,9 @@ window.classifyIngredientEN = function(name, cat) {
   }
 
   let freshness = "keep";
-  if (/cod|spinach|mixed greens|lettuce|cucumber|asparagus|mushroom|zucchini|berries|avocado|herbs|cilantro/.test(n)) {
+  if (/cod|tilapia|halibut|scallop|mussel|clam|spinach|mixed greens|lettuce|arugula|kale|cucumber|asparagus|mushroom|zucchini|berries|avocado|herbs|cilantro|basil|parsley|eggplant|green beans/.test(n)) {
     freshness = "early";
-  } else if (/salmon|chicken|beef|pork|turkey|shrimp/.test(n)) {
+  } else if (/salmon|chicken|beef|pork|turkey|shrimp|steak|sausage|bacon/.test(n)) {
     freshness = "freeze";
   }
   return { cat: resolvedCat, freshness };
@@ -72,6 +73,23 @@ window.MEAL_DATA_EN = {
       id: "en_r_jasmine", name: "Steamed Jasmine Rice", tag: "Classic",
       ingredients: [{ name: "Jasmine Rice", qty: 1.5, unit: "cups", cat: "Pantry & Grains" }],
       steps: "Rinse jasmine rice twice and cook with 1:1.25 water ratio until fragrant and fluffy."
+    },
+    {
+      id: "en_r_couscous", name: "Lemon Herb Couscous", tag: "5-Min",
+      ingredients: [
+        { name: "Couscous", qty: 1, unit: "cup", cat: "Pantry & Grains" },
+        { name: "Lemon", qty: 0.5, unit: "ea", cat: "Produce" },
+        { name: "Olive Oil", qty: 1, unit: "tbsp", cat: "Pantry & Grains" }
+      ],
+      steps: "Pour 1.25 cups boiling water over couscous, cover 5 minutes, then fluff with olive oil and lemon zest."
+    },
+    {
+      id: "en_r_sweetpotato", name: "Baked Sweet Potatoes", tag: "Healthy",
+      ingredients: [
+        { name: "Sweet Potatoes", qty: 2, unit: "ea", cat: "Produce" },
+        { name: "Butter", qty: 1, unit: "tbsp", cat: "Dairy & Eggs" }
+      ],
+      steps: "Pierce sweet potatoes and bake at 400°F for 45 minutes (or microwave 8 minutes) until tender inside."
     }
   ],
 
@@ -171,9 +189,48 @@ window.MEAL_DATA_EN = {
         { name: "Mixed Nuts", qty: 2, unit: "tbsp", cat: "Pantry & Grains" }
       ],
       steps: "Toss baby spinach with fresh berries, toasted nuts, and a light balsamic drizzle."
+    },
+    {
+      id: "en_s_whitebean_kale", name: "White Bean & Kale Soup", tag: "Healthy",
+      ingredients: [
+        { name: "Cannellini Beans", qty: 1, unit: "can", cat: "Pantry & Grains" },
+        { name: "Kale", qty: 2, unit: "cups", cat: "Produce" },
+        { name: "Garlic", qty: 2, unit: "cloves", cat: "Produce" },
+        { name: "Chicken or Veggie Broth", qty: 3, unit: "cups", cat: "Pantry & Grains" }
+      ],
+      steps: "Sauté garlic in olive oil, simmer beans in broth for 12 minutes, and wilt chopped kale right before serving."
+    },
+    {
+      id: "en_s_butternut", name: "Roasted Butternut Squash Soup", tag: "Cozy",
+      ingredients: [
+        { name: "Butternut Squash", qty: 1, unit: "lb", cat: "Produce" },
+        { name: "Onion", qty: 0.5, unit: "ea", cat: "Produce" },
+        { name: "Chicken or Veggie Broth", qty: 2.5, unit: "cups", cat: "Pantry & Grains" }
+      ],
+      steps: "Simmer cubed squash and onion in broth until fork-tender, then blend creamy with nutmeg and black pepper."
+    },
+    {
+      id: "en_s_caesar", name: "Crisp Romaine Caesar Salad", tag: "Classic",
+      ingredients: [
+        { name: "Romaine Lettuce", qty: 1, unit: "head", cat: "Produce" },
+        { name: "Parmesan Cheese", qty: 3, unit: "tbsp", cat: "Dairy & Eggs" },
+        { name: "Lemon", qty: 0.5, unit: "ea", cat: "Produce" }
+      ],
+      steps: "Toss crisp chopped romaine with olive oil, lemon, garlic, grated parmesan, and toasted bread cubes."
+    },
+    {
+      id: "en_s_corn_chowder", name: "Sweet Corn & Potato Chowder", tag: "Comfort",
+      ingredients: [
+        { name: "Sweet Corn", qty: 1.5, unit: "cups", cat: "Pantry & Grains" },
+        { name: "Yukon Gold Potatoes", qty: 0.75, unit: "lb", cat: "Produce" },
+        { name: "Onion", qty: 0.5, unit: "ea", cat: "Produce" },
+        { name: "Milk", qty: 0.5, unit: "cup", cat: "Dairy & Eggs" }
+      ],
+      steps: "Simmer diced potatoes, onion, and corn in broth until tender, mash lightly, and swirl in warm milk."
     }
   ],
 
+  // Built-in Month 1 Free Pack: 30 unique mains (4+ full weeks of zero-repeat dinners!)
   main: [
     {
       id: "en_m_salmon", name: "Honey Garlic Baked Salmon", tag: "Seafood",
@@ -310,6 +367,170 @@ window.MEAL_DATA_EN = {
         { name: "Avocado", qty: 1, unit: "ea", cat: "Produce" }
       ],
       steps: "Brown spiced ground turkey with black beans; top with fresh salsa and sliced avocado."
+    },
+    // === v3 Month 1 Expansion (+16 everyday favorites = 30 built-in mains!) ===
+    {
+      id: "en_m_garlic_butter_steak", name: "Garlic Butter Steak Bites", tag: "Beef",
+      ingredients: [
+        { name: "Sirloin Steak", qty: 0.75, unit: "lb", cat: "Meat & Seafood" },
+        { name: "Butter", qty: 2, unit: "tbsp", cat: "Dairy & Eggs" },
+        { name: "Garlic", qty: 3, unit: "cloves", cat: "Produce" },
+        { name: "Mushrooms", qty: 5, unit: "oz", cat: "Produce" }
+      ],
+      steps: "Sear bite-sized steak in a hot skillet for 2–3 minutes, then toss with butter, garlic, and sautéed mushrooms."
+    },
+    {
+      id: "en_m_lemon_piccata", name: "Lemon Caper Chicken Piccata", tag: "Italian",
+      ingredients: [
+        { name: "Chicken Breast", qty: 0.75, unit: "lb", cat: "Meat & Seafood" },
+        { name: "Lemon", qty: 1, unit: "ea", cat: "Produce" },
+        { name: "Butter", qty: 2, unit: "tbsp", cat: "Dairy & Eggs" },
+        { name: "Chicken or Veggie Broth", qty: 0.5, unit: "cup", cat: "Pantry & Grains" }
+      ],
+      steps: "Pan-sear thin chicken cutlets until golden, then simmer 3 minutes in a bright lemon-butter pan sauce."
+    },
+    {
+      id: "en_m_spaghetti_bolognese", name: "Classic Beef Bolognese Pasta", tag: "Italian",
+      ingredients: [
+        { name: "Ground Beef", qty: 0.75, unit: "lb", cat: "Meat & Seafood" },
+        { name: "Spaghetti Pasta", qty: 6, unit: "oz", cat: "Pantry & Grains" },
+        { name: "Marinara Sauce", qty: 1.5, unit: "cups", cat: "Pantry & Grains" },
+        { name: "Onion", qty: 0.5, unit: "ea", cat: "Produce" }
+      ],
+      steps: "Brown ground beef with diced onion, simmer in marinara for 15 minutes, and toss with cooked spaghetti."
+    },
+    {
+      id: "en_m_sheetpan_sausage", name: "Sheet-Pan Sausage & Veggies", tag: "One-Pan",
+      ingredients: [
+        { name: "Chicken or Pork Sausage", qty: 0.75, unit: "lb", cat: "Meat & Seafood" },
+        { name: "Bell Peppers", qty: 2, unit: "ea", cat: "Produce" },
+        { name: "Zucchini", qty: 1, unit: "ea", cat: "Produce" },
+        { name: "Yukon Gold Potatoes", qty: 0.75, unit: "lb", cat: "Produce" }
+      ],
+      steps: "Toss sliced sausage and chopped veggies with olive oil and Italian seasoning; roast at 400°F for 25 minutes."
+    },
+    {
+      id: "en_m_tuscan_chicken", name: "Creamy Tuscan Garlic Chicken", tag: "Italian",
+      ingredients: [
+        { name: "Chicken Breast", qty: 0.75, unit: "lb", cat: "Meat & Seafood" },
+        { name: "Baby Spinach", qty: 3, unit: "oz", cat: "Produce" },
+        { name: "Cherry Tomatoes", qty: 10, unit: "ea", cat: "Produce" },
+        { name: "Parmesan Cheese", qty: 3, unit: "tbsp", cat: "Dairy & Eggs" },
+        { name: "Milk", qty: 0.5, unit: "cup", cat: "Dairy & Eggs" }
+      ],
+      steps: "Sear chicken, make a quick skillet sauce with garlic, tomatoes, milk, parmesan, and spinach, then simmer 5 minutes."
+    },
+    {
+      id: "en_m_fish_tacos", name: "Crispy Lime Fish Tacos", tag: "Coastal",
+      ingredients: [
+        { name: "Cod Fillets", qty: 0.75, unit: "lb", cat: "Meat & Seafood" },
+        { name: "Tortillas", qty: 4, unit: "ea", cat: "Pantry & Grains" },
+        { name: "Cabbage", qty: 4, unit: "oz", cat: "Produce" },
+        { name: "Avocado", qty: 0.5, unit: "ea", cat: "Produce" }
+      ],
+      steps: "Bake or pan-sear cumin-lime seasoned cod, flake into warm tortillas, and top with crunchy slaw and avocado."
+    },
+    {
+      id: "en_m_turkey_chili", name: "Cozy 3-Bean Turkey Chili", tag: "Comfort", isSoupy: true,
+      ingredients: [
+        { name: "Ground Turkey", qty: 0.75, unit: "lb", cat: "Meat & Seafood" },
+        { name: "Black Beans", qty: 1, unit: "can", cat: "Pantry & Grains" },
+        { name: "Crushed Tomatoes", qty: 1, unit: "can", cat: "Pantry & Grains" },
+        { name: "Onion", qty: 0.5, unit: "ea", cat: "Produce" }
+      ],
+      steps: "Brown turkey and onion with mild chili powder and cumin, add beans and tomatoes, and simmer 25 minutes."
+    },
+    {
+      id: "en_m_greek_chicken_bowl", name: "Greek Lemon Chicken Bowl", tag: "Mediterranean",
+      ingredients: [
+        { name: "Chicken Thighs", qty: 0.75, unit: "lb", cat: "Meat & Seafood" },
+        { name: "Cucumber", qty: 0.5, unit: "ea", cat: "Produce" },
+        { name: "Cherry Tomatoes", qty: 8, unit: "ea", cat: "Produce" },
+        { name: "Feta Cheese", qty: 2, unit: "oz", cat: "Dairy & Eggs" },
+        { name: "Hummus", qty: 3, unit: "tbsp", cat: "Dairy & Eggs" }
+      ],
+      steps: "Grill or pan-sear oregano-lemon chicken and serve over greens or grains with cucumber, tomatoes, feta, and hummus."
+    },
+    {
+      id: "en_m_mustard_pork", name: "Honey Mustard Pork Chops", tag: "Meat",
+      ingredients: [
+        { name: "Pork Chops", qty: 0.75, unit: "lb", cat: "Meat & Seafood" },
+        { name: "Dijon Mustard", qty: 2, unit: "tbsp", cat: "Pantry & Grains" },
+        { name: "Honey", qty: 1.5, unit: "tbsp", cat: "Pantry & Grains" },
+        { name: "Garlic", qty: 2, unit: "cloves", cat: "Produce" }
+      ],
+      steps: "Sear pork chops 3 minutes per side, brush with honey-mustard garlic glaze, and finish covered for 4 minutes."
+    },
+    {
+      id: "en_m_shrimp_scampi", name: "Garlic Shrimp Scampi Pasta", tag: "Seafood",
+      ingredients: [
+        { name: "Shrimp (Peeled)", qty: 0.75, unit: "lb", cat: "Meat & Seafood" },
+        { name: "Spaghetti Pasta", qty: 6, unit: "oz", cat: "Pantry & Grains" },
+        { name: "Butter", qty: 2, unit: "tbsp", cat: "Dairy & Eggs" },
+        { name: "Lemon", qty: 0.5, unit: "ea", cat: "Produce" }
+      ],
+      steps: "Toss al dente pasta with sautéed garlic butter shrimp, lemon juice, and a splash of pasta water."
+    },
+    {
+      id: "en_m_tofu_stirfry", name: "Crispy Sesame Tofu Stir-Fry", tag: "Plant-Based",
+      ingredients: [
+        { name: "Tofu", qty: 1, unit: "pack", cat: "Dairy & Eggs" },
+        { name: "Broccoli", qty: 0.5, unit: "head", cat: "Produce" },
+        { name: "Carrots", qty: 1, unit: "ea", cat: "Produce" },
+        { name: "Soy Sauce", qty: 2.5, unit: "tbsp", cat: "Pantry & Grains" },
+        { name: "Sesame Oil", qty: 1, unit: "tbsp", cat: "Pantry & Grains" }
+      ],
+      steps: "Pan-fry cubed tofu until crispy on all sides, toss with veggies and sesame-soy glaze for 3 minutes."
+    },
+    {
+      id: "en_m_bbq_chicken", name: "Oven BBQ Glazed Chicken", tag: "American",
+      ingredients: [
+        { name: "Chicken Thighs", qty: 1, unit: "lb", cat: "Meat & Seafood" },
+        { name: "BBQ Sauce", qty: 0.3, unit: "cup", cat: "Pantry & Grains" },
+        { name: "Sweet Corn", qty: 1, unit: "cup", cat: "Pantry & Grains" }
+      ],
+      steps: "Bake seasoned chicken thighs at 400°F for 20 minutes, brush generously with BBQ sauce, and broil 4 minutes."
+    },
+    {
+      id: "en_m_mushroom_risotto", name: "Creamy Mushroom Orzo", tag: "Vegetarian",
+      ingredients: [
+        { name: "Orzo Pasta", qty: 1, unit: "cup", cat: "Pantry & Grains" },
+        { name: "Mushrooms", qty: 8, unit: "oz", cat: "Produce" },
+        { name: "Parmesan Cheese", qty: 3, unit: "tbsp", cat: "Dairy & Eggs" },
+        { name: "Chicken or Veggie Broth", qty: 2.5, unit: "cups", cat: "Pantry & Grains" }
+      ],
+      steps: "Brown sliced mushrooms in butter, toast orzo for 1 minute, simmer in broth 10 minutes, and stir in parmesan."
+    },
+    {
+      id: "en_m_egg_roll_bowl", name: "Skillet Egg Roll in a Bowl", tag: "Quick",
+      ingredients: [
+        { name: "Ground Turkey", qty: 0.75, unit: "lb", cat: "Meat & Seafood" },
+        { name: "Cabbage", qty: 8, unit: "oz", cat: "Produce" },
+        { name: "Carrots", qty: 1, unit: "ea", cat: "Produce" },
+        { name: "Soy Sauce", qty: 2.5, unit: "tbsp", cat: "Pantry & Grains" },
+        { name: "Sesame Oil", qty: 1, unit: "tbsp", cat: "Pantry & Grains" }
+      ],
+      steps: "Brown ground turkey with garlic and ginger, toss in shredded cabbage and carrots with soy-sesame sauce until tender-crisp."
+    },
+    {
+      id: "en_m_stuffed_peppers", name: "Beef & Rice Stuffed Peppers", tag: "Classic",
+      ingredients: [
+        { name: "Bell Peppers", qty: 2, unit: "ea", cat: "Produce" },
+        { name: "Ground Beef", qty: 0.6, unit: "lb", cat: "Meat & Seafood" },
+        { name: "Marinara Sauce", qty: 0.75, unit: "cup", cat: "Pantry & Grains" },
+        { name: "Cheddar Cheese", qty: 0.5, unit: "cup", cat: "Dairy & Eggs" }
+      ],
+      steps: "Fill halved bell peppers with browned beef, marinara, and cooked rice; bake covered at 375°F for 25 minutes and melt cheese on top."
+    },
+    {
+      id: "en_m_salmon_teriyaki_bowl", name: "Teriyaki Salmon & Avocado Bowl", tag: "Seafood",
+      ingredients: [
+        { name: "Salmon Fillets", qty: 0.75, unit: "lb", cat: "Meat & Seafood" },
+        { name: "Teriyaki Sauce", qty: 3, unit: "tbsp", cat: "Pantry & Grains" },
+        { name: "Cucumber", qty: 0.5, unit: "ea", cat: "Produce" },
+        { name: "Avocado", qty: 0.5, unit: "ea", cat: "Produce" }
+      ],
+      steps: "Glaze seared salmon chunks in teriyaki sauce and serve over rice with crisp cucumber and sliced avocado."
     }
   ],
 
@@ -413,6 +634,58 @@ window.MEAL_DATA_EN = {
       id: "en_b_fruit", name: "Fresh Seasonal Berries", tag: "Light",
       ingredients: [{ name: "Fresh Berries", qty: 0.5, unit: "cup", cat: "Produce" }],
       steps: "Rinse fresh berries right before serving for a naturally sweet finish."
+    },
+    {
+      id: "en_b_greenbeans", name: "Garlic Blistered Green Beans", tag: "Veggie",
+      ingredients: [
+        { name: "Green Beans", qty: 6, unit: "oz", cat: "Produce" },
+        { name: "Garlic", qty: 2, unit: "cloves", cat: "Produce" },
+        { name: "Olive Oil", qty: 1, unit: "tbsp", cat: "Pantry & Grains" }
+      ],
+      steps: "Sauté trimmed green beans in olive oil until lightly blistered, then toss with minced garlic and lemon."
+    },
+    {
+      id: "en_b_brussels", name: "Crispy Balsamic Brussels Sprouts", tag: "Veggie",
+      ingredients: [
+        { name: "Brussels Sprouts", qty: 8, unit: "oz", cat: "Produce" },
+        { name: "Olive Oil", qty: 1, unit: "tbsp", cat: "Pantry & Grains" }
+      ],
+      steps: "Roast halved Brussels sprouts cut-side down at 425°F for 18 minutes and drizzle with balsamic glaze."
+    },
+    {
+      id: "en_b_caprese", name: "Tomato Mozzarella Caprese", tag: "Fresh",
+      ingredients: [
+        { name: "Cherry Tomatoes", qty: 10, unit: "ea", cat: "Produce" },
+        { name: "Mozzarella Cheese", qty: 3, unit: "oz", cat: "Dairy & Eggs" },
+        { name: "Olive Oil", qty: 1, unit: "tbsp", cat: "Pantry & Grains" }
+      ],
+      steps: "Layer tomatoes and fresh mozzarella with olive oil, black pepper, and basil."
+    },
+    {
+      id: "en_b_corn_skillet", name: "Buttered Herb Skillet Corn", tag: "Quick",
+      ingredients: [
+        { name: "Sweet Corn", qty: 1.5, unit: "cups", cat: "Pantry & Grains" },
+        { name: "Butter", qty: 1, unit: "tbsp", cat: "Dairy & Eggs" }
+      ],
+      steps: "Sauté sweet corn kernels in butter for 4 minutes until lightly golden; season with paprika and salt."
+    },
+    {
+      id: "en_b_garlic_bread", name: "Crispy Garlic Toast", tag: "Bakery",
+      ingredients: [
+        { name: "Sourdough Bread", qty: 2, unit: "slices", cat: "Pantry & Grains" },
+        { name: "Butter", qty: 1, unit: "tbsp", cat: "Dairy & Eggs" },
+        { name: "Garlic", qty: 1, unit: "clove", cat: "Produce" }
+      ],
+      steps: "Spread garlic butter over bread slices and broil 3 minutes until golden and crisp."
+    },
+    {
+      id: "en_b_kale_salad", name: "Lemon Massaged Kale Salad", tag: "Greens",
+      ingredients: [
+        { name: "Kale", qty: 3, unit: "cups", cat: "Produce" },
+        { name: "Lemon", qty: 0.5, unit: "ea", cat: "Produce" },
+        { name: "Parmesan Cheese", qty: 2, unit: "tbsp", cat: "Dairy & Eggs" }
+      ],
+      steps: "Massage chopped kale with olive oil and lemon juice for 1 minute to soften, then top with parmesan."
     }
   ]
 };
